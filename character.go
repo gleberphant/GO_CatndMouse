@@ -17,7 +17,7 @@ type character struct {
 
 func (c *character) initChar() {
 	c.collision = rl.Rectangle{X: 400, Y: 280, Width: 40, Height: 40}
-	c.color = rl.Color{R: 0, G: 0, B: 0, A: 255}
+	c.color = rl.Red
 	c.dir, c.speed = 0.0, 3.0
 	c.moveTarget = rl.Vector2{X: 1.0, Y: 1.0}
 	c.move = false
@@ -48,4 +48,12 @@ func (c *character) updateCharacter() {
 		//c.moveTarget = rl.Vector2Zero()
 		//c.move = false
 	}
+}
+
+func (c *character) drawCharacter() {
+	rl.DrawCircle(
+		int32(c.collision.X),
+		int32(c.collision.Y),
+		c.collision.Width/2,
+		c.color)
 }

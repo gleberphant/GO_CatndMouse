@@ -25,3 +25,12 @@ func (b *item) randomPosition() {
 	b.color.B = uint8(rl.GetRandomValue(150, 250))
 	b.color.A = 255
 }
+
+func (b *item) drawItem() {
+	rl.DrawRectangle(
+		int32(b.rec.X),
+		int32(b.rec.Y),
+		int32(b.rec.Width),
+		int32(b.rec.Height),
+		b.color)
+}
