@@ -12,32 +12,24 @@ import (
 var (
 	screenWidth  int32 = 800
 	screenHeight int32 = 600
-	numItens     int   = 10
-	numEnemies   int   = 3
 )
 
-
-
 func main() {
-	rl.InitWindow(screenWidth, screenHeight, "GO GAME RAY LIB")
-	debug := true
-	defer rl.CloseWindow()
 
-	menu := sceneMenu{}
-	game := scenePlay{}
-	over := sceneOver{}
+	rl.InitWindow(screenWidth, screenHeight, "GO GAME RAY LIB")
+	defer rl.CloseWindow()
 
 	for {
 
-		if !debug {
-			if !menu.Run() {
-				break
-			}
+		if RunScene(new(sceneMenu)) {
+			break
 		}
 
-		game.Run()
+		if RunScene(new(scenePlay)) {
+			break
+		}
 
-		if !over.Run() {
+		if RunScene(new(sceneOver)) {
 			break
 		}
 

@@ -7,11 +7,18 @@ import (
 )
 
 type scenePlay struct {
-	running bool
-	camera  rl.Camera2D
-	player  character
-	itens   []item
-	enemies []character
+	running    bool
+	camera     rl.Camera2D
+	player     character
+	itens      []item
+	enemies    []character
+	quit       bool
+	numItens   int
+	numEnemies int
+}
+
+func (s *scenePlay) isRunning() bool {
+	return s.running
 }
 
 // ------------- SETUP  -------------
@@ -19,19 +26,22 @@ func (s *scenePlay) Setup() {
 	// set game
 	rl.SetTargetFPS(60)
 	s.running = true
+	s.quit = false
 
 	// set player
 	s.player.initChar()
 
 	// set enemies
-	s.enemies = make([]character, numEnemies)
+	s.numEnemies = 4
+	s.enemies = make([]character, s.numEnemies)
 	for i := range s.enemies {
 		s.enemies[i].initChar()
 		s.enemies[i].randomPosition()
 	}
 
 	// set itens
-	s.itens = make([]item, numItens)
+	s.numItens = 10
+	s.itens = make([]item, s.numItens)
 	for i := range s.itens {
 		s.itens[i].initItem()
 		s.itens[i].randomPosition()
@@ -52,11 +62,11 @@ func (s *scenePlay) Setup() {
 // ------------- CONTROL  -------------
 func (s *scenePlay) HandleEvents() {
 
-	// control player
-	s.controlPlayer(&s.player)
-
 	// control camera
 	s.controlCamera(&s.camera)
+
+	// control player
+	s.controlPlayer(&s.player)
 
 	// reset builds
 	if rl.IsKeyPressed(rl.KeySpace) {
@@ -68,6 +78,12 @@ func (s *scenePlay) HandleEvents() {
 	// exit
 	if rl.WindowShouldClose() {
 		s.running = false
+		s.quit = true
+	}
+
+	if rl.IsKeyPressed(rl.KeyEnter) {
+		s.running = false
+		s.quit = false
 	}
 }
 
@@ -146,22 +162,15 @@ func (s *scenePlay) DrawScene() {
 	rl.EndDrawing()
 }
 
-func (s *scenePlay) Run() {
+func (s *scenePlay) EndScene() {
 
-	s.Setup()
-	// main loop
-	for s.running {
-		//------------- HANDLE EVENTS -------------
-		s.HandleEvents()
-
-		//------------- UPDATE SCENE --------------
-		s.UpdateScene()
-
-		//------------- DRAW SCENE ----------------
-		s.DrawScene()
-	}
 }
 
+func (s *scenePlay) Quit() bool {
+	return s.quit
+}
+
+// -----------------------------------------
 func (s *scenePlay) controlEnemy(targetEnemy *character) {
 	targetEnemy.move = true
 
@@ -197,7 +206,7 @@ func (s *scenePlay) controlPlayer(targetPlayer *character) {
 	}
 
 	// verifica se ha movimento, senão ação parado
-	if s.player.moveTarget != rl.Vector2Zero() {
+	if targetPlayer.moveTarget != rl.Vector2Zero() {
 		targetPlayer.action = ACTION_MOVE
 		targetPlayer.move = true
 	} else {
