@@ -1,8 +1,10 @@
 package main
 
+import rl "github.com/gen2brain/raylib-go/raylib"
 
-// type tile struct {
-// 	rec   rl.Rectangle
-// 	color rl.Color
-// 	size  int
-// }
+type tile struct {
+	position rl.Vector2
+	color    rl.Color
+	size     int
+	visible  bool
+}

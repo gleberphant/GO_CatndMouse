@@ -7,7 +7,7 @@ import (
 // --------------- scene runner
 func RunScene(currentScene SCENE) bool {
 
-	rl.TraceLog(rl.LogDebug, "[ Loading Scene ] ")
+	rl.TraceLog(rl.LogDebug, "[ Loading ] ")
 	currentScene.Setup()
 
 	rl.TraceLog(rl.LogDebug, "[ Scene Ready  ] ")

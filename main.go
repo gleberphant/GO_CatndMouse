@@ -1,6 +1,5 @@
 /* TODO
 - CRIAR MAP TILE
-- CHECAR COLISÃO COM ITENS
 */
 
 package main

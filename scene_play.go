@@ -12,6 +12,7 @@ type scenePlay struct {
 	player     character
 	itens      []item
 	enemies    []character
+	maptile    MapTile
 	numItens   int
 	numEnemies int
 }
@@ -23,6 +24,9 @@ func (s *scenePlay) Setup() {
 	rl.SetTargetFPS(60)
 	s.running = true
 	s.quit = false
+
+	// set Maptile
+	s.maptile.Load(32)
 
 	// set player
 	rl.TraceLog(rl.LogDebug, "- Set Player")
@@ -146,12 +150,7 @@ func (s *scenePlay) DrawScene() {
 	rl.BeginMode2D(s.camera)
 
 	// draw tile map
-	rl.DrawRectangleLines(
-		5,
-		5,
-		screenWidth-15,
-		screenHeight-15,
-		rl.Black)
+	s.maptile.Draw()
 
 	//draw itens
 	for i := range s.itens {
