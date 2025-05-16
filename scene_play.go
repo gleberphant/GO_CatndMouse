@@ -1,10 +1,157 @@
 package main
 
 import (
+	"fmt"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-func controlEnemy(targetEnemy *character) {
+type scenePlay struct {
+	running bool
+	player  character
+	camera  rl.Camera2D
+	itens   []item
+	enemies []character
+}
+
+// ------------- SETUP  -------------
+func (s *scenePlay) Setup() {
+	// set game
+	rl.SetTargetFPS(60)
+	s.running = true
+
+	// set player
+	s.player.initChar()
+
+	// set enemies
+	s.enemies = make([]character, numEnemies)
+	for i := range s.enemies {
+		s.enemies[i].initChar()
+		s.enemies[i].randomPosition()
+	}
+
+	// set itens
+	s.itens = make([]item, numItens)
+	for i := range s.itens {
+		s.itens[i].initItem()
+		s.itens[i].randomPosition()
+	}
+
+	// set camera
+	s.camera = rl.Camera2D{
+		Target: rl.Vector2{X: 0, Y: 0},
+		Offset: rl.Vector2{
+			X: float32(screenWidth) / 2,
+			Y: float32(screenHeight) / 2},
+		Rotation: 0.0,
+		Zoom:     0.5,
+	}
+
+}
+
+// ------------- CONTROL  -------------
+func (s *scenePlay) HandleEvents() {
+
+	// control player
+	s.controlPlayer(&s.player)
+
+	// control camera
+	s.controlCamera(&s.camera)
+
+	// reset builds
+	if rl.IsKeyPressed(rl.KeySpace) {
+		for i := range s.itens {
+			s.itens[i].randomPosition()
+		}
+	}
+
+	// exit
+	if rl.WindowShouldClose() {
+		s.running = false
+	}
+}
+
+// ------------- UPDATE  -------------
+func (s *scenePlay) UpdateScene() {
+	// update camera
+	s.camera.Target.X = s.player.collision.X
+	s.camera.Target.Y = s.player.collision.Y
+
+	// update player
+	s.player.updateCharacter()
+
+	// update enemies and check collision
+	for i := range s.enemies {
+		s.controlEnemy(&s.enemies[i])
+		s.enemies[i].updateCharacter()
+	}
+
+	// update itens and check collision itens
+	for i := range s.itens {
+		s.itens[i].checkCollision(&s.player)
+	}
+
+}
+
+// ------------- DRAW  -------------
+func (s *scenePlay) DrawScene() {
+
+	rl.BeginDrawing()
+
+	rl.ClearBackground(rl.RayWhite)
+
+	// draw stage
+	rl.BeginMode2D(s.camera)
+
+	// draw tile map
+	rl.DrawRectangleLines(
+		5,
+		5,
+		screenWidth-15,
+		screenHeight-15,
+		rl.Black)
+
+	//draw itens
+	for i := range s.itens {
+		s.itens[i].drawItem()
+	}
+
+	// draw enemies
+	for i := range s.enemies {
+		s.enemies[i].drawCharacter()
+	}
+
+	// draw player
+	s.player.drawCharacter()
+
+	rl.EndMode2D()
+
+	// draw DEBUG UI
+	rl.DrawText("DEBUGS CONTROLS:", 10, 10, 10, rl.Black)
+	rl.DrawText("- + Zoom IN / - Zoom OUT", 20, 20, 10, rl.DarkGray)
+	rl.DrawText("- A/W/S/D to Rotate", 20, 30, 10, rl.DarkGray)
+	rl.DrawText(fmt.Sprintf("-- Player Action %d", s.player.action), 20, 40, 10, rl.DarkGray)
+
+	rl.EndDrawing()
+}
+
+func (s *scenePlay) Run() {
+
+	s.Setup()
+	// main loop
+	for s.running {
+		//------------- HANDLE EVENTS -------------
+		s.HandleEvents()
+
+		//------------- UPDATE SCENE --------------
+		s.UpdateScene()
+
+		//------------- DRAW SCENE ----------------
+		s.DrawScene()
+	}
+}
+
+func (s *scenePlay) controlEnemy(targetEnemy *character) {
 	targetEnemy.move = true
 
 	if targetEnemy.collision.X > float32(screenWidth) {
@@ -21,11 +168,9 @@ func controlEnemy(targetEnemy *character) {
 
 }
 
-func controlPlayer(targetPlayer *character) {
+func (s *scenePlay) controlPlayer(targetPlayer *character) {
 
 	targetPlayer.moveTarget = rl.Vector2Zero()
-	targetPlayer.action = ACTION_IDLE
-	targetPlayer.move = false
 
 	if rl.IsKeyDown(rl.KeyW) {
 		targetPlayer.moveTarget.X += -1.0
@@ -39,23 +184,21 @@ func controlPlayer(targetPlayer *character) {
 	if rl.IsKeyDown(rl.KeyD) {
 		targetPlayer.moveTarget.Y += 1.0
 	}
-	// verificar se ha movimento, senão ação parado
-	if targetPlayer.moveTarget != rl.Vector2Zero() {
+
+	// verifica se ha movimento, senão ação parado
+	if s.player.moveTarget != rl.Vector2Zero() {
 		targetPlayer.action = ACTION_MOVE
 		targetPlayer.move = true
+	} else {
+		targetPlayer.action = ACTION_IDLE
+		targetPlayer.move = false
 	}
-}
-func updateCam(targetCam *rl.Camera2D, target *character) {
-
-	targetCam.Target.X = target.collision.X
-	targetCam.Target.Y = target.collision.Y
-	targetCam.Offset.X = float32(screenWidth) / 2
-	targetCam.Offset.Y = float32(screenHeight) / 2
 
 }
 
-func controlCamera(targetCam *rl.Camera2D) {
+func (s *scenePlay) controlCamera(targetCam *rl.Camera2D) {
 
+	// offset
 	if rl.IsKeyDown(rl.KeyUp) {
 		targetCam.Offset.Y += 2
 	}
@@ -69,10 +212,10 @@ func controlCamera(targetCam *rl.Camera2D) {
 		targetCam.Offset.X += 2
 	}
 
+	// zoom
 	if rl.IsKeyDown(rl.KeyKpAdd) {
 		targetCam.Zoom -= 0.01
 	}
-
 	if rl.IsKeyDown(rl.KeyKpSubtract) {
 		targetCam.Zoom += 0.01
 	}

@@ -34,3 +34,7 @@ func (b *item) drawItem() {
 		int32(b.rec.Height),
 		b.color)
 }
+
+func (b *item) checkCollision(target *character) {
+
+}

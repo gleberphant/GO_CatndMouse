@@ -6,6 +6,13 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
+
+const (
+	ACTION_IDLE   = 0
+	ACTION_MOVE   = 1
+	ACTION_ATTACK = 2
+)
+
 type character struct {
 	collision  rl.Rectangle
 	color      rl.Color
@@ -36,12 +43,15 @@ func (c *character) randomPosition() {
 }
 
 func (c *character) updateCharacter() {
+	
+	// moving
 	if c.move {
-
+		// calculate direction
 		c.dir = float64(rl.Vector2LineAngle(
 			rl.Vector2Zero(),
 			c.moveTarget) * -1.0)
 
+		//change position
 		c.collision.X += float32(c.speed * math.Sin(c.dir))
 		c.collision.Y += float32(c.speed * math.Cos(c.dir))
 
