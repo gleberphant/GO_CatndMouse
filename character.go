@@ -13,7 +13,7 @@ const (
 )
 
 type character struct {
-	item
+	ObjectBase
 	dir, speed float64
 	move       bool
 	action     uint8
@@ -58,5 +58,5 @@ func (c *character) Draw() {
 }
 
 func (c *character) CollisionEffect(target *character) {
-	target.life -=3
+	target.life -= 3
 }

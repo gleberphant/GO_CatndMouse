@@ -4,13 +4,20 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
+type SCENE interface {
+	Setup()
+	HandleEvents()
+	UpdateScene()
+	DrawScene()
+	EndScene()
+
+	isRunning() bool
+	Quit() bool
+}
+
 type sceneBase struct {
 	running bool
 	quit    bool
-}
-
-func (s *sceneBase) isRunning() bool {
-	return s.running
 }
 
 func (s *sceneBase) Setup() {
@@ -49,6 +56,11 @@ func (s *sceneBase) EndScene() {
 
 }
 
+func (s *sceneBase) isRunning() bool {
+	return s.running
+}
+
 func (s *sceneBase) Quit() bool {
 	return s.quit
 }
+

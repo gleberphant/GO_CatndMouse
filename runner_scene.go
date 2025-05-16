@@ -4,23 +4,12 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-
-type SCENE interface {
-	Setup()
-	HandleEvents()
-	UpdateScene()
-	DrawScene()
-	EndScene()
-
-	isRunning() bool
-	Quit() bool
-}
-
+// --------------- scene runner
 func RunScene(currentScene SCENE) bool {
 
 	rl.TraceLog(rl.LogDebug, "[ Loading Scene ] ")
 	currentScene.Setup()
-	
+
 	rl.TraceLog(rl.LogDebug, "[ Scene Ready  ] ")
 
 	// main loop
@@ -28,8 +17,6 @@ func RunScene(currentScene SCENE) bool {
 
 		//------------- DRAW SCENE ----------------
 		currentScene.DrawScene()
-			
-
 
 		//------------- HANDLE EVENTS -------------
 		currentScene.HandleEvents()
