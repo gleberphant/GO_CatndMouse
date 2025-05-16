@@ -1,31 +1,35 @@
 package main
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
 
 type MapTile struct {
-	tiles [][]tile
-	size  int
+	tiles                  [][]tile
+	sizeX, sizeY, sizeTile int
 }
 
-func (m *MapTile) Load(size int) {
+func (m *MapTile) Load(sizeX int, sizeY int, sizeTile int) {
 
-	temp := make([][]tile, size)
+	temp := make([][]tile, sizeX)
 
 	for i := range temp {
-		temp[i] = make([]tile, size)
+		temp[i] = make([]tile, sizeY)
 		for j := range temp[i] {
 			temp[i][j] = tile{
-				color:   rl.LightGray,
-				size:    32,
+				position: rl.Vector2{
+					X: float32(i * sizeTile),
+					Y: float32(j * sizeTile),
+				},
+				size:    sizeTile,
+				color:   rl.Blue,
 				visible: true,
 			}
 
-			temp[i][j].position.X = float32(i * temp[i][j].size)
-			temp[i][j].position.Y = float32(j * temp[i][j].size)
 		}
 	}
 
-	m.size = size
+	m.sizeX, m.sizeY, m.sizeTile = sizeX, sizeY, sizeTile
 	m.tiles = temp
 
 }
@@ -40,6 +44,13 @@ func (m *MapTile) Draw() {
 				int32(m.tiles[i][j].size),
 				m.tiles[i][j].color,
 			)
+
+			// 	rl.DrawText(
+			// 		fmt.Sprintf("i%d j%d ", i, j),
+			// 		int32(i*32),
+			// 		int32(j*32),
+			// 		10,
+			// 		rl.Green)
 		}
 	}
 

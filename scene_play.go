@@ -26,7 +26,8 @@ func (s *scenePlay) Setup() {
 	s.quit = false
 
 	// set Maptile
-	s.maptile.Load(32)
+	rl.TraceLog(rl.LogDebug, "- Set MapTile")
+	s.maptile.Load(int(screenWidth)/32, int(screenHeight)/32, 32)
 
 	// set player
 	rl.TraceLog(rl.LogDebug, "- Set Player")
@@ -200,13 +201,13 @@ func (s *scenePlay) Quit() bool {
 func (s *scenePlay) controlEnemy(targetEnemy *character) {
 	targetEnemy.move = true
 
-	if targetEnemy.box.X > float32(screenWidth) {
+	if targetEnemy.box.X/float32(s.maptile.sizeTile) >  float32(s.maptile.sizeX) {
 		targetEnemy.moveTarget.Y = -targetEnemy.moveTarget.Y
 	} else if targetEnemy.box.X < float32(10) {
 		targetEnemy.moveTarget.Y = -targetEnemy.moveTarget.Y
 	}
 
-	if targetEnemy.box.Y > float32(screenHeight) {
+	if (targetEnemy.box.Y/float32(s.maptile.sizeTile)) > float32(s.maptile.sizeY) {
 		targetEnemy.moveTarget.X = -targetEnemy.moveTarget.X
 	} else if targetEnemy.box.Y < float32(10) {
 		targetEnemy.moveTarget.X = -targetEnemy.moveTarget.X
