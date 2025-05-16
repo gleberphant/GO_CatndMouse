@@ -173,12 +173,21 @@ func (s *scenePlay) DrawScene() {
 	rl.EndMode2D()
 
 	// draw HUD
-	rl.DrawRectangle(
-		200,
+	// life bar
+	rl.DrawRectangleGradientH(
+		20,
 		10,
-		int32(s.player.life),
-		40,
+		int32(s.player.life)*2,
+		20,
+		rl.Orange,
 		rl.Green)
+
+	rl.DrawRectangleLines(
+		20,
+		10,
+		200,
+		20,
+		rl.Black)
 
 	// draw DEBUG UI
 	rl.DrawText("DEBUGS", 5, screenHeight-50, 10, rl.Black)
@@ -201,13 +210,13 @@ func (s *scenePlay) Quit() bool {
 func (s *scenePlay) controlEnemy(targetEnemy *character) {
 	targetEnemy.move = true
 
-	if targetEnemy.box.X/float32(s.maptile.sizeTile) >  float32(s.maptile.sizeX) {
+	if targetEnemy.box.X/float32(s.maptile.sizeTile) > float32(s.maptile.sizeX) {
 		targetEnemy.moveTarget.Y = -targetEnemy.moveTarget.Y
 	} else if targetEnemy.box.X < float32(10) {
 		targetEnemy.moveTarget.Y = -targetEnemy.moveTarget.Y
 	}
 
-	if (targetEnemy.box.Y/float32(s.maptile.sizeTile)) > float32(s.maptile.sizeY) {
+	if (targetEnemy.box.Y / float32(s.maptile.sizeTile)) > float32(s.maptile.sizeY) {
 		targetEnemy.moveTarget.X = -targetEnemy.moveTarget.X
 	} else if targetEnemy.box.Y < float32(10) {
 		targetEnemy.moveTarget.X = -targetEnemy.moveTarget.X
