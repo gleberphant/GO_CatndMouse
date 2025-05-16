@@ -5,36 +5,56 @@ import (
 )
 
 type item struct {
-	rec   rl.Rectangle
+	box   rl.Rectangle
 	color rl.Color
+	dead  bool
 }
 
-func (b *item) initItem() {
-	b.rec = rl.Rectangle{X: 0, Y: 0, Width: 0, Height: 0}
-	b.color = rl.Color{R: 0, G: 0, B: 0, A: 255}
+func (s *item) initItem() {
+	s.box = rl.Rectangle{X: 0, Y: 0, Width: 0, Height: 0}
+	s.color = rl.Color{R: 0, G: 0, B: 0, A: 255}
+	s.dead = false
 }
 
-func (b *item) randomPosition() {
-	b.rec.X = float32(rl.GetRandomValue(40, int32(rl.GetScreenWidth())-40))
-	b.rec.Y = float32(rl.GetRandomValue(40, int32(rl.GetScreenHeight())-40))
-	b.rec.Width = float32(20)
-	b.rec.Height = float32(20)
+func (s *item) randomPosition() {
+	s.dead = false
 
-	b.color.R = uint8(rl.GetRandomValue(150, 250))
-	b.color.G = uint8(rl.GetRandomValue(150, 250))
-	b.color.B = uint8(rl.GetRandomValue(150, 250))
-	b.color.A = 255
+	s.box.X = float32(rl.GetRandomValue(40, int32(rl.GetScreenWidth())-40))
+	s.box.Y = float32(rl.GetRandomValue(40, int32(rl.GetScreenHeight())-40))
+	s.box.Width = float32(20)
+	s.box.Height = float32(20)
+
+	s.color.R = uint8(rl.GetRandomValue(150, 250))
+	s.color.G = uint8(rl.GetRandomValue(150, 250))
+	s.color.B = uint8(rl.GetRandomValue(150, 250))
+	s.color.A = 255
 }
 
-func (b *item) drawItem() {
+func (s *item) drawItem() {
 	rl.DrawRectangle(
-		int32(b.rec.X),
-		int32(b.rec.Y),
-		int32(b.rec.Width),
-		int32(b.rec.Height),
-		b.color)
+		int32(s.box.X),
+		int32(s.box.Y),
+		int32(s.box.Width),
+		int32(s.box.Height),
+		s.color)
+
 }
 
-func (b *item) checkCollision(target *character) {
+func (s *item) checkCollision(target *character) {
+
+	collision := rl.CheckCollisionCircles(
+		rl.Vector2{
+			X: target.box.X,
+			Y: target.box.Y},
+		target.box.Width/2,
+
+		rl.Vector2{
+			X: s.box.X + (s.box.Width / 2),
+			Y: s.box.Y + (s.box.Width / 2)},
+		s.box.Width/2)
+
+	if collision {
+		s.dead = true
+	}
 
 }

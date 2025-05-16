@@ -8,8 +8,8 @@ import (
 
 type scenePlay struct {
 	running bool
-	player  character
 	camera  rl.Camera2D
+	player  character
 	itens   []item
 	enemies []character
 }
@@ -44,7 +44,7 @@ func (s *scenePlay) Setup() {
 			X: float32(screenWidth) / 2,
 			Y: float32(screenHeight) / 2},
 		Rotation: 0.0,
-		Zoom:     0.5,
+		Zoom:     0.8,
 	}
 
 }
@@ -74,21 +74,28 @@ func (s *scenePlay) HandleEvents() {
 // ------------- UPDATE  -------------
 func (s *scenePlay) UpdateScene() {
 	// update camera
-	s.camera.Target.X = s.player.collision.X
-	s.camera.Target.Y = s.player.collision.Y
+	s.camera.Target.X = s.player.box.X
+	s.camera.Target.Y = s.player.box.Y
 
 	// update player
 	s.player.updateCharacter()
 
 	// update enemies and check collision
 	for i := range s.enemies {
-		s.controlEnemy(&s.enemies[i])
-		s.enemies[i].updateCharacter()
+		if !s.enemies[i].dead {
+			s.enemies[i].checkCollision(&s.player)
+
+			s.controlEnemy(&s.enemies[i])
+
+			s.enemies[i].updateCharacter()
+		}
 	}
 
 	// update itens and check collision itens
 	for i := range s.itens {
-		s.itens[i].checkCollision(&s.player)
+		if !s.itens[i].dead {
+			s.itens[i].checkCollision(&s.player)
+		}
 	}
 
 }
@@ -113,12 +120,16 @@ func (s *scenePlay) DrawScene() {
 
 	//draw itens
 	for i := range s.itens {
-		s.itens[i].drawItem()
+		if !s.itens[i].dead {
+			s.itens[i].drawItem()
+		}
 	}
 
 	// draw enemies
 	for i := range s.enemies {
-		s.enemies[i].drawCharacter()
+		if !s.enemies[i].dead {
+			s.enemies[i].drawCharacter()
+		}
 	}
 
 	// draw player
@@ -154,15 +165,15 @@ func (s *scenePlay) Run() {
 func (s *scenePlay) controlEnemy(targetEnemy *character) {
 	targetEnemy.move = true
 
-	if targetEnemy.collision.X > float32(screenWidth) {
+	if targetEnemy.box.X > float32(screenWidth) {
 		targetEnemy.moveTarget.Y = -targetEnemy.moveTarget.Y
-	} else if targetEnemy.collision.X < float32(10) {
+	} else if targetEnemy.box.X < float32(10) {
 		targetEnemy.moveTarget.Y = -targetEnemy.moveTarget.Y
 	}
 
-	if targetEnemy.collision.Y > float32(screenHeight) {
+	if targetEnemy.box.Y > float32(screenHeight) {
 		targetEnemy.moveTarget.X = -targetEnemy.moveTarget.X
-	} else if targetEnemy.collision.Y < float32(10) {
+	} else if targetEnemy.box.Y < float32(10) {
 		targetEnemy.moveTarget.X = -targetEnemy.moveTarget.X
 	}
 
