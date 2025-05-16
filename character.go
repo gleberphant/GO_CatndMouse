@@ -13,36 +13,25 @@ const (
 )
 
 type character struct {
-	box        rl.Rectangle
+	item
 	dir, speed float64
-	move, dead bool
+	move       bool
 	action     uint8
 	moveTarget rl.Vector2
-	color      rl.Color
+	life       int8
 }
 
-func (c *character) initChar() {
+func (c *character) Load() {
 	c.box = rl.Rectangle{X: 400, Y: 280, Width: 40, Height: 40}
 	c.color = rl.Red
 	c.dir, c.speed = 0.0, 3.0
 	c.moveTarget = rl.Vector2{X: 1.0, Y: 1.0}
 	c.move = false
 	c.dead = false
+	c.life = 100
 }
 
-func (c *character) randomPosition() {
-	c.box.X = float32(rl.GetRandomValue(40, int32(rl.GetScreenWidth())-40))
-	c.box.Y = float32(rl.GetRandomValue(40, int32(rl.GetScreenHeight())-40))
-	c.box.Width = float32(20)
-	c.box.Height = float32(20)
-
-	c.color.R = uint8(rl.GetRandomValue(100, 200))
-	c.color.G = uint8(rl.GetRandomValue(100, 200))
-	c.color.B = uint8(rl.GetRandomValue(100, 200))
-	c.color.A = 255
-}
-
-func (c *character) updateCharacter() {
+func (c *character) Update() {
 
 	// moving
 	if c.move {
@@ -60,7 +49,7 @@ func (c *character) updateCharacter() {
 	}
 }
 
-func (c *character) drawCharacter() {
+func (c *character) Draw() {
 	rl.DrawCircle(
 		int32(c.box.X),
 		int32(c.box.Y),
@@ -68,21 +57,6 @@ func (c *character) drawCharacter() {
 		c.color)
 }
 
-func (c *character) checkCollision(target *character) {
-
-	collision := rl.CheckCollisionCircles(
-		rl.Vector2{
-			X: target.box.X,
-			Y: target.box.Y},
-		target.box.Width/2,
-
-		rl.Vector2{
-			X: c.box.X + (c.box.Width / 2),
-			Y: c.box.Y + (c.box.Width / 2)},
-		c.box.Width/2)
-
-	if collision {
-		c.dead = false
-	}
-
+func (c *character) CollisionEffect(target *character) {
+	target.life -=3
 }

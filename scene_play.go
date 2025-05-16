@@ -7,47 +7,47 @@ import (
 )
 
 type scenePlay struct {
-	running    bool
+	sceneBase
 	camera     rl.Camera2D
 	player     character
 	itens      []item
 	enemies    []character
-	quit       bool
 	numItens   int
 	numEnemies int
-}
-
-func (s *scenePlay) isRunning() bool {
-	return s.running
 }
 
 // ------------- SETUP  -------------
 func (s *scenePlay) Setup() {
 	// set game
+	rl.TraceLog(rl.LogDebug, "- Set Game")
 	rl.SetTargetFPS(60)
 	s.running = true
 	s.quit = false
 
 	// set player
-	s.player.initChar()
+	rl.TraceLog(rl.LogDebug, "- Set Player")
+	s.player.Load()
 
 	// set enemies
+	rl.TraceLog(rl.LogDebug, "- Set Enemies")
 	s.numEnemies = 4
 	s.enemies = make([]character, s.numEnemies)
 	for i := range s.enemies {
-		s.enemies[i].initChar()
-		s.enemies[i].randomPosition()
+		s.enemies[i].Load()
+		s.enemies[i].RandomPosition()
 	}
 
 	// set itens
+	rl.TraceLog(rl.LogDebug, "- Set Itens")
 	s.numItens = 10
 	s.itens = make([]item, s.numItens)
 	for i := range s.itens {
-		s.itens[i].initItem()
-		s.itens[i].randomPosition()
+		s.itens[i].Load()
+		s.itens[i].RandomPosition()
 	}
 
 	// set camera
+	rl.TraceLog(rl.LogDebug, "- Set Camera")
 	s.camera = rl.Camera2D{
 		Target: rl.Vector2{X: 0, Y: 0},
 		Offset: rl.Vector2{
@@ -71,7 +71,7 @@ func (s *scenePlay) HandleEvents() {
 	// reset builds
 	if rl.IsKeyPressed(rl.KeySpace) {
 		for i := range s.itens {
-			s.itens[i].randomPosition()
+			s.itens[i].RandomPosition()
 		}
 	}
 
@@ -89,28 +89,47 @@ func (s *scenePlay) HandleEvents() {
 
 // ------------- UPDATE  -------------
 func (s *scenePlay) UpdateScene() {
+	// check player life
+	if s.player.life < 1 {
+		s.running = false
+		s.quit = false
+
+		rl.WaitTime(1)
+	}
+
 	// update camera
 	s.camera.Target.X = s.player.box.X
 	s.camera.Target.Y = s.player.box.Y
 
 	// update player
-	s.player.updateCharacter()
+	s.player.Update()
 
 	// update enemies and check collision
 	for i := range s.enemies {
 		if !s.enemies[i].dead {
-			s.enemies[i].checkCollision(&s.player)
+
+			if s.enemies[i].CheckCollision(&s.player) {
+
+				s.enemies[i].CollisionEffect(&s.player)
+
+				//s.player.life -= 2
+
+			}
 
 			s.controlEnemy(&s.enemies[i])
 
-			s.enemies[i].updateCharacter()
+			s.enemies[i].Update()
 		}
 	}
 
 	// update itens and check collision itens
 	for i := range s.itens {
 		if !s.itens[i].dead {
-			s.itens[i].checkCollision(&s.player)
+
+			if s.itens[i].CheckCollision(&s.player) {
+				s.itens[i].CollisionEffect(&s.player)
+			}
+
 		}
 	}
 
@@ -137,27 +156,35 @@ func (s *scenePlay) DrawScene() {
 	//draw itens
 	for i := range s.itens {
 		if !s.itens[i].dead {
-			s.itens[i].drawItem()
+			s.itens[i].Draw()
 		}
 	}
 
 	// draw enemies
 	for i := range s.enemies {
 		if !s.enemies[i].dead {
-			s.enemies[i].drawCharacter()
+			s.enemies[i].Draw()
 		}
 	}
 
 	// draw player
-	s.player.drawCharacter()
+	s.player.Draw()
 
 	rl.EndMode2D()
 
+	// draw HUD
+	rl.DrawRectangle(
+		200,
+		10,
+		int32(s.player.life),
+		40,
+		rl.Green)
+
 	// draw DEBUG UI
-	rl.DrawText("DEBUGS CONTROLS:", 10, 10, 10, rl.Black)
-	rl.DrawText("- + Zoom IN / - Zoom OUT", 20, 20, 10, rl.DarkGray)
-	rl.DrawText("- A/W/S/D to Rotate", 20, 30, 10, rl.DarkGray)
-	rl.DrawText(fmt.Sprintf("-- Player Action %d", s.player.action), 20, 40, 10, rl.DarkGray)
+	rl.DrawText("DEBUGS", 5, screenHeight-50, 10, rl.Black)
+	rl.DrawText("- + Zoom IN / - Zoom OUT", 15, screenHeight-40, 10, rl.DarkGray)
+	rl.DrawText("- A/W/S/D to Rotate", 15, screenHeight-30, 10, rl.DarkGray)
+	rl.DrawText(fmt.Sprintf("-- Player Action %d", s.player.action), 15, screenHeight-20, 10, rl.DarkGray)
 
 	rl.EndDrawing()
 }
