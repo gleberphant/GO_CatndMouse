@@ -20,6 +20,7 @@ func (s *item) Draw() {
 
 func (s *item) CollisionEffect(target *character) {
 	s.Kill()
+	target.score ++
 }
 
 

@@ -33,6 +33,8 @@ func (s *scenePlay) Setup() {
 	// set player
 	rl.TraceLog(rl.LogDebug, "- loading Player")
 	s.player.Load()
+	s.player.box.X = float32((s.maptile.numTilesX / 2) * s.maptile.tileSize)
+	s.player.box.Y = float32((s.maptile.numTilesY / 2) * s.maptile.tileSize)
 
 	// set enemies
 	rl.TraceLog(rl.LogDebug, "- loading Enemies")
@@ -40,7 +42,9 @@ func (s *scenePlay) Setup() {
 	s.enemies = make([]character, s.numEnemies)
 	for i := range s.enemies {
 		s.enemies[i].Load()
-		s.enemies[i].RandomPosition()
+		s.enemies[i].RandomPosition(
+			int32(s.maptile.numTilesX-1)*int32(s.maptile.tileSize),
+			int32(s.maptile.numTilesY)*int32(s.maptile.tileSize))
 	}
 
 	// set itens
@@ -49,7 +53,9 @@ func (s *scenePlay) Setup() {
 	s.itens = make([]item, s.numItens)
 	for i := range s.itens {
 		s.itens[i].Load()
-		s.itens[i].RandomPosition()
+		s.itens[i].RandomPosition(
+			int32(s.maptile.numTilesX)*int32(s.maptile.tileSize),
+			int32(s.maptile.numTilesY)*int32(s.maptile.tileSize))
 	}
 
 	// set camera
@@ -77,7 +83,9 @@ func (s *scenePlay) HandleEvents() {
 	// reset builds
 	if rl.IsKeyPressed(rl.KeySpace) {
 		for i := range s.itens {
-			s.itens[i].RandomPosition()
+			s.itens[i].RandomPosition(
+				int32(s.maptile.numTilesX)*int32(s.maptile.tileSize),
+				int32(s.maptile.numTilesY)*int32(s.maptile.tileSize))
 		}
 	}
 
@@ -117,8 +125,6 @@ func (s *scenePlay) UpdateScene() {
 			if s.enemies[i].CheckCollision(&s.player) {
 
 				s.enemies[i].CollisionEffect(&s.player)
-
-				//s.player.life -= 2
 
 			}
 
@@ -175,20 +181,24 @@ func (s *scenePlay) DrawScene() {
 
 	// draw HUD
 	// life bar
+
+	rl.DrawText(fmt.Sprintf("VIDA:  %d", s.player.life), 10, 10, 20, rl.Black)
 	rl.DrawRectangleGradientH(
-		20,
+		70,
 		10,
 		int32(s.player.life)*2,
-		20,
+		15,
 		rl.Orange,
 		rl.Green)
 
 	rl.DrawRectangleLines(
-		20,
+		70,
 		10,
 		200,
-		20,
+		15,
 		rl.Black)
+
+	rl.DrawText(fmt.Sprintf("PONTOS:  %d", s.player.score), 10, 30, 20, rl.Black)
 
 	// draw DEBUG UI
 	rl.DrawText("DEBUGS", 5, screenHeight-50, 10, rl.Black)
@@ -211,13 +221,13 @@ func (s *scenePlay) Quit() bool {
 func (s *scenePlay) controlEnemy(targetEnemy *character) {
 	targetEnemy.move = true
 
-	if targetEnemy.box.X/float32(s.maptile.sizeTile) > float32(s.maptile.sizeX) {
+	if targetEnemy.box.X/float32(s.maptile.tileSize) > float32(s.maptile.numTilesX) {
 		targetEnemy.moveTarget.Y = -targetEnemy.moveTarget.Y
 	} else if targetEnemy.box.X < float32(10) {
 		targetEnemy.moveTarget.Y = -targetEnemy.moveTarget.Y
 	}
 
-	if (targetEnemy.box.Y / float32(s.maptile.sizeTile)) > float32(s.maptile.sizeY) {
+	if (targetEnemy.box.Y / float32(s.maptile.tileSize)) > float32(s.maptile.numTilesY) {
 		targetEnemy.moveTarget.X = -targetEnemy.moveTarget.X
 	} else if targetEnemy.box.Y < float32(10) {
 		targetEnemy.moveTarget.X = -targetEnemy.moveTarget.X

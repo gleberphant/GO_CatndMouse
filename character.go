@@ -19,16 +19,18 @@ type character struct {
 	action     uint8
 	moveTarget rl.Vector2
 	life       int8
+	score      int
 }
 
 func (c *character) Load() {
-	c.box = rl.Rectangle{X: 400, Y: 280, Width: 40, Height: 40}
+	c.box = rl.Rectangle{X: 0, Y: 0, Width: 40, Height: 40}
 	c.color = rl.Red
-	c.dir, c.speed = 0.0, 3.0
+	c.dir, c.speed = 0.0, 4.0
 	c.moveTarget = rl.Vector2{X: 1.0, Y: 1.0}
 	c.move = false
 	c.dead = false
 	c.life = 100
+	c.score = 0
 }
 
 func (c *character) Update() {

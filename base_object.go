@@ -62,11 +62,11 @@ func (s *ObjectBase) Kill() {
 	s.dead = true
 }
 
-func (s *ObjectBase) RandomPosition() {
+func (s *ObjectBase) RandomPosition(maxX int32, maxY int32) {
 	s.dead = false
 
-	s.box.X = float32(rl.GetRandomValue(40, int32(rl.GetScreenWidth())-40))
-	s.box.Y = float32(rl.GetRandomValue(40, int32(rl.GetScreenHeight())-40))
+	s.box.X = float32(rl.GetRandomValue(40, maxX-32))
+	s.box.Y = float32(rl.GetRandomValue(40, maxY-32))
 	s.box.Width = float32(20)
 	s.box.Height = float32(20)
 

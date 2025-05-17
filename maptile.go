@@ -12,8 +12,8 @@ import (
 )
 
 type MapTile struct {
-	tiles                  [][]tile
-	sizeX, sizeY, sizeTile int
+	tiles                          [][]tile
+	numTilesX, numTilesY, tileSize int
 }
 
 func (m *MapTile) openFileMap(filepath string) [][]string {
@@ -73,7 +73,7 @@ func (m *MapTile) Load(filepath string) {
 		}
 	}
 
-	m.sizeX, m.sizeY, m.sizeTile = sizeX, sizeY, sizeTile
+	m.numTilesX, m.numTilesY, m.tileSize = sizeX, sizeY, sizeTile
 	m.tiles = temp
 
 }
