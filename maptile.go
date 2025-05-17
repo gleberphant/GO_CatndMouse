@@ -81,18 +81,14 @@ func (m *MapTile) Load(filepath string) {
 }
 
 func (m *MapTile) CheckCollision(box rl.Rectangle) int8 {
-	targetX := int(box.X / float32(m.tileSize))
-	targetY := int(box.Y / float32(m.tileSize))
+	col := int(box.X / float32(m.tileSize))
+	row := int(box.Y / float32(m.tileSize))
 
-	if targetX < 1 ||
-		targetX > m.numCols-2 ||
-		targetY < 1 ||
-		targetY > m.numRows-2 {
-
+	if col < 0 || col >= m.numCols-1 || row < 0 || row >= m.numRows-1 {
 		return 1
 	}
 
-	return m.tiles[targetY][targetX].value
+	return m.tiles[row][col].value
 }
 
 func (m *MapTile) Draw() {

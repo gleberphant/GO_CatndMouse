@@ -40,28 +40,29 @@ func (s *scenePlay) Setup() {
 
 	// set enemies
 	rl.TraceLog(rl.LogDebug, "- loading Enemies")
-	s.numEnemies = 4
+	s.numEnemies = 8
 	s.enemies = make([]character, s.numEnemies)
 	for i := range s.enemies {
 		s.enemies[i].Load()
+		s.enemies[i].box.Width = 24
 
 		for {
 			s.enemies[i].RandomPosition(
 				int32(s.maptile.sizeX),
 				int32(s.maptile.sizeY))
 
-			if s.maptile.CheckCollision(s.enemies[i].box) != 1 {
+			if s.maptile.CheckCollision(s.enemies[i].box) == 0 {
 				break
 			}
 		}
 
-		s.enemies[i].moveTarget = rl.Vector2{X: 1.0, Y: 1.0}
+		s.enemies[i].velocity = rl.Vector2{X: -1.0, Y: 1.0}
 
 	}
 
 	// set itens
 	rl.TraceLog(rl.LogDebug, "- loading Itens")
-	s.numItens = 10
+	s.numItens = 16
 	s.itens = make([]item, s.numItens)
 	for i := range s.itens {
 		s.itens[i].Load()
@@ -71,7 +72,7 @@ func (s *scenePlay) Setup() {
 				int32(s.maptile.sizeX),
 				int32(s.maptile.sizeY))
 
-			if s.maptile.CheckCollision(s.itens[i].box) != 1 {
+			if s.maptile.CheckCollision(s.itens[i].box) == 0 {
 				break
 			}
 		}
@@ -108,7 +109,7 @@ func (s *scenePlay) HandleEvents() {
 					int32(s.maptile.numCols),
 					int32(s.maptile.numRows))
 
-				if s.maptile.CheckCollision(s.itens[i].box) != 1 {
+				if s.maptile.CheckCollision(s.itens[i].box) == 0 {
 					break
 				}
 			}
@@ -146,32 +147,37 @@ func (s *scenePlay) UpdateScene() {
 
 	// check collision wall
 	if s.maptile.CheckCollision(s.player.box) == 1 {
-
 		s.player.UndoMove()
 	}
 
 	// update enemies - check collision and move
+
 	for i := range s.enemies {
 		if !s.enemies[i].dead {
 
 			if s.enemies[i].CheckCollision(&s.player) {
-
 				s.enemies[i].CollisionEffect(&s.player)
-
 			}
 
 			s.enemies[i].move = true
-			s.enemies[i].Move()
 
-			// check collision wall
+			s.enemies[i].Rotate()
+
+			s.enemies[i].MoveX()
+
+			// check wall collision  by X
 			if s.maptile.CheckCollision(s.enemies[i].box) == 1 {
+				// reflect X
+				s.enemies[i].UndoX()
+				s.enemies[i].velocity.X = -(s.enemies[i].velocity.X)
+			}
 
-				s.enemies[i].UndoMove()
-				newTargetX, newTargetY := -s.enemies[i].moveTarget.Y, s.enemies[i].moveTarget.X
-
-				s.enemies[i].moveTarget.X = newTargetX
-				s.enemies[i].moveTarget.Y = newTargetY
-
+			s.enemies[i].MoveY()
+			// check wall collision  by Y
+			if s.maptile.CheckCollision(s.enemies[i].box) == 1 {
+				// reflect y
+				s.enemies[i].UndoY()
+				s.enemies[i].velocity.Y = -(s.enemies[i].velocity.Y)
 			}
 
 		}
@@ -222,9 +228,8 @@ func (s *scenePlay) DrawScene() {
 
 	rl.EndMode2D()
 
-	// draw HUD
+	// DRAW HUD
 	// life bar
-
 	rl.DrawText(fmt.Sprintf("VIDA:  %d", s.player.life), 10, 10, 20, rl.Black)
 	rl.DrawRectangleGradientH(
 		70,
@@ -240,7 +245,7 @@ func (s *scenePlay) DrawScene() {
 		200,
 		15,
 		rl.Black)
-
+	// SCORE POINT
 	rl.DrawText(fmt.Sprintf("PONTOS:  %d", s.player.score), 10, 30, 20, rl.Black)
 
 	// draw DEBUG UI
@@ -264,23 +269,23 @@ func (s *scenePlay) Quit() bool {
 
 func (s *scenePlay) controlPlayer(targetPlayer *character) {
 
-	targetPlayer.moveTarget = rl.Vector2Zero()
+	targetPlayer.velocity = rl.Vector2Zero()
 
 	if rl.IsKeyDown(rl.KeyW) {
-		targetPlayer.moveTarget.X += -1.0
+		targetPlayer.velocity.Y += -1.0
 	}
 	if rl.IsKeyDown(rl.KeyS) {
-		targetPlayer.moveTarget.X += 1.0
+		targetPlayer.velocity.Y += 1.0
 	}
 	if rl.IsKeyDown(rl.KeyA) {
-		targetPlayer.moveTarget.Y += -1.0
+		targetPlayer.velocity.X += -1.0
 	}
 	if rl.IsKeyDown(rl.KeyD) {
-		targetPlayer.moveTarget.Y += 1.0
+		targetPlayer.velocity.X += 1.0
 	}
 
 	// verifica se ha movimento, senão ação parado
-	if targetPlayer.moveTarget != rl.Vector2Zero() {
+	if targetPlayer.velocity != rl.Vector2Zero() {
 		targetPlayer.action = ACTION_MOVE
 		targetPlayer.move = true
 	} else {
