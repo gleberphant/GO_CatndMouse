@@ -20,21 +20,22 @@ type scenePlay struct {
 // ------------- SETUP  -------------
 func (s *scenePlay) Setup() {
 	// set game
-	rl.TraceLog(rl.LogDebug, "- Set Game")
+	rl.TraceLog(rl.LogDebug, "- Setting Game")
 	rl.SetTargetFPS(60)
 	s.running = true
 	s.quit = false
 
 	// set Maptile
-	rl.TraceLog(rl.LogDebug, "- Set MapTile")
-	s.maptile.Load(int(screenWidth)/32, int(screenHeight)/32, 32)
+	rl.TraceLog(rl.LogDebug, "- loading MapTile")
+	s.maptile.LoadEmpty(int(screenWidth)/32, int(screenHeight)/32, 32)
+	s.maptile.Load("map01.map")
 
 	// set player
-	rl.TraceLog(rl.LogDebug, "- Set Player")
+	rl.TraceLog(rl.LogDebug, "- loading Player")
 	s.player.Load()
 
 	// set enemies
-	rl.TraceLog(rl.LogDebug, "- Set Enemies")
+	rl.TraceLog(rl.LogDebug, "- loading Enemies")
 	s.numEnemies = 4
 	s.enemies = make([]character, s.numEnemies)
 	for i := range s.enemies {
@@ -43,7 +44,7 @@ func (s *scenePlay) Setup() {
 	}
 
 	// set itens
-	rl.TraceLog(rl.LogDebug, "- Set Itens")
+	rl.TraceLog(rl.LogDebug, "- loading Itens")
 	s.numItens = 10
 	s.itens = make([]item, s.numItens)
 	for i := range s.itens {
@@ -52,7 +53,7 @@ func (s *scenePlay) Setup() {
 	}
 
 	// set camera
-	rl.TraceLog(rl.LogDebug, "- Set Camera")
+	rl.TraceLog(rl.LogDebug, "- Setting Camera")
 	s.camera = rl.Camera2D{
 		Target: rl.Vector2{X: 0, Y: 0},
 		Offset: rl.Vector2{

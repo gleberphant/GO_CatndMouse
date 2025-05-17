@@ -7,4 +7,5 @@ type tile struct {
 	size     int
 	color    rl.Color
 	visible  bool
+	value    uint8
 }

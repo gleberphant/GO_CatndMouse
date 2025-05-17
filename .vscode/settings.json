@@ -1,5 +1,9 @@
 {
     "cSpell.words": [
         "maptile"
+    ],
+    "cSpell.ignoreWords": [
+        "github",
+        "raylib"
     ]
 }

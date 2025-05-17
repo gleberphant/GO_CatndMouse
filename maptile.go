@@ -1,6 +1,12 @@
 package main
 
 import (
+	"bufio"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
@@ -9,7 +15,36 @@ type MapTile struct {
 	sizeX, sizeY, sizeTile int
 }
 
-func (m *MapTile) Load(sizeX int, sizeY int, sizeTile int) {
+func (m *MapTile) Load(filepath string) {
+
+	file, _ := os.Open(filepath)
+	defer file.Close()
+
+	fileReader := bufio.NewReader(file)
+	var err error = nil
+
+	for err != io.EOF {
+
+		bytes, err := fileReader.ReadString('\n')
+
+		if err != nil && err != io.EOF {
+			fmt.Println("Erro na leitura do arquivo: ", err.Error())
+			break
+		}
+
+		line := strings.TrimSpace(string(bytes))
+		cols := strings.Split(line, ",")
+
+		for i := range cols {
+			fmt.Print(cols[i], " ")
+		}
+		fmt.Println("")
+
+	}
+
+}
+
+func (m *MapTile) LoadEmpty(sizeX int, sizeY int, sizeTile int) {
 
 	temp := make([][]tile, sizeX)
 
@@ -24,6 +59,7 @@ func (m *MapTile) Load(sizeX int, sizeY int, sizeTile int) {
 				size:    sizeTile,
 				color:   rl.Blue,
 				visible: true,
+				value:   0,
 			}
 
 		}
@@ -35,22 +71,28 @@ func (m *MapTile) Load(sizeX int, sizeY int, sizeTile int) {
 }
 
 func (m *MapTile) Draw() {
+
+	var tileSprite rl.Color
+
 	for i := range m.tiles {
 		for j := range m.tiles[i] {
+
+			switch m.tiles[i][j].value {
+			case 0:
+				tileSprite = rl.Blue
+			case 1:
+				tileSprite = rl.Red
+			default:
+				tileSprite = m.tiles[i][j].color
+			}
+
 			rl.DrawRectangleLines(
 				int32(m.tiles[i][j].position.X),
 				int32(m.tiles[i][j].position.Y),
 				int32(m.tiles[i][j].size),
 				int32(m.tiles[i][j].size),
-				m.tiles[i][j].color,
+				tileSprite,
 			)
-
-			// 	rl.DrawText(
-			// 		fmt.Sprintf("i%d j%d ", i, j),
-			// 		int32(i*32),
-			// 		int32(j*32),
-			// 		10,
-			// 		rl.Green)
 		}
 	}
 
