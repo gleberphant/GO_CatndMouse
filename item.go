@@ -8,6 +8,11 @@ type item struct {
 	ObjectBase
 }
 
+func (s *item) Load() {
+	s.ObjectBase.Load()
+	s.box.Width = 16
+	s.box.Height = 16
+}
 func (s *item) Draw() {
 	rl.DrawRectangle(
 		int32(s.box.X),
@@ -20,7 +25,5 @@ func (s *item) Draw() {
 
 func (s *item) CollisionEffect(target *character) {
 	s.Kill()
-	target.score ++
+	target.score++
 }
-
-

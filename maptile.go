@@ -84,10 +84,10 @@ func (m *MapTile) CheckCollision(box rl.Rectangle) int8 {
 	targetX := int(box.X / float32(m.tileSize))
 	targetY := int(box.Y / float32(m.tileSize))
 
-	if targetX < 0 ||
-		targetX > m.numCols-1 ||
-		targetY < 0 ||
-		targetY > m.numRows-1 {
+	if targetX < 1 ||
+		targetX > m.numCols-2 ||
+		targetY < 1 ||
+		targetY > m.numRows-2 {
 
 		return 1
 	}

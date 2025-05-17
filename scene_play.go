@@ -105,8 +105,8 @@ func (s *scenePlay) HandleEvents() {
 		for i := range s.itens {
 			for {
 				s.itens[i].RandomPosition(
-					int32(s.maptile.sizeX),
-					int32(s.maptile.sizeY))
+					int32(s.maptile.numCols),
+					int32(s.maptile.numRows))
 
 				if s.maptile.CheckCollision(s.itens[i].box) != 1 {
 					break
@@ -261,22 +261,6 @@ func (s *scenePlay) Quit() bool {
 }
 
 // -----------------------------------------
-func (s *scenePlay) controlEnemy(targetEnemy *character) {
-	targetEnemy.move = true
-
-	if targetEnemy.box.X/float32(s.maptile.tileSize) > float32(s.maptile.numCols)-1 {
-		targetEnemy.moveTarget.Y = -targetEnemy.moveTarget.Y
-	} else if targetEnemy.box.X < float32(33) {
-		targetEnemy.moveTarget.Y = -targetEnemy.moveTarget.Y
-	}
-
-	if (targetEnemy.box.Y / float32(s.maptile.tileSize)) > float32(s.maptile.numRows)-1 {
-		targetEnemy.moveTarget.X = -targetEnemy.moveTarget.X
-	} else if targetEnemy.box.Y < float32(33) {
-		targetEnemy.moveTarget.X = -targetEnemy.moveTarget.X
-	}
-
-}
 
 func (s *scenePlay) controlPlayer(targetPlayer *character) {
 
