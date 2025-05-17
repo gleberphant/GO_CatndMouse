@@ -11,4 +11,11 @@ func (t *TestApp) TestMaptile() {
 	var maptile MapTile
 	maptile.Load("map01.map")
 
+	for i := range maptile.tiles {
+		for j := range maptile.tiles[i] {
+			fmt.Print(maptile.tiles[i][j].value)
+		}
+		fmt.Println()
+	}
+
 }

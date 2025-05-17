@@ -6,6 +6,5 @@ type tile struct {
 	position rl.Vector2
 	size     int
 	color    rl.Color
-	visible  bool
-	value    uint8
+	value    int8
 }

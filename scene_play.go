@@ -27,7 +27,7 @@ func (s *scenePlay) Setup() {
 
 	// set Maptile
 	rl.TraceLog(rl.LogDebug, "- loading MapTile")
-	s.maptile.LoadEmpty(int(screenWidth)/32, int(screenHeight)/32, 32)
+	//s.maptile.LoadEmpty(int(screenWidth)/32, int(screenHeight)/32, 32)
 	s.maptile.Load("map01.map")
 
 	// set player

@@ -15,7 +15,7 @@ var (
 	screenWidth  int32 = 800
 	screenHeight int32 = 600
 	debugMode    bool  = true
-	testMode     bool  = true
+	testMode     bool  = false
 )
 
 func main() {
