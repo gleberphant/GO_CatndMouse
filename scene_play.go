@@ -33,8 +33,10 @@ func (s *scenePlay) Setup() {
 	// set player
 	rl.TraceLog(rl.LogDebug, "- loading Player")
 	s.player.Load()
-	s.player.box.X = float32((s.maptile.numTilesX / 2) * s.maptile.tileSize)
-	s.player.box.Y = float32((s.maptile.numTilesY / 2) * s.maptile.tileSize)
+	s.player.box.X = float32((s.maptile.numCols / 2) * s.maptile.tileSize)
+	s.player.box.Y = float32((s.maptile.numRows / 2) * s.maptile.tileSize)
+	s.player.life = 100
+	s.player.color = rl.Red
 
 	// set enemies
 	rl.TraceLog(rl.LogDebug, "- loading Enemies")
@@ -42,9 +44,19 @@ func (s *scenePlay) Setup() {
 	s.enemies = make([]character, s.numEnemies)
 	for i := range s.enemies {
 		s.enemies[i].Load()
-		s.enemies[i].RandomPosition(
-			int32(s.maptile.numTilesX-1)*int32(s.maptile.tileSize),
-			int32(s.maptile.numTilesY)*int32(s.maptile.tileSize))
+
+		for {
+			s.enemies[i].RandomPosition(
+				int32(s.maptile.sizeX),
+				int32(s.maptile.sizeY))
+
+			if s.maptile.CheckCollision(s.enemies[i].box) != 1 {
+				break
+			}
+		}
+
+		s.enemies[i].moveTarget = rl.Vector2{X: 1.0, Y: 1.0}
+
 	}
 
 	// set itens
@@ -53,9 +65,17 @@ func (s *scenePlay) Setup() {
 	s.itens = make([]item, s.numItens)
 	for i := range s.itens {
 		s.itens[i].Load()
-		s.itens[i].RandomPosition(
-			int32(s.maptile.numTilesX)*int32(s.maptile.tileSize),
-			int32(s.maptile.numTilesY)*int32(s.maptile.tileSize))
+
+		for {
+			s.itens[i].RandomPosition(
+				int32(s.maptile.sizeX),
+				int32(s.maptile.sizeY))
+
+			if s.maptile.CheckCollision(s.itens[i].box) != 1 {
+				break
+			}
+		}
+
 	}
 
 	// set camera
@@ -83,9 +103,15 @@ func (s *scenePlay) HandleEvents() {
 	// reset builds
 	if rl.IsKeyPressed(rl.KeySpace) {
 		for i := range s.itens {
-			s.itens[i].RandomPosition(
-				int32(s.maptile.numTilesX)*int32(s.maptile.tileSize),
-				int32(s.maptile.numTilesY)*int32(s.maptile.tileSize))
+			for {
+				s.itens[i].RandomPosition(
+					int32(s.maptile.sizeX),
+					int32(s.maptile.sizeY))
+
+				if s.maptile.CheckCollision(s.itens[i].box) != 1 {
+					break
+				}
+			}
 		}
 	}
 
@@ -116,9 +142,15 @@ func (s *scenePlay) UpdateScene() {
 	s.camera.Target.Y = s.player.box.Y
 
 	// update player
-	s.player.Update()
+	s.player.Move()
 
-	// update enemies and check collision
+	// check collision wall
+	if s.maptile.CheckCollision(s.player.box) == 1 {
+
+		s.player.UndoMove()
+	}
+
+	// update enemies - check collision and move
 	for i := range s.enemies {
 		if !s.enemies[i].dead {
 
@@ -128,13 +160,24 @@ func (s *scenePlay) UpdateScene() {
 
 			}
 
-			s.controlEnemy(&s.enemies[i])
+			s.enemies[i].move = true
+			s.enemies[i].Move()
 
-			s.enemies[i].Update()
+			// check collision wall
+			if s.maptile.CheckCollision(s.enemies[i].box) == 1 {
+
+				s.enemies[i].UndoMove()
+				newTargetX, newTargetY := -s.enemies[i].moveTarget.Y, s.enemies[i].moveTarget.X
+
+				s.enemies[i].moveTarget.X = newTargetX
+				s.enemies[i].moveTarget.Y = newTargetY
+
+			}
+
 		}
 	}
 
-	// update itens and check collision itens
+	// update itens - check collision and actions
 	for i := range s.itens {
 		if !s.itens[i].dead {
 
@@ -221,15 +264,15 @@ func (s *scenePlay) Quit() bool {
 func (s *scenePlay) controlEnemy(targetEnemy *character) {
 	targetEnemy.move = true
 
-	if targetEnemy.box.X/float32(s.maptile.tileSize) > float32(s.maptile.numTilesX) {
+	if targetEnemy.box.X/float32(s.maptile.tileSize) > float32(s.maptile.numCols)-1 {
 		targetEnemy.moveTarget.Y = -targetEnemy.moveTarget.Y
-	} else if targetEnemy.box.X < float32(10) {
+	} else if targetEnemy.box.X < float32(33) {
 		targetEnemy.moveTarget.Y = -targetEnemy.moveTarget.Y
 	}
 
-	if (targetEnemy.box.Y / float32(s.maptile.tileSize)) > float32(s.maptile.numTilesY) {
+	if (targetEnemy.box.Y / float32(s.maptile.tileSize)) > float32(s.maptile.numRows)-1 {
 		targetEnemy.moveTarget.X = -targetEnemy.moveTarget.X
-	} else if targetEnemy.box.Y < float32(10) {
+	} else if targetEnemy.box.Y < float32(33) {
 		targetEnemy.moveTarget.X = -targetEnemy.moveTarget.X
 	}
 

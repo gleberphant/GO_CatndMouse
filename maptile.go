@@ -12,8 +12,9 @@ import (
 )
 
 type MapTile struct {
-	tiles                          [][]tile
-	numTilesX, numTilesY, tileSize int
+	tiles                      [][]tile
+	numCols, numRows, tileSize int
+	sizeX, sizeY               float32
 }
 
 func (m *MapTile) openFileMap(filepath string) [][]string {
@@ -52,19 +53,19 @@ func (m *MapTile) Load(filepath string) {
 
 	values := m.openFileMap(filepath)
 
-	sizeTile, sizeY, sizeX := 32, len(values), len(values[0])
+	sizeTile, numRows, numCols := 32, len(values), len(values[0])
 
-	temp := make([][]tile, sizeY)
+	temp := make([][]tile, numRows)
 
-	for i := range temp {
+	for r := range temp {
 
-		temp[i] = make([]tile, sizeX)
-		for j := range temp[i] {
-			value, _ := strconv.Atoi(values[i][j])
-			temp[i][j] = tile{
+		temp[r] = make([]tile, numCols)
+		for c := range temp[r] {
+			value, _ := strconv.Atoi(values[r][c])
+			temp[r][c] = tile{
 				position: rl.Vector2{
-					X: float32(j * sizeTile),
-					Y: float32(i * sizeTile),
+					X: float32(c * sizeTile),
+					Y: float32(r * sizeTile),
 				},
 				size:  sizeTile,
 				color: rl.LightGray,
@@ -73,9 +74,25 @@ func (m *MapTile) Load(filepath string) {
 		}
 	}
 
-	m.numTilesX, m.numTilesY, m.tileSize = sizeX, sizeY, sizeTile
+	m.numCols, m.numRows, m.tileSize = numCols, numRows, sizeTile
+	m.sizeX, m.sizeY = float32(m.numCols*sizeTile), float32(m.numRows*sizeTile)
 	m.tiles = temp
 
+}
+
+func (m *MapTile) CheckCollision(box rl.Rectangle) int8 {
+	targetX := int(box.X / float32(m.tileSize))
+	targetY := int(box.Y / float32(m.tileSize))
+
+	if targetX < 0 ||
+		targetX > m.numCols-1 ||
+		targetY < 0 ||
+		targetY > m.numRows-1 {
+
+		return 1
+	}
+
+	return m.tiles[targetY][targetX].value
 }
 
 func (m *MapTile) Draw() {
@@ -87,16 +104,16 @@ func (m *MapTile) Draw() {
 
 			switch m.tiles[i][j].value {
 			case 0:
-				tileSprite = rl.Green
+				tileSprite = rl.DarkGreen
 			case 1:
-				tileSprite = rl.Red
+				tileSprite = rl.DarkBrown
 			case 2:
 				tileSprite = rl.Blue
 			default:
 				tileSprite = m.tiles[i][j].color
 			}
 
-			rl.DrawRectangleLines(
+			rl.DrawRectangle(
 				int32(m.tiles[i][j].position.X),
 				int32(m.tiles[i][j].position.Y),
 				int32(m.tiles[i][j].size),

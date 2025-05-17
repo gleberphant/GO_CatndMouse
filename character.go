@@ -23,17 +23,16 @@ type character struct {
 }
 
 func (c *character) Load() {
-	c.box = rl.Rectangle{X: 0, Y: 0, Width: 40, Height: 40}
-	c.color = rl.Red
+	c.ObjectBase.Load()
 	c.dir, c.speed = 0.0, 4.0
-	c.moveTarget = rl.Vector2{X: 1.0, Y: 1.0}
 	c.move = false
-	c.dead = false
-	c.life = 100
+	c.action = ACTION_IDLE
+	c.moveTarget = rl.Vector2{X: 0.0, Y: 0.0}
+	c.life = 10
 	c.score = 0
 }
 
-func (c *character) Update() {
+func (c *character) Move() {
 
 	// moving
 	if c.move {
@@ -46,11 +45,13 @@ func (c *character) Update() {
 		c.box.X += float32(c.speed * math.Sin(c.dir))
 		c.box.Y += float32(c.speed * math.Cos(c.dir))
 
-		//c.moveTarget = rl.Vector2Zero()
-		//c.move = false
 	}
 }
+func (c *character) UndoMove() {
+	c.box.X -= float32(c.speed * math.Sin(c.dir))
+	c.box.Y -= float32(c.speed * math.Cos(c.dir))
 
+}
 func (c *character) Draw() {
 	rl.DrawCircle(
 		int32(c.box.X),

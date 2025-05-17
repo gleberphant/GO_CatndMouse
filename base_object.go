@@ -6,7 +6,7 @@ import (
 
 type OBJECT interface {
 	Load()
-	Update()
+	Move()
 	Draw()
 	CheckCollision(target *character)
 	CollisionEffect(target *character)
@@ -19,27 +19,31 @@ type ObjectBase struct {
 	dead  bool
 }
 
-func (s *ObjectBase) Load() {
-	s.box = rl.Rectangle{X: 0, Y: 0, Width: 0, Height: 0}
-	s.color = rl.Color{R: 0, G: 0, B: 0, A: 255}
-	s.dead = false
+func (o *ObjectBase) Load() {
+	o.box = rl.Rectangle{X: 0, Y: 0, Width: 32, Height: 32}
+	o.color = rl.Color{
+		R: uint8(rl.GetRandomValue(1, 255)),
+		G: uint8(rl.GetRandomValue(1, 255)),
+		B: uint8(rl.GetRandomValue(1, 255)),
+		A: 255}
+	o.dead = false
 }
 
-func (s *ObjectBase) Update() {
+func (o *ObjectBase) Move() {
 
 }
 
-func (s *ObjectBase) Draw() {
+func (o *ObjectBase) Draw() {
 	rl.DrawRectangle(
-		int32(s.box.X),
-		int32(s.box.Y),
-		int32(s.box.Width),
-		int32(s.box.Height),
-		s.color)
+		int32(o.box.X),
+		int32(o.box.Y),
+		int32(o.box.Width),
+		int32(o.box.Height),
+		o.color)
 
 }
 
-func (s *ObjectBase) CheckCollision(target *character) bool {
+func (o *ObjectBase) CheckCollision(target *character) bool {
 
 	return rl.CheckCollisionCircles(
 		rl.Vector2{
@@ -48,30 +52,24 @@ func (s *ObjectBase) CheckCollision(target *character) bool {
 		target.box.Width/2,
 
 		rl.Vector2{
-			X: s.box.X + (s.box.Width / 2),
-			Y: s.box.Y + (s.box.Width / 2)},
-		s.box.Width/2)
+			X: o.box.X + (o.box.Width / 2),
+			Y: o.box.Y + (o.box.Width / 2)},
+		o.box.Width/2)
 
 }
 
-func (s *ObjectBase) CollisionEffect(target *character) {
+func (o *ObjectBase) CollisionEffect(target *character) {
 
 }
 
-func (s *ObjectBase) Kill() {
-	s.dead = true
+func (o *ObjectBase) Kill() {
+	o.dead = true
 }
 
-func (s *ObjectBase) RandomPosition(maxX int32, maxY int32) {
-	s.dead = false
+func (o *ObjectBase) RandomPosition(maxX int32, maxY int32) {
+	o.dead = false
 
-	s.box.X = float32(rl.GetRandomValue(40, maxX-32))
-	s.box.Y = float32(rl.GetRandomValue(40, maxY-32))
-	s.box.Width = float32(20)
-	s.box.Height = float32(20)
+	o.box.X = float32(rl.GetRandomValue(1, maxX))
+	o.box.Y = float32(rl.GetRandomValue(1, maxY))
 
-	s.color.R = uint8(rl.GetRandomValue(150, 250))
-	s.color.G = uint8(rl.GetRandomValue(150, 250))
-	s.color.B = uint8(rl.GetRandomValue(150, 250))
-	s.color.A = 255
 }
