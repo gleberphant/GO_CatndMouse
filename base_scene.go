@@ -5,7 +5,7 @@ import (
 )
 
 type SCENE interface {
-	Setup()
+	Load()
 	HandleEvents()
 	UpdateScene()
 	DrawScene()
@@ -20,7 +20,7 @@ type sceneBase struct {
 	quit    bool
 }
 
-func (s *sceneBase) Setup() {
+func (s *sceneBase) Load() {
 	s.running = true
 	s.quit = false
 }
@@ -63,4 +63,3 @@ func (s *sceneBase) isRunning() bool {
 func (s *sceneBase) Quit() bool {
 	return s.quit
 }
-

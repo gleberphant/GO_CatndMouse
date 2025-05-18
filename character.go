@@ -28,8 +28,9 @@ func (c *character) Load() {
 	c.move = false
 	c.action = ACTION_IDLE
 	c.velocity = rl.Vector2{X: 0.0, Y: 0.0}
+	c.color = rl.Red
 	c.life = 10
-	c.score = 0
+	// c.score = 0
 }
 
 func (c *character) Move() {
@@ -81,6 +82,12 @@ func (c *character) Draw() {
 		int32(c.box.Y),
 		c.box.Width/2,
 		c.color)
+
+	rl.DrawCircleLines(
+		int32(c.box.X),
+		int32(c.box.Y),
+		c.box.Width/2,
+		rl.Black)
 }
 
 func (c *character) CollisionEffect(target *character) {

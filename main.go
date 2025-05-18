@@ -1,6 +1,6 @@
-/* TODO
-- CRIAR MAP TILE
-*/
+// implementar tiros
+// implementar sprites
+// implementar animação
 
 package main
 
@@ -12,8 +12,8 @@ import (
 )
 
 var (
-	screenWidth  int32 = 800
-	screenHeight int32 = 600
+	screenWidth  int32 = 1024
+	screenHeight int32 = 768
 	debugMode    bool  = true
 	testMode     bool  = false
 )
@@ -26,22 +26,25 @@ func main() {
 	defer rl.CloseWindow()
 
 	rl.SetTraceLogLevel(rl.LogDebug)
-	for {
+	rl.SetTargetFPS(60)
+
+	var quit bool = false
+	for !quit {
 
 		rl.TraceLog(rl.LogDebug, "MENU")
 		if !debugMode {
-			if RunScene(new(sceneMenu)) {
+			if quit = RunScene(new(sceneMenu)); quit {
 				break
 			}
 		}
 
 		rl.TraceLog(rl.LogDebug, "GAME PLAY")
-		if RunScene(new(scenePlay)) {
+		if quit = RunPlay(new(scenePlay)); quit {
 			break
 		}
 
 		rl.TraceLog(rl.LogDebug, "GAME OVER")
-		if RunScene(new(sceneOver)) {
+		if quit = RunScene(new(sceneOver)); quit {
 			break
 		}
 

@@ -12,17 +12,13 @@ func (s *item) Load() {
 	s.ObjectBase.Load()
 	s.box.Width = 16
 	s.box.Height = 16
+	s.color = rl.Color{
+		R: uint8(rl.GetRandomValue(1, 255)),
+		G: uint8(rl.GetRandomValue(1, 255)),
+		B: uint8(rl.GetRandomValue(1, 255)),
+		A: 255,
+	}
 }
-func (s *item) Draw() {
-	rl.DrawRectangle(
-		int32(s.box.X),
-		int32(s.box.Y),
-		int32(s.box.Width),
-		int32(s.box.Height),
-		s.color)
-
-}
-
 func (s *item) CollisionEffect(target *character) {
 	s.Kill()
 	target.score++

@@ -21,11 +21,7 @@ type ObjectBase struct {
 
 func (o *ObjectBase) Load() {
 	o.box = rl.Rectangle{X: 0, Y: 0, Width: 32, Height: 32}
-	o.color = rl.Color{
-		R: uint8(rl.GetRandomValue(1, 255)),
-		G: uint8(rl.GetRandomValue(1, 255)),
-		B: uint8(rl.GetRandomValue(1, 255)),
-		A: 255}
+	o.color = rl.Gray
 	o.dead = false
 }
 
@@ -40,6 +36,13 @@ func (o *ObjectBase) Draw() {
 		int32(o.box.Width),
 		int32(o.box.Height),
 		o.color)
+
+	rl.DrawRectangleLines(
+		int32(o.box.X),
+		int32(o.box.Y),
+		int32(o.box.Width),
+		int32(o.box.Height),
+		rl.Black)
 
 }
 

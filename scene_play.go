@@ -8,76 +8,42 @@ import (
 
 type scenePlay struct {
 	sceneBase
-	camera     rl.Camera2D
-	player     character
-	itens      []item
-	enemies    []character
-	maptile    MapTile
-	numItens   int
-	numEnemies int
+	camera rl.Camera2D
+	player character
+	stage  Stage
+	level  int
+	lose   bool
+	record int
 }
 
-// ------------- SETUP  -------------
-func (s *scenePlay) Setup() {
-	// set game
-	rl.TraceLog(rl.LogDebug, "- Setting Game")
-	rl.SetTargetFPS(60)
-	s.running = true
-	s.quit = false
+// ------------- LOAD  -------------
+func (s *scenePlay) Load() {
 
-	// set Maptile
-	rl.TraceLog(rl.LogDebug, "- loading MapTile")
-	//s.maptile.LoadEmpty(int(screenWidth)/32, int(screenHeight)/32, 32)
-	s.maptile.Load("map01.map")
+	// load Stage
+	rl.TraceLog(rl.LogDebug, "- loading Stage")
+	switch s.level {
+	case 0:
+		s.stage.Load("map01", 2, 3)
+	case 1:
+		s.stage.Load("map02", 4, 16)
+	case 2:
+		s.stage.Load("map03", 8, 24)
+	case 3:
+		s.stage.Load("map04", 12, 32)
+	default:
+		s.stage.Load("map01", 8, 30)
 
-	// set player
+	}
+
+	// Load player
 	rl.TraceLog(rl.LogDebug, "- loading Player")
 	s.player.Load()
-	s.player.box.X = float32((s.maptile.numCols / 2) * s.maptile.tileSize)
-	s.player.box.Y = float32((s.maptile.numRows / 2) * s.maptile.tileSize)
+	s.player.color = rl.DarkBlue
 	s.player.life = 100
-	s.player.color = rl.Red
 
-	// set enemies
-	rl.TraceLog(rl.LogDebug, "- loading Enemies")
-	s.numEnemies = 8
-	s.enemies = make([]character, s.numEnemies)
-	for i := range s.enemies {
-		s.enemies[i].Load()
-		s.enemies[i].box.Width = 24
-
-		for {
-			s.enemies[i].RandomPosition(
-				int32(s.maptile.sizeX),
-				int32(s.maptile.sizeY))
-
-			if s.maptile.CheckCollision(s.enemies[i].box) == 0 {
-				break
-			}
-		}
-
-		s.enemies[i].velocity = rl.Vector2{X: -1.0, Y: 1.0}
-
-	}
-
-	// set itens
-	rl.TraceLog(rl.LogDebug, "- loading Itens")
-	s.numItens = 16
-	s.itens = make([]item, s.numItens)
-	for i := range s.itens {
-		s.itens[i].Load()
-
-		for {
-			s.itens[i].RandomPosition(
-				int32(s.maptile.sizeX),
-				int32(s.maptile.sizeY))
-
-			if s.maptile.CheckCollision(s.itens[i].box) == 0 {
-				break
-			}
-		}
-
-	}
+	// Player start location
+	s.player.box.X = float32((s.stage.maptile.numCols / 2) * s.stage.maptile.tileSize)
+	s.player.box.Y = float32((s.stage.maptile.numRows / 2) * s.stage.maptile.tileSize)
 
 	// set camera
 	rl.TraceLog(rl.LogDebug, "- Setting Camera")
@@ -87,8 +53,14 @@ func (s *scenePlay) Setup() {
 			X: float32(screenWidth) / 2,
 			Y: float32(screenHeight) / 2},
 		Rotation: 0.0,
-		Zoom:     0.8,
+		Zoom:     1.5,
 	}
+
+	// start running
+	rl.TraceLog(rl.LogDebug, "- Start Play")
+	s.running = true
+	s.quit = false
+	s.lose = false
 
 }
 
@@ -103,13 +75,13 @@ func (s *scenePlay) HandleEvents() {
 
 	// reset builds
 	if rl.IsKeyPressed(rl.KeySpace) {
-		for i := range s.itens {
+		for i := range s.stage.itens {
 			for {
-				s.itens[i].RandomPosition(
-					int32(s.maptile.numCols),
-					int32(s.maptile.numRows))
+				s.stage.itens[i].RandomPosition(
+					int32(s.stage.maptile.numCols),
+					int32(s.stage.maptile.numRows))
 
-				if s.maptile.CheckCollision(s.itens[i].box) == 0 {
+				if s.stage.maptile.CheckCollision(s.stage.itens[i].box) == 0 {
 					break
 				}
 			}
@@ -123,77 +95,90 @@ func (s *scenePlay) HandleEvents() {
 	}
 
 	if rl.IsKeyPressed(rl.KeyEnter) {
-		s.running = false
-		s.quit = false
+		s.Winner()
+		return
 	}
+}
+func (s *scenePlay) Winner() {
+	s.running = false
+	s.lose = false
+	s.quit = false
+}
+func (s *scenePlay) Lose() {
+	s.running = false
+	s.quit = false
+	s.lose = true
+	rl.WaitTime(0.5)
 }
 
 // ------------- UPDATE  -------------
 func (s *scenePlay) UpdateScene() {
-	// check player life
+	// check victory conditions
 	if s.player.life < 1 {
-		s.running = false
-		s.quit = false
-
-		rl.WaitTime(1)
+		s.Lose()
+		return
+	}
+	if s.player.score-s.record >= s.stage.numItens {
+		s.Winner()
+		return
 	}
 
 	// update camera
 	s.camera.Target.X = s.player.box.X
 	s.camera.Target.Y = s.player.box.Y
 
-	// update player
-	s.player.Move()
+	// set face direction
+	s.player.Rotate()
 
-	// check collision wall
-	if s.maptile.CheckCollision(s.player.box) == 1 {
-		s.player.UndoMove()
+	// move player
+	if s.player.move {
+		// move axis X
+		s.player.MoveX()
+		if s.stage.maptile.CheckCollision(s.player.box) == 1 {
+			s.player.UndoX()
+		}
+
+		// move axis Y
+		s.player.MoveY()
+		if s.stage.maptile.CheckCollision(s.player.box) == 1 {
+			s.player.UndoY()
+		}
 	}
 
 	// update enemies - check collision and move
-
-	for i := range s.enemies {
-		if !s.enemies[i].dead {
-
-			if s.enemies[i].CheckCollision(&s.player) {
-				s.enemies[i].CollisionEffect(&s.player)
+	for i := range s.stage.enemies {
+		if !s.stage.enemies[i].dead {
+			// check collision with player
+			if s.stage.enemies[i].CheckCollision(&s.player) {
+				s.stage.enemies[i].CollisionEffect(&s.player)
 			}
 
-			s.enemies[i].move = true
+			// enemy move
+			s.stage.enemies[i].Rotate()
 
-			s.enemies[i].Rotate()
-
-			s.enemies[i].MoveX()
-
-			// check wall collision  by X
-			if s.maptile.CheckCollision(s.enemies[i].box) == 1 {
-				// reflect X
-				s.enemies[i].UndoX()
-				s.enemies[i].velocity.X = -(s.enemies[i].velocity.X)
+			// move Axis X
+			s.stage.enemies[i].MoveX()
+			if s.stage.maptile.CheckCollision(s.stage.enemies[i].box) == 1 {
+				s.stage.enemies[i].UndoX()
+				s.stage.enemies[i].velocity.X = -(s.stage.enemies[i].velocity.X)
 			}
-
-			s.enemies[i].MoveY()
-			// check wall collision  by Y
-			if s.maptile.CheckCollision(s.enemies[i].box) == 1 {
-				// reflect y
-				s.enemies[i].UndoY()
-				s.enemies[i].velocity.Y = -(s.enemies[i].velocity.Y)
+			// move Axis Y
+			s.stage.enemies[i].MoveY()
+			if s.stage.maptile.CheckCollision(s.stage.enemies[i].box) == 1 {
+				s.stage.enemies[i].UndoY()
+				s.stage.enemies[i].velocity.Y = -(s.stage.enemies[i].velocity.Y)
 			}
-
 		}
 	}
 
 	// update itens - check collision and actions
-	for i := range s.itens {
-		if !s.itens[i].dead {
-
-			if s.itens[i].CheckCollision(&s.player) {
-				s.itens[i].CollisionEffect(&s.player)
+	for i := range s.stage.itens {
+		if !s.stage.itens[i].dead {
+			if s.stage.itens[i].CheckCollision(&s.player) {
+				s.stage.itens[i].CollisionEffect(&s.player)
 			}
-
 		}
 	}
-
 }
 
 // ------------- DRAW  -------------
@@ -207,19 +192,19 @@ func (s *scenePlay) DrawScene() {
 	rl.BeginMode2D(s.camera)
 
 	// draw tile map
-	s.maptile.Draw()
+	s.stage.maptile.Draw()
 
 	//draw itens
-	for i := range s.itens {
-		if !s.itens[i].dead {
-			s.itens[i].Draw()
+	for i := range s.stage.itens {
+		if !s.stage.itens[i].dead {
+			s.stage.itens[i].Draw()
 		}
 	}
 
 	// draw enemies
-	for i := range s.enemies {
-		if !s.enemies[i].dead {
-			s.enemies[i].Draw()
+	for i := range s.stage.enemies {
+		if !s.stage.enemies[i].dead {
+			s.stage.enemies[i].Draw()
 		}
 	}
 
@@ -228,9 +213,9 @@ func (s *scenePlay) DrawScene() {
 
 	rl.EndMode2D()
 
-	// DRAW HUD
+	// DRAW HUB
 	// life bar
-	rl.DrawText(fmt.Sprintf("VIDA:  %d", s.player.life), 10, 10, 20, rl.Black)
+	rl.DrawText("VIDA:", 10, 10, 20, rl.Black)
 	rl.DrawRectangleGradientH(
 		70,
 		10,
@@ -245,8 +230,10 @@ func (s *scenePlay) DrawScene() {
 		200,
 		15,
 		rl.Black)
-	// SCORE POINT
+	// score points
 	rl.DrawText(fmt.Sprintf("PONTOS:  %d", s.player.score), 10, 30, 20, rl.Black)
+	// Current level
+	rl.DrawText(fmt.Sprintf("FASE:\n  %d", s.level+1), screenWidth-120, 30, 40, rl.Black)
 
 	// draw DEBUG UI
 	rl.DrawText("DEBUGS", 5, screenHeight-50, 10, rl.Black)
@@ -257,8 +244,25 @@ func (s *scenePlay) DrawScene() {
 	rl.EndDrawing()
 }
 
-func (s *scenePlay) EndScene() {
+func (s *scenePlay) DrawWinner() {
 
+	rl.BeginDrawing()
+
+	rl.DrawRectangle(
+		50,
+		180,
+		430,
+		160,
+		rl.Color{R: 180, G: 180, B: 250, A: 100})
+	rl.DrawText("YOU WIN:", 80, 200, 60, rl.Black)
+	rl.DrawText("Go to NEXT LEVEL", 80, 280, 40, rl.Black)
+
+	rl.EndDrawing()
+
+}
+
+func (s *scenePlay) EndScene() {
+	s.record = s.player.score
 }
 
 func (s *scenePlay) Quit() bool {
