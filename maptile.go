@@ -1,88 +1,68 @@
 package main
 
 import (
-	"bufio"
+	"encoding/json"
 	"fmt"
-	"io"
 	"os"
-	"strconv"
-	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
+type TilemapLayerJSON struct {
+	Data []int  `json:"data"`
+	Cols int    `json:"width"`
+	Rows int    `json:"height"`
+	Name string `json:"name"`
+}
+
+type TilemapJSON struct {
+	Layer []TilemapLayerJSON `json:"layers"`
+}
+
+func LoadTilemapJSON(filepath string) (*TilemapJSON, error) {
+	fmt.Println("----- carregando json map ==============")
+	file, err := os.ReadFile(filepath)
+
+	if err != nil {
+		fmt.Println("ERROR: ", err)
+		return nil, err
+	}
+	var t TilemapJSON
+
+	err = json.Unmarshal(file, &t)
+
+	if err != nil {
+		fmt.Println("ERROR: ", err)
+		return nil, err
+	}
+
+	return &t, nil
+}
+
 type MapTile struct {
-	tiles                      [][]tile
+	tilemap                    TilemapJSON
 	numCols, numRows, tileSize int
-	sizeX, sizeY               float32
+	width, height              float32
+	tileset                    rl.Texture2D
 }
 
 func (m *MapTile) Load(filepath string) {
 
-	values := m.openFileMap(filepath)
+	//---
+	m.tileset = rl.LoadTexture("resources/images/mapset.png")
 
-	sizeTile, numRows, numCols := 32, len(values), len(values[0])
+	temp, err := LoadTilemapJSON("resources/map01.tmj")
 
-	temp := make([][]tile, numRows)
-
-	for r := range temp {
-
-		temp[r] = make([]tile, numCols)
-		for c := range temp[r] {
-			value, _ := strconv.Atoi(values[r][c])
-			temp[r][c] = tile{
-				position: rl.Vector2{
-					X: float32(c * sizeTile),
-					Y: float32(r * sizeTile),
-				},
-				size:  sizeTile,
-				color: rl.LightGray,
-				value: int8(value),
-				solid: false}
-
-			if value == 1 {
-				temp[r][c].solid = true
-			}
-
-		}
-	}
-
-	m.numCols, m.numRows, m.tileSize = numCols, numRows, sizeTile
-	m.sizeX, m.sizeY = float32(m.numCols*sizeTile), float32(m.numRows*sizeTile)
-	m.tiles = temp
-
-}
-
-func (m *MapTile) openFileMap(mapName string) [][]string {
-	file, err := os.Open("maps/" + mapName + ".map")
 	if err != nil {
-		fmt.Println("Error:", err)
-		return nil
+		fmt.Println("ERRO MAPATILE JSON", err)
 	}
-	defer file.Close()
+	m.tilemap = *temp
+	m.tileSize = 32
+	m.numCols, m.numRows = m.tilemap.Layer[0].Cols-1, m.tilemap.Layer[0].Rows-1
 
-	fileReader := bufio.NewReader(file)
+	m.width = float32(m.numCols) * float32(m.tileSize)
+	m.height = float32(m.numRows) * float32(m.tileSize)
 
-	var values [][]string
-	for {
-
-		bytes, err := fileReader.ReadString('\n')
-
-		if err != nil && err != io.EOF {
-			fmt.Println("Erro na leitura do arquivo: ", err.Error())
-			break
-		}
-
-		array := strings.Split(strings.TrimSpace(string(bytes)), ",")
-
-		values = append(values, array)
-
-		if err == io.EOF {
-			break
-		}
-
-	}
-	return values
 }
 
 func (m *MapTile) CheckCollision(box rl.Rectangle) int8 {
@@ -93,34 +73,59 @@ func (m *MapTile) CheckCollision(box rl.Rectangle) int8 {
 		return 1
 	}
 
-	return m.tiles[row][col].value
+	for _, layer := range m.tilemap.Layer {
+
+		if layer.Name != "walls" {
+			continue
+		}
+
+		if layer.Data[(row*layer.Cols)+col] != 0 {
+			return 1
+		} else {
+			return 0
+		}
+
+	}
+
+	return 0
 }
 
 func (m *MapTile) Draw() {
+	var srcX, srcY, destX, destY float32
 
-	var tileSprite rl.Color = rl.Black
+	for _, layer := range m.tilemap.Layer {
+		for i, id := range layer.Data {
 
-	for i := range m.tiles {
-		for j := range m.tiles[i] {
-
-			switch m.tiles[i][j].value {
-			case 0:
-				tileSprite = rl.DarkGreen
-			case 1:
-				tileSprite = rl.DarkBrown
-			case 2:
-				tileSprite = rl.Blue
-			default:
-				tileSprite = m.tiles[i][j].color
+			if id == 0 {
+				continue
 			}
 
-			rl.DrawRectangle(
-				int32(m.tiles[i][j].position.X),
-				int32(m.tiles[i][j].position.Y),
-				int32(m.tiles[i][j].size),
-				int32(m.tiles[i][j].size),
-				tileSprite,
-			)
+			destX = float32((i % layer.Cols) * m.tileSize)
+			destY = float32((i / layer.Cols) * m.tileSize)
+
+			srcX = float32((id-1)%34) * 32
+			srcY = float32((id-1)/34) * 32
+
+			source := rl.Rectangle{
+				X:      srcX,
+				Y:      srcY,
+				Width:  float32(m.tileSize),
+				Height: float32(m.tileSize)}
+
+			dest := rl.Rectangle{
+				X:      destX,
+				Y:      destY,
+				Width:  float32(m.tileSize),
+				Height: float32(m.tileSize)}
+
+			rl.DrawTexturePro(
+				m.tileset,
+				source,
+				dest,
+				rl.Vector2{X: 0, Y: 0},
+				0,
+				rl.White)
+
 		}
 	}
 

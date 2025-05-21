@@ -15,17 +15,17 @@ type SCENE interface {
 	Quit() bool
 }
 
-type sceneBase struct {
+type SceneBase struct {
 	running bool
 	quit    bool
 }
 
-func (s *sceneBase) Load() {
+func (s *SceneBase) Load() {
 	s.running = true
 	s.quit = false
 }
 
-func (s *sceneBase) HandleEvents() {
+func (s *SceneBase) HandleEvents() {
 
 	if rl.WindowShouldClose() {
 		s.running = false
@@ -39,11 +39,11 @@ func (s *sceneBase) HandleEvents() {
 
 }
 
-func (s *sceneBase) UpdateScene() {
+func (s *SceneBase) UpdateScene() {
 
 }
 
-func (s *sceneBase) DrawScene() {
+func (s *SceneBase) DrawScene() {
 	rl.BeginDrawing()
 
 	rl.ClearBackground(rl.DarkGray)
@@ -52,14 +52,14 @@ func (s *sceneBase) DrawScene() {
 	rl.EndDrawing()
 }
 
-func (s *sceneBase) EndScene() {
+func (s *SceneBase) EndScene() {
 
 }
 
-func (s *sceneBase) isRunning() bool {
+func (s *SceneBase) isRunning() bool {
 	return s.running
 }
 
-func (s *sceneBase) Quit() bool {
+func (s *SceneBase) Quit() bool {
 	return s.quit
 }

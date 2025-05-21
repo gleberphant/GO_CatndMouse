@@ -12,7 +12,7 @@ const (
 	ACTION_ATTACK = 2
 )
 
-type character struct {
+type Character struct {
 	ObjectBase
 	directionAngle, speed float64
 	move                  bool
@@ -20,9 +20,10 @@ type character struct {
 	velocity              rl.Vector2
 	life                  int8
 	score                 int
+	vision                float32
 }
 
-func (c *character) Load() {
+func (c *Character) Load() {
 	c.ObjectBase.Load()
 	c.directionAngle, c.speed = 0.0, 4.0
 	c.move = false
@@ -33,7 +34,7 @@ func (c *character) Load() {
 	// c.score = 0
 }
 
-func (c *character) Move() {
+func (c *Character) Move() {
 
 	// moving
 	if c.move {
@@ -47,36 +48,36 @@ func (c *character) Move() {
 	}
 }
 
-func (c *character) UndoMove() {
+func (c *Character) UndoMove() {
 	c.box.X -= float32(c.speed * math.Sin(c.directionAngle))
 	c.box.Y -= float32(c.speed * math.Cos(c.directionAngle))
 
 }
 
-func (c *character) Rotate() {
+func (c *Character) Rotate() {
 	c.directionAngle = float64(rl.Vector2LineAngle(
 		rl.Vector2Zero(),
 		c.velocity)) + float64(rl.Deg2rad*90)
 }
 
-func (c *character) MoveX() {
+func (c *Character) MoveX() {
 	c.box.X += float32(c.speed * math.Sin(c.directionAngle))
 }
 
-func (c *character) MoveY() {
+func (c *Character) MoveY() {
 	c.box.Y += float32(c.speed * math.Cos(c.directionAngle))
 }
 
-func (c *character) UndoX() {
+func (c *Character) UndoX() {
 	c.box.X -= float32(c.speed * math.Sin(c.directionAngle))
 
 }
-func (c *character) UndoY() {
+func (c *Character) UndoY() {
 	c.box.Y -= float32(c.speed * math.Cos(c.directionAngle))
 
 }
 
-func (c *character) Draw() {
+func (c *Character) Draw() {
 	rl.DrawCircle(
 		int32(c.box.X),
 		int32(c.box.Y),
@@ -90,6 +91,6 @@ func (c *character) Draw() {
 		rl.Black)
 }
 
-func (c *character) CollisionEffect(target *character) {
-	target.life -= 3
+func (c *Character) CollisionReact(target *Character) {
+	target.life -= 2
 }

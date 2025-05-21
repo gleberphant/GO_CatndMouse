@@ -1,9 +1,13 @@
 {
     "cSpell.words": [
-        "maptile"
+        "maptile",
+        "spritesheet"
     ],
     "cSpell.ignoreWords": [
+        "Tilemap",
         "github",
-        "raylib"
+        "raylib",
+        "tilemap",
+        "tileset"
     ]
 }

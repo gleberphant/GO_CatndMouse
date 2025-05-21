@@ -1,15 +1,18 @@
 package main
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
 
 type Stage struct {
-	itens      []item
-	enemies    []character
-	maptile    MapTile
-	numItens   int
-	numEnemies int
-	background rl.Color
-	mapName    string
+	itens           []Item
+	enemies         []Character
+	maptile         MapTile
+	numItems        int
+	numEnemies      int
+	background      rl.Color
+	mapName         string
+	itemSpritesheet rl.Texture2D
 }
 
 func (s *Stage) Load(mapName string, numEnemies int, numItens int) {
@@ -24,7 +27,7 @@ func (s *Stage) Load(mapName string, numEnemies int, numItens int) {
 
 	// set Itens
 	rl.TraceLog(rl.LogDebug, "- loading Itens")
-	s.LoadItens(numItens)
+	s.LoadItems(numItens)
 
 	s.background = rl.Gray
 }
@@ -33,16 +36,21 @@ func (s *Stage) LoadMap(name string) {
 	s.maptile.Load(name)
 }
 
-func (s *Stage) LoadItens(numItens int) {
-	s.numItens = numItens
-	s.itens = make([]item, s.numItens)
+func (s *Stage) LoadItems(numItems int) {
+
+	s.itemSpritesheet = rl.LoadTexture("resources/images/itemsheet.png")
+	s.numItems = numItems
+	s.itens = make([]Item, s.numItems)
+
 	for i := range s.itens {
 		s.itens[i].Load()
 
+		s.itens[i].LoadSprite(&s.itemSpritesheet)
+
 		for {
 			s.itens[i].RandomPosition(
-				int32(s.maptile.sizeX),
-				int32(s.maptile.sizeY))
+				int32(s.maptile.width),
+				int32(s.maptile.height))
 
 			if s.maptile.CheckCollision(s.itens[i].box) == 0 {
 				break
@@ -54,16 +62,16 @@ func (s *Stage) LoadItens(numItens int) {
 }
 func (s *Stage) LoadEnemies(numEnemies int) {
 	s.numEnemies = numEnemies
-	s.enemies = make([]character, s.numEnemies)
+	s.enemies = make([]Character, s.numEnemies)
 	for i := range s.enemies {
 		s.enemies[i].Load()
 		s.enemies[i].box.Width = 24
 
 		for {
 			s.enemies[i].RandomPosition(
-				int32(s.maptile.sizeX),
-				int32(s.maptile.sizeY))
-
+				int32(s.maptile.width),
+				int32(s.maptile.height))
+				
 			if s.maptile.CheckCollision(s.enemies[i].box) == 0 {
 				break
 			}
@@ -73,4 +81,12 @@ func (s *Stage) LoadEnemies(numEnemies int) {
 
 	}
 
+}
+
+func (s *Stage) Unload() {
+	rl.UnloadTexture(s.itemSpritesheet)
+}
+
+func (s *Stage) CheckVictory(victoryPoints int) bool {
+	return (victoryPoints >= s.numItems)
 }

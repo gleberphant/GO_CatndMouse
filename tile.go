@@ -2,7 +2,7 @@ package main
 
 import rl "github.com/gen2brain/raylib-go/raylib"
 
-type tile struct {
+type Tile struct {
 	position rl.Vector2
 	size     int
 	color    rl.Color
@@ -10,7 +10,7 @@ type tile struct {
 	solid    bool
 }
 
-func (t *tile) Load() {
+func (t *Tile) Load() {
 	t.position = rl.Vector2{X: 0, Y: 0}
 	t.size = 32
 	t.color = rl.Black

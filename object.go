@@ -8,21 +8,30 @@ type OBJECT interface {
 	Load()
 	Move()
 	Draw()
-	CheckCollision(target *character)
-	CollisionEffect(target *character)
 	Kill()
+
+	CheckCollision(target *Character)
+	CollisionReact()
 }
 
 type ObjectBase struct {
-	box   rl.Rectangle
-	color rl.Color
-	dead  bool
+	box    rl.Rectangle
+	color  rl.Color
+	dead   bool
+	sprite Sprite
 }
 
 func (o *ObjectBase) Load() {
 	o.box = rl.Rectangle{X: 0, Y: 0, Width: 32, Height: 32}
 	o.color = rl.Gray
 	o.dead = false
+	o.sprite = Sprite{}
+
+}
+
+func (o *ObjectBase) LoadSprite(spritesheet *rl.Texture2D) {
+	o.sprite.Load(spritesheet)
+	o.sprite.source = o.box
 }
 
 func (o *ObjectBase) Move() {
@@ -30,23 +39,10 @@ func (o *ObjectBase) Move() {
 }
 
 func (o *ObjectBase) Draw() {
-	rl.DrawRectangle(
-		int32(o.box.X),
-		int32(o.box.Y),
-		int32(o.box.Width),
-		int32(o.box.Height),
-		o.color)
-
-	rl.DrawRectangleLines(
-		int32(o.box.X),
-		int32(o.box.Y),
-		int32(o.box.Width),
-		int32(o.box.Height),
-		rl.Black)
-
+	o.sprite.Draw(o.box)
 }
 
-func (o *ObjectBase) CheckCollision(target *character) bool {
+func (o *ObjectBase) CheckCollision(target *Character) bool {
 
 	return rl.CheckCollisionCircles(
 		rl.Vector2{
@@ -61,7 +57,7 @@ func (o *ObjectBase) CheckCollision(target *character) bool {
 
 }
 
-func (o *ObjectBase) CollisionEffect(target *character) {
+func (o *ObjectBase) CollisionReact() {
 
 }
 
@@ -75,4 +71,9 @@ func (o *ObjectBase) RandomPosition(maxX int32, maxY int32) {
 	o.box.X = float32(rl.GetRandomValue(1, maxX) * 32)
 	o.box.Y = float32(rl.GetRandomValue(1, maxY) * 32)
 
+}
+
+func(o *ObjectBase) position() rl.Vector2{
+
+	return rl.Vector2{X: o.box.X, Y: o.box.Y}
 }

@@ -2,12 +2,11 @@ package main
 
 import rl "github.com/gen2brain/raylib-go/raylib"
 
-type sceneOver struct {
-	sceneBase
+type SceneOver struct {
+	SceneBase
 }
 
-
-func (s *sceneOver) DrawScene() {
+func (s *SceneOver) DrawScene() {
 	rl.BeginDrawing()
 
 	rl.ClearBackground(rl.Black)

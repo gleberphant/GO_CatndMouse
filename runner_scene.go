@@ -4,7 +4,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-func RunPlay(play *scenePlay) bool {
+func RunPlay(play *ScenePlay) bool {
 
 	for play.level = 0; !RunScene(play); play.level++ {
 

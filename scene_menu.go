@@ -4,11 +4,11 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-type sceneMenu struct {
-	sceneBase
+type SceneMenu struct {
+	SceneBase
 }
 
-func (s *sceneMenu) DrawScene() {
+func (s *SceneMenu) DrawScene() {
 	rl.BeginDrawing()
 
 	rl.ClearBackground(rl.Black)

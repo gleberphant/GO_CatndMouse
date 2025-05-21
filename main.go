@@ -1,6 +1,6 @@
-// implementar tiros
-// implementar sprites
-// implementar animação
+// todo implementer shoots
+// todo implementer sprites
+// todo implementer animation
 
 package main
 
@@ -12,39 +12,38 @@ import (
 )
 
 var (
-	screenWidth  int32 = 1024
-	screenHeight int32 = 768
-	debugMode    bool  = true
-	testMode     bool  = false
+	ScreenWidth  int32 = 1024
+	ScreenHeight int32 = 768
+	//DebugMode          = true
+	//TestMode           = false
 )
 
 func main() {
 
-	checkTestMode()
+	CheckTestMode()
 
-	rl.InitWindow(screenWidth, screenHeight, "GO GAME RAY LIB")
+	rl.InitWindow(ScreenWidth, ScreenHeight, "GO GAME RAY LIB")
 	defer rl.CloseWindow()
 
 	rl.SetTraceLogLevel(rl.LogDebug)
 	rl.SetTargetFPS(60)
 
-	var quit bool = false
-	for !quit {
+	for {
 
 		rl.TraceLog(rl.LogDebug, "MENU")
-		if !debugMode {
-			if quit = RunScene(new(sceneMenu)); quit {
+		if false { // debug mode
+			if RunScene(new(SceneMenu)) {
 				break
 			}
 		}
 
 		rl.TraceLog(rl.LogDebug, "GAME PLAY")
-		if quit = RunPlay(new(scenePlay)); quit {
+		if RunPlay(new(ScenePlay)) {
 			break
 		}
 
 		rl.TraceLog(rl.LogDebug, "GAME OVER")
-		if quit = RunScene(new(sceneOver)); quit {
+		if RunScene(new(SceneOver)) {
 			break
 		}
 
@@ -52,8 +51,8 @@ func main() {
 
 }
 
-func checkTestMode() {
-	if testMode {
+func CheckTestMode() {
+	if false {
 
 		var t TestApp
 

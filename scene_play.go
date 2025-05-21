@@ -6,18 +6,18 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-type scenePlay struct {
-	sceneBase
+type ScenePlay struct {
+	SceneBase
 	camera rl.Camera2D
-	player character
+	player Character
 	stage  Stage
 	level  int
 	lose   bool
 	record int
 }
 
-// ------------- LOAD  -------------
-func (s *scenePlay) Load() {
+// Load --------------------------
+func (s *ScenePlay) Load() {
 
 	// load Stage
 	rl.TraceLog(rl.LogDebug, "- loading Stage")
@@ -40,7 +40,7 @@ func (s *scenePlay) Load() {
 	s.player.Load()
 	s.player.color = rl.DarkBlue
 	s.player.life = 100
-
+	s.player.vision = float32(ScreenWidth) / 2
 	// Player start location
 	s.player.box.X = float32((s.stage.maptile.numCols / 2) * s.stage.maptile.tileSize)
 	s.player.box.Y = float32((s.stage.maptile.numRows / 2) * s.stage.maptile.tileSize)
@@ -50,10 +50,10 @@ func (s *scenePlay) Load() {
 	s.camera = rl.Camera2D{
 		Target: rl.Vector2{X: 0, Y: 0},
 		Offset: rl.Vector2{
-			X: float32(screenWidth) / 2,
-			Y: float32(screenHeight) / 2},
+			X: float32(ScreenWidth) / 2,
+			Y: float32(ScreenHeight) / 2},
 		Rotation: 0.0,
-		Zoom:     1.5,
+		Zoom:     0.8,
 	}
 
 	// start running
@@ -64,8 +64,8 @@ func (s *scenePlay) Load() {
 
 }
 
-// ------------- CONTROL  -------------
-func (s *scenePlay) HandleEvents() {
+// HandleEvents --------------------------
+func (s *ScenePlay) HandleEvents() {
 
 	// control camera
 	s.controlCamera(&s.camera)
@@ -99,26 +99,27 @@ func (s *scenePlay) HandleEvents() {
 		return
 	}
 }
-func (s *scenePlay) Winner() {
+func (s *ScenePlay) Winner() {
 	s.running = false
 	s.lose = false
 	s.quit = false
 }
-func (s *scenePlay) Lose() {
+func (s *ScenePlay) Lose() {
 	s.running = false
 	s.quit = false
 	s.lose = true
 	rl.WaitTime(0.5)
 }
 
-// ------------- UPDATE  -------------
-func (s *scenePlay) UpdateScene() {
-	// check victory conditions
+// UpdateScene --------------------------
+func (s *ScenePlay) UpdateScene() {
+	// check lose conditions
 	if s.player.life < 1 {
 		s.Lose()
 		return
 	}
-	if s.player.score-s.record >= s.stage.numItens {
+	// check victory conditions
+	if s.stage.CheckVictory(s.player.score - s.record) {
 		s.Winner()
 		return
 	}
@@ -145,25 +146,28 @@ func (s *scenePlay) UpdateScene() {
 		}
 	}
 
-	// update enemies - check collision and move
+	//  enemies - check collision and move
 	for i := range s.stage.enemies {
 		if !s.stage.enemies[i].dead {
 			// check collision with player
 			if s.stage.enemies[i].CheckCollision(&s.player) {
-				s.stage.enemies[i].CollisionEffect(&s.player)
+				s.stage.enemies[i].CollisionReact(&s.player)
 			}
 
-			// enemy move
+			// enemy rotate face
 			s.stage.enemies[i].Rotate()
 
 			// move Axis X
 			s.stage.enemies[i].MoveX()
+			// check collision with WALL
 			if s.stage.maptile.CheckCollision(s.stage.enemies[i].box) == 1 {
 				s.stage.enemies[i].UndoX()
 				s.stage.enemies[i].velocity.X = -(s.stage.enemies[i].velocity.X)
 			}
+
 			// move Axis Y
 			s.stage.enemies[i].MoveY()
+			// check collision with WALL
 			if s.stage.maptile.CheckCollision(s.stage.enemies[i].box) == 1 {
 				s.stage.enemies[i].UndoY()
 				s.stage.enemies[i].velocity.Y = -(s.stage.enemies[i].velocity.Y)
@@ -171,18 +175,19 @@ func (s *scenePlay) UpdateScene() {
 		}
 	}
 
-	// update itens - check collision and actions
+	// update items - check collision and actions
 	for i := range s.stage.itens {
 		if !s.stage.itens[i].dead {
 			if s.stage.itens[i].CheckCollision(&s.player) {
-				s.stage.itens[i].CollisionEffect(&s.player)
+				s.stage.itens[i].CollisionReact()
+				s.player.score++
 			}
 		}
 	}
 }
 
-// ------------- DRAW  -------------
-func (s *scenePlay) DrawScene() {
+// DrawScene -------------------------
+func (s *ScenePlay) DrawScene() {
 
 	rl.BeginDrawing()
 
@@ -191,30 +196,57 @@ func (s *scenePlay) DrawScene() {
 	// draw stage
 	rl.BeginMode2D(s.camera)
 
-	// draw tile map
+	// draw Tile map
 	s.stage.maptile.Draw()
 
-	//draw itens
+	//draw items
 	for i := range s.stage.itens {
 		if !s.stage.itens[i].dead {
-			s.stage.itens[i].Draw()
+			distancia := rl.Vector2Distance(s.player.position(), s.stage.itens[i].position())
+			if distancia < s.player.vision {
+
+				s.stage.itens[i].Draw()
+			}
 		}
 	}
 
 	// draw enemies
 	for i := range s.stage.enemies {
+
 		if !s.stage.enemies[i].dead {
-			s.stage.enemies[i].Draw()
+
+			distancia := rl.Vector2Distance(s.player.position(), s.stage.enemies[i].position())
+			if distancia < s.player.vision {
+
+				s.stage.enemies[i].Draw()
+			}
+
 		}
 	}
 
 	// draw player
 	s.player.Draw()
 
+	rl.DrawCircleLines(
+		s.player.box.ToInt32().X,
+		s.player.box.ToInt32().Y,
+		s.player.vision,
+		rl.Red)
+
 	rl.EndMode2D()
 
 	// DRAW HUB
-	// life bar
+	s.DrawHud()
+
+	// draw DEBUG UI
+	rl.DrawText("DEBUGS", 5, ScreenHeight-50, 10, rl.Black)
+	rl.DrawText("- + Zoom IN / - Zoom OUT", 15, ScreenHeight-40, 10, rl.DarkGray)
+	rl.DrawText("- A/W/S/D to Rotate", 15, ScreenHeight-30, 10, rl.DarkGray)
+	rl.DrawText(fmt.Sprintf("-- Player Action %d", s.player.action), 15, ScreenHeight-20, 10, rl.DarkGray)
+
+	rl.EndDrawing()
+}
+func (s *ScenePlay) DrawHud() {
 	rl.DrawText("VIDA:", 10, 10, 20, rl.Black)
 	rl.DrawRectangleGradientH(
 		70,
@@ -233,18 +265,10 @@ func (s *scenePlay) DrawScene() {
 	// score points
 	rl.DrawText(fmt.Sprintf("PONTOS:  %d", s.player.score), 10, 30, 20, rl.Black)
 	// Current level
-	rl.DrawText(fmt.Sprintf("FASE:\n  %d", s.level+1), screenWidth-120, 30, 40, rl.Black)
-
-	// draw DEBUG UI
-	rl.DrawText("DEBUGS", 5, screenHeight-50, 10, rl.Black)
-	rl.DrawText("- + Zoom IN / - Zoom OUT", 15, screenHeight-40, 10, rl.DarkGray)
-	rl.DrawText("- A/W/S/D to Rotate", 15, screenHeight-30, 10, rl.DarkGray)
-	rl.DrawText(fmt.Sprintf("-- Player Action %d", s.player.action), 15, screenHeight-20, 10, rl.DarkGray)
-
-	rl.EndDrawing()
+	rl.DrawText(fmt.Sprintf("FASE:\n  %d", s.level+1), ScreenWidth-120, 30, 40, rl.Black)
 }
 
-func (s *scenePlay) DrawWinner() {
+func (s *ScenePlay) DrawWinner() {
 
 	rl.BeginDrawing()
 
@@ -261,17 +285,17 @@ func (s *scenePlay) DrawWinner() {
 
 }
 
-func (s *scenePlay) EndScene() {
+func (s *ScenePlay) EndScene() {
 	s.record = s.player.score
 }
 
-func (s *scenePlay) Quit() bool {
+func (s *ScenePlay) Quit() bool {
 	return s.quit
 }
 
 // -----------------------------------------
 
-func (s *scenePlay) controlPlayer(targetPlayer *character) {
+func (s *ScenePlay) controlPlayer(targetPlayer *Character) {
 
 	targetPlayer.velocity = rl.Vector2Zero()
 
@@ -288,7 +312,7 @@ func (s *scenePlay) controlPlayer(targetPlayer *character) {
 		targetPlayer.velocity.X += 1.0
 	}
 
-	// verifica se ha movimento, senão ação parado
+	// check if moved, else make idle action
 	if targetPlayer.velocity != rl.Vector2Zero() {
 		targetPlayer.action = ACTION_MOVE
 		targetPlayer.move = true
@@ -299,7 +323,7 @@ func (s *scenePlay) controlPlayer(targetPlayer *character) {
 
 }
 
-func (s *scenePlay) controlCamera(targetCam *rl.Camera2D) {
+func (s *ScenePlay) controlCamera(targetCam *rl.Camera2D) {
 
 	// offset
 	if rl.IsKeyDown(rl.KeyUp) {
