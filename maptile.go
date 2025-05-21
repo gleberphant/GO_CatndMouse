@@ -8,64 +8,55 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-type TilemapLayerJSON struct {
-	Data []int  `json:"data"`
-	Cols int    `json:"width"`
-	Rows int    `json:"height"`
-	Name string `json:"name"`
-}
-
 type TilemapJSON struct {
-	Layer []TilemapLayerJSON `json:"layers"`
+	Layer []struct {
+		Data []int  `json:"data"`
+		Cols int    `json:"width"`
+		Rows int    `json:"height"`
+		Name string `json:"name"`
+	} `json:"layers"`
+	Tileset []struct {
+		Cols      int    `json:"columns"`
+		Imagepath string `json:"image"`
+	} `json:"tilesets"`
+	Cols int `json:"width"`
+	Rows int `json:"height"`
 }
 
-func LoadTilemapJSON(filepath string) (*TilemapJSON, error) {
-	fmt.Println("----- carregando json map ==============")
-	file, err := os.ReadFile(filepath)
-
-	if err != nil {
-		fmt.Println("ERROR: ", err)
-		return nil, err
-	}
-	var t TilemapJSON
-
-	err = json.Unmarshal(file, &t)
-
-	if err != nil {
-		fmt.Println("ERROR: ", err)
-		return nil, err
-	}
-
-	return &t, nil
-}
-
-type MapTile struct {
+type Tilemap struct {
 	tilemap                    TilemapJSON
-	numCols, numRows, tileSize int
-	width, height              float32
 	tileset                    rl.Texture2D
+	numCols, numRows, tileSize int
+	Width, Height              int
 }
 
-func (m *MapTile) Load(filepath string) {
+func (m *Tilemap) Load(name string) {
 
-	//---
-	m.tileset = rl.LoadTexture("resources/images/mapset.png")
-
-	temp, err := LoadTilemapJSON("resources/map01.tmj")
-
-	if err != nil {
-		fmt.Println("ERRO MAPATILE JSON", err)
+	if err := m.LoadTilemapJSON("resources/" + name + ".tmj"); err != nil {
+		rl.TraceLog(rl.LogDebug, "Erro ao carregar tilemap: %v", err)
 	}
-	m.tilemap = *temp
-	m.tileSize = 32
-	m.numCols, m.numRows = m.tilemap.Layer[0].Cols-1, m.tilemap.Layer[0].Rows-1
 
-	m.width = float32(m.numCols) * float32(m.tileSize)
-	m.height = float32(m.numRows) * float32(m.tileSize)
+	m.tileset = rl.LoadTexture("resources/" + m.tilemap.Tileset[0].Imagepath)
+	fmt.Println()
+
+	m.tileSize = 32
+	m.numCols, m.numRows = m.tilemap.Cols-1, m.tilemap.Rows-1
+
+	m.Width = m.numCols * m.tileSize
+	m.Height = m.numRows * m.tileSize
 
 }
 
-func (m *MapTile) CheckCollision(box rl.Rectangle) int8 {
+func (m *Tilemap) LoadTilemapJSON(filepath string) error {
+
+	if file, err := os.ReadFile(filepath); err != nil {
+		return err
+	} else {
+		return json.Unmarshal(file, &m.tilemap)
+	}
+}
+
+func (m *Tilemap) CheckCollision(box rl.Rectangle) int8 {
 	col := int(box.X / float32(m.tileSize))
 	row := int(box.Y / float32(m.tileSize))
 
@@ -90,7 +81,7 @@ func (m *MapTile) CheckCollision(box rl.Rectangle) int8 {
 	return 0
 }
 
-func (m *MapTile) Draw() {
+func (m *Tilemap) Draw() {
 	var srcX, srcY, destX, destY float32
 
 	for _, layer := range m.tilemap.Layer {

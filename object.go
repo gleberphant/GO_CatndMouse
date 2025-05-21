@@ -65,11 +65,11 @@ func (o *ObjectBase) Kill() {
 	o.dead = true
 }
 
-func (o *ObjectBase) RandomPosition(maxX int32, maxY int32) {
+func (o *ObjectBase) RandomPosition(maxX int, maxY int) {
 	o.dead = false
 
-	o.box.X = float32(rl.GetRandomValue(1, maxX) * 32)
-	o.box.Y = float32(rl.GetRandomValue(1, maxY) * 32)
+	o.box.X = float32(rl.GetRandomValue(1, int32(maxX)) * 32)
+	o.box.Y = float32(rl.GetRandomValue(1, int32(maxY)) * 32)
 
 }
 

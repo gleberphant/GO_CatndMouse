@@ -30,7 +30,7 @@ func main() {
 
 	for {
 
-		rl.TraceLog(rl.LogDebug, "MENU")
+		rl.TraceLog(rl.LogDebug, "MENU SCENE")
 		if false { // debug mode
 			if RunScene(new(SceneMenu)) {
 				break

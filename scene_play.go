@@ -19,7 +19,7 @@ type ScenePlay struct {
 // Load --------------------------
 func (s *ScenePlay) Load() {
 
-	// load Stage
+	// load Level
 	rl.TraceLog(rl.LogDebug, "- loading Stage")
 	switch s.level {
 	case 0:
@@ -53,7 +53,7 @@ func (s *ScenePlay) Load() {
 			X: float32(ScreenWidth) / 2,
 			Y: float32(ScreenHeight) / 2},
 		Rotation: 0.0,
-		Zoom:     0.8,
+		Zoom:     1.0,
 	}
 
 	// start running
@@ -78,8 +78,8 @@ func (s *ScenePlay) HandleEvents() {
 		for i := range s.stage.itens {
 			for {
 				s.stage.itens[i].RandomPosition(
-					int32(s.stage.maptile.numCols),
-					int32(s.stage.maptile.numRows))
+					s.stage.maptile.numCols,
+					s.stage.maptile.numRows)
 
 				if s.stage.maptile.CheckCollision(s.stage.itens[i].box) == 0 {
 					break

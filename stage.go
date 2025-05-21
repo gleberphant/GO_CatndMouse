@@ -7,7 +7,7 @@ import (
 type Stage struct {
 	itens           []Item
 	enemies         []Character
-	maptile         MapTile
+	maptile         Tilemap
 	numItems        int
 	numEnemies      int
 	background      rl.Color
@@ -49,8 +49,8 @@ func (s *Stage) LoadItems(numItems int) {
 
 		for {
 			s.itens[i].RandomPosition(
-				int32(s.maptile.width),
-				int32(s.maptile.height))
+				s.maptile.Width,
+				s.maptile.Height)
 
 			if s.maptile.CheckCollision(s.itens[i].box) == 0 {
 				break
@@ -69,9 +69,9 @@ func (s *Stage) LoadEnemies(numEnemies int) {
 
 		for {
 			s.enemies[i].RandomPosition(
-				int32(s.maptile.width),
-				int32(s.maptile.height))
-				
+				s.maptile.Width,
+				s.maptile.Height)
+
 			if s.maptile.CheckCollision(s.enemies[i].box) == 0 {
 				break
 			}
