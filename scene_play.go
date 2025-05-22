@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -12,15 +13,15 @@ type ScenePlay struct {
 	player Character
 	stage  Stage
 	level  int
-	lose   bool
 	record int
+	lose   bool
 }
 
 // Load --------------------------
 func (s *ScenePlay) Load() {
 
 	// load Level
-	rl.TraceLog(rl.LogDebug, "- loading Stage")
+	rl.TraceLog(rl.LogDebug, "- loading Level")
 	switch s.level {
 	case 0:
 		s.stage.Load("map01", 2, 3)
@@ -31,7 +32,7 @@ func (s *ScenePlay) Load() {
 	case 3:
 		s.stage.Load("map04", 12, 32)
 	default:
-		s.stage.Load("map01", 8, 30)
+		s.stage.Load("maptest", 8, 30)
 
 	}
 
@@ -40,10 +41,17 @@ func (s *ScenePlay) Load() {
 	s.player.Load()
 	s.player.color = rl.DarkBlue
 	s.player.life = 100
-	s.player.vision = float32(ScreenWidth) / 2
+	s.player.vision = float32(math.Sqrt(math.Pow(float64(ScreenWidth), 2)+math.Pow(float64(ScreenHeight), 2)) / 2)
 	// Player start location
-	s.player.box.X = float32((s.stage.maptile.numCols / 2) * s.stage.maptile.tileSize)
-	s.player.box.Y = float32((s.stage.maptile.numRows / 2) * s.stage.maptile.tileSize)
+	for {
+		s.player.RandomPosition(
+			s.stage.maptile.Width,
+			s.stage.maptile.Height)
+
+		if s.stage.maptile.CheckCollision(s.player.box) == 0 {
+			break
+		}
+	}
 
 	// set camera
 	rl.TraceLog(rl.LogDebug, "- Setting Camera")
@@ -103,6 +111,12 @@ func (s *ScenePlay) Winner() {
 	s.running = false
 	s.lose = false
 	s.quit = false
+	s.level++
+	
+	if s.level > 3 {
+		s.level = 0
+	}
+
 }
 func (s *ScenePlay) Lose() {
 	s.running = false
@@ -197,41 +211,13 @@ func (s *ScenePlay) DrawScene() {
 	rl.BeginMode2D(s.camera)
 
 	// draw Tile map
-	s.stage.maptile.Draw()
-
-	//draw items
-	for i := range s.stage.itens {
-		if !s.stage.itens[i].dead {
-			distancia := rl.Vector2Distance(s.player.position(), s.stage.itens[i].position())
-			if distancia < s.player.vision {
-
-				s.stage.itens[i].Draw()
-			}
-		}
-	}
-
+	s.DrawTilemap()
+	// draw itens
+	s.DrawItens()
 	// draw enemies
-	for i := range s.stage.enemies {
-
-		if !s.stage.enemies[i].dead {
-
-			distancia := rl.Vector2Distance(s.player.position(), s.stage.enemies[i].position())
-			if distancia < s.player.vision {
-
-				s.stage.enemies[i].Draw()
-			}
-
-		}
-	}
-
+	s.DrawEnemies()
 	// draw player
-	s.player.Draw()
-
-	rl.DrawCircleLines(
-		s.player.box.ToInt32().X,
-		s.player.box.ToInt32().Y,
-		s.player.vision,
-		rl.Red)
+	s.DrawPlayer()
 
 	rl.EndMode2D()
 
@@ -246,6 +232,59 @@ func (s *ScenePlay) DrawScene() {
 
 	rl.EndDrawing()
 }
+
+// draw Player
+func (s *ScenePlay) DrawPlayer() {
+	s.player.Draw()
+
+	rl.DrawCircleLines(
+		s.player.box.ToInt32().X,
+		s.player.box.ToInt32().Y,
+		s.player.vision,
+		rl.Red)
+}
+
+// draw Tilemap
+func (s *ScenePlay) DrawTilemap() {
+
+	s.stage.maptile.Draw()
+
+}
+
+// draw enemies
+func (s *ScenePlay) DrawEnemies() {
+	for i := range s.stage.enemies {
+		// verifica se vivo
+		if s.stage.enemies[i].dead {
+			continue
+		}
+		// verifica se dentro da visão do jogador
+		if s.player.vision/s.camera.Zoom < rl.Vector2Distance(s.player.position(), s.stage.enemies[i].position()) {
+			continue
+		}
+
+		s.stage.enemies[i].Draw()
+
+	}
+}
+
+// draw Itens
+func (s *ScenePlay) DrawItens() {
+	for i := range s.stage.itens {
+
+		if s.stage.itens[i].dead {
+			continue
+		}
+		// verifica se dentro da visão do jogador
+		if s.player.vision/s.camera.Zoom < rl.Vector2Distance(s.player.position(), s.stage.itens[i].position()) {
+			continue
+		}
+
+		s.stage.itens[i].Draw()
+	}
+}
+
+// draw HUD
 func (s *ScenePlay) DrawHud() {
 	rl.DrawText("VIDA:", 10, 10, 20, rl.Black)
 	rl.DrawRectangleGradientH(
@@ -268,6 +307,7 @@ func (s *ScenePlay) DrawHud() {
 	rl.DrawText(fmt.Sprintf("FASE:\n  %d", s.level+1), ScreenWidth-120, 30, 40, rl.Black)
 }
 
+// draw Winner Screen
 func (s *ScenePlay) DrawWinner() {
 
 	rl.BeginDrawing()
@@ -289,7 +329,7 @@ func (s *ScenePlay) EndScene() {
 	s.record = s.player.score
 }
 
-func (s *ScenePlay) Quit() bool {
+func (s *ScenePlay) ShouldQuit() bool {
 	return s.quit
 }
 

@@ -4,7 +4,10 @@
         "spritesheet"
     ],
     "cSpell.ignoreWords": [
+        "Spriteset",
         "Tilemap",
+        "Tilesets",
+        "firstgid",
         "github",
         "mapset",
         "raylib",

@@ -1,3 +1,4 @@
+// melhorar esse runner para ficar mais limpo e elegante
 package main
 
 import (
@@ -6,17 +7,13 @@ import (
 
 func RunPlay(play *ScenePlay) bool {
 
-	for play.level = 0; !RunScene(play); play.level++ {
+	for !RunScene(play) {
 
 		if play.lose {
 			return false
 		}
 
 		play.DrawWinner()
-
-		if play.level > 4 {
-			play.level = 0
-		}
 
 		rl.WaitTime(1)
 
@@ -50,6 +47,6 @@ func RunScene(currentScene SCENE) bool {
 
 	currentScene.EndScene()
 
-	return currentScene.Quit()
+	return currentScene.ShouldQuit()
 
 }

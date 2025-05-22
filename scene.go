@@ -12,7 +12,7 @@ type SCENE interface {
 	EndScene()
 
 	isRunning() bool
-	Quit() bool
+	ShouldQuit() bool
 }
 
 type SceneBase struct {
@@ -60,6 +60,6 @@ func (s *SceneBase) isRunning() bool {
 	return s.running
 }
 
-func (s *SceneBase) Quit() bool {
+func (s *SceneBase) ShouldQuit() bool {
 	return s.quit
 }

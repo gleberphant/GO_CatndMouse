@@ -25,7 +25,7 @@ type TilemapJSON struct {
 
 type Tilemap struct {
 	tilemap                    TilemapJSON
-	tileset                    rl.Texture2D
+	tileset                    *rl.Texture2D
 	numCols, numRows, tileSize int
 	Width, Height              int
 }
@@ -36,7 +36,7 @@ func (m *Tilemap) Load(name string) {
 		rl.TraceLog(rl.LogDebug, "Erro ao carregar tilemap: %v", err)
 	}
 
-	m.tileset = rl.LoadTexture("resources/" + m.tilemap.Tileset[0].Imagepath)
+	//m.tileset = rl.LoadTexture("resources/" + m.tilemap.Tileset[0].Imagepath)
 	fmt.Println()
 
 	m.tileSize = 32
@@ -46,7 +46,10 @@ func (m *Tilemap) Load(name string) {
 	m.Height = m.numRows * m.tileSize
 
 }
+func (m *Tilemap) LoadTileset(tileset *rl.Texture2D) {
+	m.tileset = tileset
 
+}
 func (m *Tilemap) LoadTilemapJSON(filepath string) error {
 
 	if file, err := os.ReadFile(filepath); err != nil {
@@ -60,7 +63,7 @@ func (m *Tilemap) CheckCollision(box rl.Rectangle) int8 {
 	col := int(box.X / float32(m.tileSize))
 	row := int(box.Y / float32(m.tileSize))
 
-	if col < 0 || col >= m.numCols-1 || row < 0 || row >= m.numRows-1 {
+	if col < 0 || col >= m.numCols || row < 0 || row >= m.numRows {
 		return 1
 	}
 
@@ -110,7 +113,7 @@ func (m *Tilemap) Draw() {
 				Height: float32(m.tileSize)}
 
 			rl.DrawTexturePro(
-				m.tileset,
+				*m.tileset,
 				source,
 				dest,
 				rl.Vector2{X: 0, Y: 0},

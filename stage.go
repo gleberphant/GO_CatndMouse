@@ -1,3 +1,5 @@
+//TODO:  carregar itens a partir do mapa
+
 package main
 
 import (
@@ -13,9 +15,11 @@ type Stage struct {
 	background      rl.Color
 	mapName         string
 	itemSpritesheet rl.Texture2D
+	mapTilesheet    rl.Texture2D
 }
 
 func (s *Stage) Load(mapName string, numEnemies int, numItens int) {
+
 	// set Maptile
 	rl.TraceLog(rl.LogDebug, "- loading Map")
 	s.LoadMap(mapName)
@@ -33,11 +37,14 @@ func (s *Stage) Load(mapName string, numEnemies int, numItens int) {
 }
 
 func (s *Stage) LoadMap(name string) {
+	s.mapTilesheet = rl.LoadTexture("resources/images/mapset.png")
+
 	s.maptile.Load(name)
+	s.maptile.LoadTileset(&s.mapTilesheet)
 }
 
 func (s *Stage) LoadItems(numItems int) {
-
+	//TODO:  carregar itens a partir do mapa
 	s.itemSpritesheet = rl.LoadTexture("resources/images/itemsheet.png")
 	s.numItems = numItems
 	s.itens = make([]Item, s.numItems)
