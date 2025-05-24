@@ -1,4 +1,4 @@
-//TODO:  carregar itens a partir do mapa
+//TODO carregar itens a partir do mapa
 
 package main
 
@@ -37,33 +37,21 @@ func (s *Stage) Load(mapName string, numEnemies int, numItens int) {
 }
 
 func (s *Stage) LoadMap(name string) {
-	s.mapTilesheet = rl.LoadTexture("resources/images/mapset.png")
 
 	s.maptile.Load(name)
-	s.maptile.LoadTileset(&s.mapTilesheet)
+	s.mapTilesheet = *s.maptile.tilesheet
 }
 
 func (s *Stage) LoadItems(numItems int) {
-	//TODO:  carregar itens a partir do mapa
+
 	s.itemSpritesheet = rl.LoadTexture("resources/images/itemsheet.png")
-	s.numItems = numItems
-	s.itens = make([]Item, s.numItems)
+	objs := s.maptile.GetItens()
+	s.numItems = len(objs)
+	s.itens = make([]Item, numItems)
 
-	for i := range s.itens {
-		s.itens[i].Load()
-
+	for i, obj := range objs {
+		s.itens[i] = Item{ObjectBase: obj}
 		s.itens[i].LoadSprite(&s.itemSpritesheet)
-
-		for {
-			s.itens[i].RandomPosition(
-				s.maptile.Width,
-				s.maptile.Height)
-
-			if s.maptile.CheckCollision(s.itens[i].box) == 0 {
-				break
-			}
-		}
-
 	}
 
 }
@@ -92,8 +80,10 @@ func (s *Stage) LoadEnemies(numEnemies int) {
 
 func (s *Stage) Unload() {
 	rl.UnloadTexture(s.itemSpritesheet)
+	rl.UnloadTexture(s.mapTilesheet)
+	s.maptile.Unload()
 }
 
 func (s *Stage) CheckVictory(victoryPoints int) bool {
-	return (victoryPoints >= s.numItems)
+	return false //(victoryPoints >= s.numItems)
 }

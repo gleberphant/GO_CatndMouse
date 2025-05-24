@@ -112,7 +112,7 @@ func (s *ScenePlay) Winner() {
 	s.lose = false
 	s.quit = false
 	s.level++
-	
+
 	if s.level > 3 {
 		s.level = 0
 	}
@@ -224,13 +224,17 @@ func (s *ScenePlay) DrawScene() {
 	// DRAW HUB
 	s.DrawHud()
 
+	rl.EndDrawing()
+}
+
+// debug UI
+func (s *ScenePlay) DrawDebugUI() {
 	// draw DEBUG UI
 	rl.DrawText("DEBUGS", 5, ScreenHeight-50, 10, rl.Black)
 	rl.DrawText("- + Zoom IN / - Zoom OUT", 15, ScreenHeight-40, 10, rl.DarkGray)
 	rl.DrawText("- A/W/S/D to Rotate", 15, ScreenHeight-30, 10, rl.DarkGray)
 	rl.DrawText(fmt.Sprintf("-- Player Action %d", s.player.action), 15, ScreenHeight-20, 10, rl.DarkGray)
 
-	rl.EndDrawing()
 }
 
 // draw Player
@@ -304,7 +308,9 @@ func (s *ScenePlay) DrawHud() {
 	// score points
 	rl.DrawText(fmt.Sprintf("PONTOS:  %d", s.player.score), 10, 30, 20, rl.Black)
 	// Current level
-	rl.DrawText(fmt.Sprintf("FASE:\n  %d", s.level+1), ScreenWidth-120, 30, 40, rl.Black)
+	rl.DrawText(fmt.Sprintf("FASE:  %d", s.level+1), ScreenWidth-160, 30, 30, rl.Black)
+	// itens
+	rl.DrawText(fmt.Sprintf("Itens:  %d", s.stage.numItems), ScreenWidth-160, 70, 30, rl.Black)
 }
 
 // draw Winner Screen

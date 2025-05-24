@@ -12,6 +12,8 @@
         "mapset",
         "raylib",
         "tilemap",
-        "tileset"
+        "tileset",
+        "tilesets",
+        "tilesheet"
     ]
 }

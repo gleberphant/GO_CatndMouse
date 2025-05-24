@@ -1,0 +1,51 @@
+type Map01 struct {
+	Compressionlevel int64     `json:"compressionlevel"`
+	Height           int64     `json:"height"`
+	Infinite         bool      `json:"infinite"`
+	Layers           []Layer   `json:"layers"`
+	Nextlayerid      int64     `json:"nextlayerid"`
+	Nextobjectid     int64     `json:"nextobjectid"`
+	Orientation      string    `json:"orientation"`
+	Renderorder      string    `json:"renderorder"`
+	Tiledversion     string    `json:"tiledversion"`
+	Tileheight       int64     `json:"tileheight"`
+	Tilesets         []Tileset `json:"tilesets"`
+	Tilewidth        int64     `json:"tilewidth"`
+	Type             string    `json:"type"`
+	Version          string    `json:"version"`
+	Width            int64     `json:"width"`
+}
+
+type Layer struct {
+	Data      []int64  `json:"data,omitempty"`
+	Height    *int64   `json:"height,omitempty"`
+	ID        int64    `json:"id"`
+	Locked    *bool    `json:"locked,omitempty"`
+	Name      string   `json:"name"`
+	Opacity   float64  `json:"opacity"`
+	Type      string   `json:"type"`
+	Visible   bool     `json:"visible"`
+	Width     *int64   `json:"width,omitempty"`
+	X         int64    `json:"x"`
+	Y         int64    `json:"y"`
+	Draworder *string  `json:"draworder,omitempty"`
+	Objects   []Object `json:"objects,omitempty"`
+}
+
+type Object struct {
+	Gid      int64   `json:"gid"`
+	Height   int64   `json:"height"`
+	ID       int64   `json:"id"`
+	Name     string  `json:"name"`
+	Rotation int64   `json:"rotation"`
+	Type     string  `json:"type"`
+	Visible  bool    `json:"visible"`
+	Width    int64   `json:"width"`
+	X        float64 `json:"x"`
+	Y        float64 `json:"y"`
+}
+
+type Tileset struct {
+	Firstgid int64  `json:"firstgid"`
+	Source   string `json:"source"`
+}

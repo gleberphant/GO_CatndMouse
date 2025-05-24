@@ -1,9 +1,16 @@
-// melhorar esse runner para ficar mais limpo e elegante
+// TODO melhorar esse runner para ficar mais limpo e elegante
 package main
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
+
+type Game struct {
+	screenWidth  int32
+	screenHeight int32
+	debug        bool
+	teste        bool
+}
 
 func RunPlay(play *ScenePlay) bool {
 

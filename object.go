@@ -39,7 +39,8 @@ func (o *ObjectBase) Move() {
 }
 
 func (o *ObjectBase) Draw() {
-	o.sprite.Draw(o.box)
+	rl.DrawCircle(o.box.ToInt32().X, o.box.ToInt32().Y, o.box.Width, rl.Black)
+	//o.sprite.Draw(o.box)
 }
 
 func (o *ObjectBase) CheckCollision(target *Character) bool {
@@ -73,7 +74,7 @@ func (o *ObjectBase) RandomPosition(maxX int, maxY int) {
 
 }
 
-func(o *ObjectBase) position() rl.Vector2{
+func (o *ObjectBase) position() rl.Vector2 {
 
 	return rl.Vector2{X: o.box.X, Y: o.box.Y}
 }
