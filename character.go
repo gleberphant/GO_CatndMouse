@@ -25,13 +25,10 @@ type Character struct {
 
 func (c *Character) Load() {
 	c.ObjectBase.Load()
-	c.directionAngle, c.speed = 0.0, 4.0
-	c.move = false
+	c.speed = 4.0
 	c.action = ACTION_IDLE
-	c.velocity = rl.Vector2{X: 0.0, Y: 0.0}
-	c.color = rl.Red
+	
 	c.life = 10
-	// c.score = 0
 }
 
 func (c *Character) Move() {
@@ -82,13 +79,8 @@ func (c *Character) Draw() {
 		int32(c.box.X),
 		int32(c.box.Y),
 		c.box.Width/2,
-		c.color)
+		rl.Red)
 
-	rl.DrawCircleLines(
-		int32(c.box.X),
-		int32(c.box.Y),
-		c.box.Width/2,
-		rl.Black)
 }
 
 func (c *Character) CollisionReact(target *Character) {

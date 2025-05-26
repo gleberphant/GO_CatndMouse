@@ -1,4 +1,4 @@
-//TODO carregar itens a partir do mapa
+//TODO carregar sprite a partir do mapa
 
 package main
 
@@ -18,7 +18,7 @@ type Stage struct {
 	mapTilesheet    rl.Texture2D
 }
 
-func (s *Stage) Load(mapName string, numEnemies int, numItens int) {
+func (s *Stage) Load(mapName string, numEnemies int) {
 
 	// set Maptile
 	rl.TraceLog(rl.LogDebug, "- loading Map")
@@ -31,7 +31,7 @@ func (s *Stage) Load(mapName string, numEnemies int, numItens int) {
 
 	// set Itens
 	rl.TraceLog(rl.LogDebug, "- loading Itens")
-	s.LoadItems(numItens)
+	s.LoadItems()
 
 	s.background = rl.Gray
 }
@@ -39,15 +39,16 @@ func (s *Stage) Load(mapName string, numEnemies int, numItens int) {
 func (s *Stage) LoadMap(name string) {
 
 	s.maptile.Load(name)
-	s.mapTilesheet = *s.maptile.tilesheet
+	s.mapTilesheet = *s.maptile.tilesheet[0]
 }
 
-func (s *Stage) LoadItems(numItems int) {
+func (s *Stage) LoadItems() {
 
 	s.itemSpritesheet = rl.LoadTexture("resources/images/itemsheet.png")
-	objs := s.maptile.GetItens()
+
+	objs := s.maptile.LoadItems()
 	s.numItems = len(objs)
-	s.itens = make([]Item, numItems)
+	s.itens = make([]Item, s.numItems)
 
 	for i, obj := range objs {
 		s.itens[i] = Item{ObjectBase: obj}

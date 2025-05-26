@@ -24,24 +24,24 @@ func (s *ScenePlay) Load() {
 	rl.TraceLog(rl.LogDebug, "- loading Level")
 	switch s.level {
 	case 0:
-		s.stage.Load("map01", 2, 3)
+		s.stage.Load("map01", 2)
 	case 1:
-		s.stage.Load("map02", 4, 16)
+		s.stage.Load("map02", 4)
 	case 2:
-		s.stage.Load("map03", 8, 24)
+		s.stage.Load("map03", 8)
 	case 3:
-		s.stage.Load("map04", 12, 32)
+		s.stage.Load("map04", 12)
 	default:
-		s.stage.Load("maptest", 8, 30)
+		s.stage.Load("maptest", 8)
 
 	}
 
 	// Load player
 	rl.TraceLog(rl.LogDebug, "- loading Player")
 	s.player.Load()
-	s.player.color = rl.DarkBlue
 	s.player.life = 100
 	s.player.vision = float32(math.Sqrt(math.Pow(float64(ScreenWidth), 2)+math.Pow(float64(ScreenHeight), 2)) / 2)
+
 	// Player start location
 	for {
 		s.player.RandomPosition(
@@ -240,12 +240,6 @@ func (s *ScenePlay) DrawDebugUI() {
 // draw Player
 func (s *ScenePlay) DrawPlayer() {
 	s.player.Draw()
-
-	rl.DrawCircleLines(
-		s.player.box.ToInt32().X,
-		s.player.box.ToInt32().Y,
-		s.player.vision,
-		rl.Red)
 }
 
 // draw Tilemap

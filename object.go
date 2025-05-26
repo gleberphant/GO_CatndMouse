@@ -4,7 +4,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-type OBJECT interface {
+type Object interface {
 	Load()
 	Move()
 	Draw()
@@ -16,22 +16,17 @@ type OBJECT interface {
 
 type ObjectBase struct {
 	box    rl.Rectangle
-	color  rl.Color
 	dead   bool
 	sprite Sprite
 }
 
 func (o *ObjectBase) Load() {
-	o.box = rl.Rectangle{X: 0, Y: 0, Width: 32, Height: 32}
-	o.color = rl.Gray
-	o.dead = false
-	o.sprite = Sprite{}
 
+	o.box = rl.Rectangle{X: 0, Y: 0, Width: 32, Height: 32}
 }
 
 func (o *ObjectBase) LoadSprite(spritesheet *rl.Texture2D) {
-	o.sprite.Load(spritesheet)
-	o.sprite.source = o.box
+	o.sprite.Load(spritesheet, o.box)
 }
 
 func (o *ObjectBase) Move() {
@@ -39,8 +34,10 @@ func (o *ObjectBase) Move() {
 }
 
 func (o *ObjectBase) Draw() {
-	rl.DrawCircle(o.box.ToInt32().X, o.box.ToInt32().Y, o.box.Width, rl.Black)
-	//o.sprite.Draw(o.box)
+	rl.DrawCircleLines(int32(o.box.X), int32(o.box.Y), o.box.Width/2, rl.Black)
+
+	o.sprite.Draw(rl.Vector2{X: o.box.X, Y: o.box.Y})
+
 }
 
 func (o *ObjectBase) CheckCollision(target *Character) bool {
@@ -52,8 +49,8 @@ func (o *ObjectBase) CheckCollision(target *Character) bool {
 		target.box.Width/2,
 
 		rl.Vector2{
-			X: o.box.X + (o.box.Width / 2),
-			Y: o.box.Y + (o.box.Width / 2)},
+			X: o.box.X,
+			Y: o.box.Y},
 		o.box.Width/2)
 
 }
