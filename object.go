@@ -25,18 +25,13 @@ func (o *ObjectBase) Load() {
 	o.box = rl.Rectangle{X: 0, Y: 0, Width: 32, Height: 32}
 }
 
-func (o *ObjectBase) LoadSprite(spritesheet *rl.Texture2D) {
-	o.sprite.Load(spritesheet, o.box)
-}
-
 func (o *ObjectBase) Move() {
 
 }
 
 func (o *ObjectBase) Draw() {
-	rl.DrawCircleLines(int32(o.box.X), int32(o.box.Y), o.box.Width/2, rl.Black)
 
-	o.sprite.Draw(rl.Vector2{X: o.box.X, Y: o.box.Y})
+	o.sprite.Draw(o.box)
 
 }
 

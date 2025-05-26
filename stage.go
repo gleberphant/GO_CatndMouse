@@ -1,4 +1,5 @@
-//TODO carregar sprite a partir do mapa
+//TODO refatorar para simplificar carregamento de imagem do mapa
+// TODO COLOCAR SPRITES ANIMADOS PARA PERSONAGENS
 
 package main
 
@@ -45,6 +46,7 @@ func (s *Stage) LoadMap(name string) {
 func (s *Stage) LoadItems() {
 
 	s.itemSpritesheet = rl.LoadTexture("resources/images/itemsheet.png")
+	rl.TraceLog(rl.LogDebug, "imagem SPRITESHEET: %p", &s.itemSpritesheet)
 
 	objs := s.maptile.LoadItems()
 	s.numItems = len(objs)
@@ -52,7 +54,7 @@ func (s *Stage) LoadItems() {
 
 	for i, obj := range objs {
 		s.itens[i] = Item{ObjectBase: obj}
-		s.itens[i].LoadSprite(&s.itemSpritesheet)
+		//s.itens[i].LoadSprite(&s.itemSpritesheet)
 	}
 
 }
@@ -86,5 +88,5 @@ func (s *Stage) Unload() {
 }
 
 func (s *Stage) CheckVictory(victoryPoints int) bool {
-	return false //(victoryPoints >= s.numItems)
+	return (victoryPoints >= s.numItems)
 }

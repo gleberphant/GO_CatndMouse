@@ -3,45 +3,50 @@ package main
 import rl "github.com/gen2brain/raylib-go/raylib"
 
 type Sprite struct {
-	spritesheet      *rl.Texture2D
-	source           rl.Rectangle
-	dest             rl.Rectangle
-	totalFrames      int
-	totalAnimations  int
-	currentFrame     int
-	currentAnimation int
-	rotation         float32
+	spritesheet *rl.Texture2D
+	//sourceX, sourceY, sourceWidth, sourceHeight float32
+	source, dest    rl.Rectangle
+	totalFrames     int
+	totalAnimations int
+	currentFrame    int
+	currentAnime    int
+	rotation        float32
 }
 
 func (s *Sprite) Load(spritesheet *rl.Texture2D, source rl.Rectangle) {
 	s.totalAnimations = 1
 	s.totalFrames = 1
 
-	s.currentAnimation = 0
+	s.currentAnime = 0
 	s.currentFrame = 0
+	//s.source = source
 	s.spritesheet = spritesheet
 }
 
-func (s *Sprite) Draw(position rl.Vector2) {
+func (s *Sprite) Draw(box rl.Rectangle) {
 	//get current animation and frame
-	s.source.X = float32(s.currentFrame) * s.source.Width
-	s.source.Y = float32(s.currentAnimation) * s.source.Height
+	source := rl.Rectangle{
+		X:      s.source.X + (float32(s.currentFrame * int(s.source.Width))),
+		Y:      s.source.Y + (float32(s.currentAnime * int(s.source.Height))),
+		Width:  s.source.Width,
+		Height: s.source.Height}
 
 	// set destination
-	s.dest.X = position.X
-	s.dest.Y = position.Y
-
-	// fix origin axis
-	s.dest.X += s.dest.Width / 2
-	s.dest.Y += s.dest.Height / 2
+	dest := rl.Rectangle{
+		X:      box.X,
+		Y:      box.Y,
+		Width:  source.Width,
+		Height: source.Height,
+	}
 
 	//Draw
+	//rl.DrawCircleLines(int32(box.X), int32(box.Y), box.Width/2, rl.Lime)
+
 	rl.DrawTexturePro(
 		*s.spritesheet,
-		s.source,
-		s.dest,
-		rl.Vector2{X: s.dest.Width / 2, Y: s.dest.Height / 2},
+		source,
+		dest,
+		rl.Vector2{X: s.source.Width / 2, Y: s.source.Height / 2},
 		s.rotation,
 		rl.White)
-
 }

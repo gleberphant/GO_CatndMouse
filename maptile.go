@@ -118,31 +118,42 @@ func (m *Tilemap) LoadTileSet(filepath string) error {
 
 func (m *Tilemap) LoadItems() []ObjectBase {
 
-	var itens []ObjectBase
+	var objs []ObjectBase
 
 	for _, layer := range m.tilemap.Layer {
 		if layer.Type != "objectgroup" {
 			continue
 		}
 
-		for i, obj := range layer.Objects {
+		for _, obj := range layer.Objects {
 
-			itens = append(itens, ObjectBase{
-				box: rl.Rectangle{
-					X:      float32(obj.X),
-					Y:      float32(obj.Y),
-					Width:  float32(obj.Width),
-					Height: float32(obj.Height)},
-				dead: false})
+			srcX := float32((obj.Gid - m.tilemap.Tilesets[1].Firstgid) % int(m.tilesets[1].Columns) * m.tilesets[1].Tilewidth)
+			srcY := float32((obj.Gid - m.tilemap.Tilesets[1].Firstgid) / int(m.tilesets[1].Columns) * m.tilesets[1].Tileheight)
 
-			itens[i].sprite.spritesheet = m.tilesheet[1]
-
-			rl.TraceLog(rl.LogDebug, "obj>>>  %v", itens[i].box)
+			objs = append(objs,
+				ObjectBase{
+					box: rl.Rectangle{
+						X:      float32(obj.X),
+						Y:      float32(obj.Y),
+						Width:  float32(obj.Width / 2),
+						Height: float32(obj.Height / 2),
+					},
+					dead: false,
+					sprite: Sprite{
+						spritesheet: m.tilesheet[1],
+						source: rl.Rectangle{
+							X:      srcX,
+							Y:      srcY,
+							Width:  float32(obj.Width),
+							Height: float32(obj.Height)},
+					},
+				},
+			)
 
 		}
 
 	}
-	return itens
+	return objs
 }
 
 func (m *Tilemap) CheckCollision(box rl.Rectangle) int8 {
@@ -209,6 +220,13 @@ func (m *Tilemap) Draw() {
 				rl.Vector2{X: 0, Y: 0},
 				0,
 				rl.White)
+
+			// rl.DrawRectangleLines(
+			// 	dest.ToInt32().X,
+			// 	dest.ToInt32().Y,
+			// 	dest.ToInt32().Width,
+			// 	dest.ToInt32().Height,
+			// 	rl.Lime)
 
 		}
 	}
