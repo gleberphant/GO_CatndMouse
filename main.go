@@ -1,6 +1,6 @@
-// todo implementer shoots
-// todo implementer sprites
-// todo implementer animation
+// TODO implementer shoots
+// TODO implementer animation
+// TODO  carregar character sprites a partir de layers de conjunto de imagens
 
 package main
 

@@ -1,4 +1,4 @@
-//TODO refatorar para simplificar carregamento de imagem do mapa
+// TODO refatorar para simplificar carregamento de imagem do mapa
 // TODO COLOCAR SPRITES ANIMADOS PARA PERSONAGENS
 
 package main
