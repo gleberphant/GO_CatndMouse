@@ -18,10 +18,13 @@ var (
 	//TestMode           = false
 )
 
+// função principal que executa a aplicação
 func main() {
 
+	// verifica modo de teste
 	CheckTestMode()
 
+	// configura janela raylib
 	rl.InitWindow(ScreenWidth, ScreenHeight, "GO GAME RAY LIB")
 	defer rl.CloseWindow()
 
@@ -51,6 +54,7 @@ func main() {
 
 }
 
+// função para rodar em modo de teste
 func CheckTestMode() {
 	if false {
 

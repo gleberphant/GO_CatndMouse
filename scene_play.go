@@ -81,7 +81,7 @@ func (s *ScenePlay) HandleEvents() {
 	// control player
 	s.controlPlayer(&s.player)
 
-	// reset builds
+	// reset itens
 	if rl.IsKeyPressed(rl.KeySpace) {
 		for i := range s.stage.itens {
 			for {
@@ -101,7 +101,7 @@ func (s *ScenePlay) HandleEvents() {
 		s.running = false
 		s.quit = true
 	}
-
+	// win - for debug
 	if rl.IsKeyPressed(rl.KeyEnter) {
 		s.Winner()
 		return
@@ -162,6 +162,11 @@ func (s *ScenePlay) UpdateScene() {
 
 	//  enemies - check collision and move
 	for i := range s.stage.enemies {
+		
+		// if s.stage.enemies[i] == nil {
+		// 	continue;
+		// }
+
 		if !s.stage.enemies[i].dead {
 			// check collision with player
 			if s.stage.enemies[i].CheckCollision(&s.player) {

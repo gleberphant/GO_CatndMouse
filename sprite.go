@@ -19,7 +19,7 @@ func (s *Sprite) Load(spritesheet *rl.Texture2D, source rl.Rectangle) {
 
 	s.currentAnime = 0
 	s.currentFrame = 0
-	//s.source = source
+	s.source = source
 	s.spritesheet = spritesheet
 }
 
@@ -39,8 +39,10 @@ func (s *Sprite) Draw(box rl.Rectangle) {
 		Height: source.Height,
 	}
 
+	s.dest = dest
+
 	//Draw
-	//rl.DrawCircleLines(int32(box.X), int32(box.Y), box.Width/2, rl.Lime)
+	//	rl.DrawCircleLines(int32(box.X), int32(box.Y), box.Width/2, rl.Lime)
 
 	rl.DrawTexturePro(
 		*s.spritesheet,

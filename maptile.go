@@ -140,7 +140,7 @@ func (m *Tilemap) LoadItems() []ObjectBase {
 					},
 					dead: false,
 					sprite: Sprite{
-						spritesheet: m.tilesheet[1],
+						spritesheet: m.tilesheet[0],
 						source: rl.Rectangle{
 							X:      srcX,
 							Y:      srcY,

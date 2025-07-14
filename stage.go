@@ -45,16 +45,12 @@ func (s *Stage) LoadMap(name string) {
 
 func (s *Stage) LoadItems() {
 
-	s.itemSpritesheet = rl.LoadTexture("resources/images/itemsheet.png")
-	rl.TraceLog(rl.LogDebug, "imagem SPRITESHEET: %p", &s.itemSpritesheet)
-
-	objs := s.maptile.LoadItems()
-	s.numItems = len(objs)
+	objetos := s.maptile.LoadItems()
+	s.numItems = len(objetos)
 	s.itens = make([]Item, s.numItems)
 
-	for i, obj := range objs {
-		s.itens[i] = Item{ObjectBase: obj}
-		//s.itens[i].LoadSprite(&s.itemSpritesheet)
+	for i := range objetos {
+		s.itens[i] = Item{ObjectBase: objetos[i]}
 	}
 
 }
