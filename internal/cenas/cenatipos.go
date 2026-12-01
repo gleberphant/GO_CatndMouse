@@ -1,0 +1,16 @@
+package cenas
+
+type CenaTipo uint8
+
+func (s CenaTipo) String() string {
+	return [...]string{"VAZIO", "INTRO", "MENU", "JOGO", "GAMEOVER", "SAIR"}[s]
+}
+
+const (
+	VAZIO    CenaTipo = iota // 0
+	INTRO                    // 1
+	MENU                     // 2
+	JOGO                     // 3
+	GAMEOVER                 // 4
+	SAIR                     // 5
+)
