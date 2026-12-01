@@ -1,17 +1,20 @@
-package main
+package cenas
 
+/*
 import (
 	"fmt"
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/gleberphant/go-cat-and-mouse/internals/entidades"
+	"github.com/gleberphant/go-cat-and-mouse/internals/fases"
 )
 
 type ScenePlay struct {
 	SceneBase
 	camera rl.Camera2D
-	player Character
-	stage  Stage
+	player entidades.Character
+	stage  fases.Stage
 	level  int
 	record int
 	lose   bool
@@ -162,7 +165,7 @@ func (s *ScenePlay) UpdateScene() {
 
 	//  enemies - check collision and move
 	for i := range s.stage.enemies {
-		
+
 		// if s.stage.enemies[i] == nil {
 		// 	continue;
 		// }
@@ -392,3 +395,4 @@ func (s *ScenePlay) controlCamera(targetCam *rl.Camera2D) {
 		targetCam.Zoom += 0.01
 	}
 }
+*/

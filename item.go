@@ -1,9 +1,0 @@
-package main
-
-type Item struct {
-	ObjectBase
-}
-
-func (s *Item) CollisionReact() {
-	s.Kill()
-}
