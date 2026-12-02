@@ -1,4 +1,4 @@
-package main
+package sprites
 
 import rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -13,6 +13,12 @@ type Sprite struct {
 	rotation        float32
 }
 
+func NewSprite(spritesheet *rl.Texture2D, source rl.Rectangle) Sprite {
+	var s Sprite
+	s.Load(spritesheet, source)
+	return s
+}
+
 func (s *Sprite) Load(spritesheet *rl.Texture2D, source rl.Rectangle) {
 	s.totalAnimations = 1
 	s.totalFrames = 1
@@ -24,6 +30,10 @@ func (s *Sprite) Load(spritesheet *rl.Texture2D, source rl.Rectangle) {
 }
 
 func (s *Sprite) Draw(box rl.Rectangle) {
+	if s.spritesheet == nil {
+		return
+	}
+
 	//get current animation and frame
 	source := rl.Rectangle{
 		X:      s.source.X + (float32(s.currentFrame * int(s.source.Width))),

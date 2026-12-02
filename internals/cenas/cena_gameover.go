@@ -1,12 +1,17 @@
-package main
+package cenas
 
 import rl "github.com/gen2brain/raylib-go/raylib"
 
 type SceneOver struct {
-	SceneBase
+	ICena
+	config *GameConfig
 }
 
-func (s *SceneOver) DrawScene() {
+func NovaSceneOver(config *GameConfig) *SceneOver {
+	return &SceneOver{config: config}
+}
+
+func (s *SceneOver) Draw() {
 	rl.BeginDrawing()
 
 	rl.ClearBackground(rl.Black)
@@ -14,4 +19,11 @@ func (s *SceneOver) DrawScene() {
 	rl.DrawText("[ENTER] TO REPLAY [ESC] TO QUIT ", 20, 280, 40, rl.White)
 
 	rl.EndDrawing()
+}
+
+func (s *SceneOver) ProximaCena() string {
+	return "menu"
+}
+func (s *SceneOver) Sair() bool {
+	return true
 }

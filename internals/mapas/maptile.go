@@ -1,9 +1,11 @@
-package main
+package mapas
 
 import (
 	"encoding/json"
 	"os"
 
+	"example.com/gosnake/internals/entidades"
+	"example.com/gosnake/internals/sprites"
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
@@ -56,23 +58,28 @@ type Tilemap struct {
 	tilemap                    TilemapJSON
 	tilesets                   []TilesetJSON
 	tilesheet                  []*rl.Texture2D
-	numCols, numRows, tileSize int
+	NumCols, NumRows, TileSize int
 	Width, Height              int
 }
 
 func (m *Tilemap) Load(name string) {
+	if len(m.tilesheet) > 0 {
+		m.Unload()
+	}
 
-	m.LoadTilemapJSON(name)
+	if err := m.LoadTilemapJSON(name); err != nil {
+		return
+	}
 
 	for i := range m.tilemap.Tilesets {
 		m.LoadTileSet(m.tilemap.Tilesets[i].Source)
 	}
 
-	m.tileSize = m.tilemap.Tilewidth
-	m.numCols, m.numRows = m.tilemap.Cols, m.tilemap.Rows
+	m.TileSize = m.tilemap.Tilewidth
+	m.NumCols, m.NumRows = m.tilemap.Cols, m.tilemap.Rows
 
-	m.Width = m.numCols * m.tileSize
-	m.Height = m.numRows * m.tileSize
+	m.Width = m.NumCols * m.TileSize
+	m.Height = m.NumRows * m.TileSize
 
 }
 
@@ -116,9 +123,13 @@ func (m *Tilemap) LoadTileSet(filepath string) error {
 	return nil
 }
 
-func (m *Tilemap) LoadItems() []ObjectBase {
+func (m *Tilemap) LoadItems() []entidades.ObjetoBase {
 
-	var objs []ObjectBase
+	var objs []entidades.ObjetoBase
+
+	if len(m.tilemap.Tilesets) < 2 || len(m.tilesets) < 2 || len(m.tilesheet) < 2 {
+		return objs
+	}
 
 	for _, layer := range m.tilemap.Layer {
 		if layer.Type != "objectgroup" {
@@ -130,25 +141,21 @@ func (m *Tilemap) LoadItems() []ObjectBase {
 			srcX := float32((obj.Gid - m.tilemap.Tilesets[1].Firstgid) % int(m.tilesets[1].Columns) * m.tilesets[1].Tilewidth)
 			srcY := float32((obj.Gid - m.tilemap.Tilesets[1].Firstgid) / int(m.tilesets[1].Columns) * m.tilesets[1].Tileheight)
 
-			objs = append(objs,
-				ObjectBase{
-					box: rl.Rectangle{
-						X:      float32(obj.X),
-						Y:      float32(obj.Y),
-						Width:  float32(obj.Width / 2),
-						Height: float32(obj.Height / 2),
-					},
-					dead: false,
-					sprite: Sprite{
-						spritesheet: m.tilesheet[0],
-						source: rl.Rectangle{
-							X:      srcX,
-							Y:      srcY,
-							Width:  float32(obj.Width),
-							Height: float32(obj.Height)},
-					},
-				},
-			)
+			box := rl.Rectangle{
+				X:      float32(obj.X),
+				Y:      float32(obj.Y),
+				Width:  float32(obj.Width / 2),
+				Height: float32(obj.Height / 2),
+			}
+			source := rl.Rectangle{
+				X:      srcX,
+				Y:      srcY,
+				Width:  float32(obj.Width),
+				Height: float32(obj.Height),
+			}
+			sprite := sprites.NewSprite(m.tilesheet[1], source)
+
+			objs = append(objs, entidades.NewObjetoBase(box, sprite))
 
 		}
 
@@ -157,10 +164,14 @@ func (m *Tilemap) LoadItems() []ObjectBase {
 }
 
 func (m *Tilemap) CheckCollision(box rl.Rectangle) int8 {
-	col := int(box.X / float32(m.tileSize))
-	row := int(box.Y / float32(m.tileSize))
+	if m.TileSize == 0 {
+		return 1
+	}
 
-	if col < 0 || col >= m.numCols || row < 0 || row >= m.numRows {
+	col := int(box.X / float32(m.TileSize))
+	row := int(box.Y / float32(m.TileSize))
+
+	if col < 0 || col >= m.NumCols || row < 0 || row >= m.NumRows {
 		return 1
 	}
 
@@ -182,6 +193,10 @@ func (m *Tilemap) CheckCollision(box rl.Rectangle) int8 {
 }
 
 func (m *Tilemap) Draw() {
+	if len(m.tilesets) == 0 || len(m.tilesheet) == 0 {
+		return
+	}
+
 	var srcX, srcY, destX, destY float32
 
 	for _, layer := range m.tilemap.Layer {
@@ -198,20 +213,20 @@ func (m *Tilemap) Draw() {
 			srcX = float32((id - 1) % int(m.tilesets[0].Columns) * m.tilesets[0].Tilewidth)
 			srcY = float32((id - 1) / int(m.tilesets[0].Columns) * m.tilesets[0].Tileheight)
 
-			destX = float32((i % layer.Cols) * m.tileSize)
-			destY = float32((i / layer.Cols) * m.tileSize)
+			destX = float32((i % layer.Cols) * m.TileSize)
+			destY = float32((i / layer.Cols) * m.TileSize)
 
 			source := rl.Rectangle{
 				X:      srcX,
 				Y:      srcY,
-				Width:  float32(m.tileSize),
-				Height: float32(m.tileSize)}
+				Width:  float32(m.TileSize),
+				Height: float32(m.TileSize)}
 
 			dest := rl.Rectangle{
 				X:      destX,
 				Y:      destY,
-				Width:  float32(m.tileSize),
-				Height: float32(m.tileSize)}
+				Width:  float32(m.TileSize),
+				Height: float32(m.TileSize)}
 
 			rl.DrawTexturePro(
 				*m.tilesheet[0],

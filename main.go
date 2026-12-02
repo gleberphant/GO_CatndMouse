@@ -1,73 +1,57 @@
-// TODO implementer shoots
-// TODO implementer animation
-// TODO  carregar character sprites a partir de layers de conjunto de imagens
-
 package main
 
 import (
-	"fmt"
-	"os"
-
+	"example.com/gosnake/internals/cenas"
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-var (
-	ScreenWidth  int32 = 1024
-	ScreenHeight int32 = 768
-	//DebugMode          = true
-	//TestMode           = false
-)
+// loop principal
 
-// função principal que executa a aplicação
+// seleciona cena
+// carrega cena
+// executa cena
+
 func main() {
-
-	// verifica modo de teste
-	CheckTestMode()
+	// define paramentos para o jogo
+	gameConfig := cenas.GameConfig{
+		ScreenWidth:  1024,
+		ScreenHeight: 768,
+		Debug:        true,
+	}
 
 	// configura janela raylib
-	rl.InitWindow(ScreenWidth, ScreenHeight, "GO GAME RAY LIB")
+	rl.InitWindow(gameConfig.ScreenWidth, gameConfig.ScreenHeight, "GO GAME RAY LIB")
 	defer rl.CloseWindow()
 
 	rl.SetTraceLogLevel(rl.LogDebug)
 	rl.SetTargetFPS(60)
 
+	// define cena inicial
+	proximaCena := "menu"
+	var cenaAtual cenas.ICena
+
+	// loop principal da aplicação
 	for {
 
-		rl.TraceLog(rl.LogDebug, "MENU SCENE")
-		if false { // debug mode
-			if RunScene(new(SceneMenu)) {
-				break
-			}
+		rl.TraceLog(rl.LogDebug, "CENA: "+proximaCena)
+
+		switch proximaCena {
+		case "menu":
+			cenaAtual = cenas.NovaCenaMenu(&gameConfig)
+		case "jogar":
+			cenaAtual = cenas.NovaCenaPlay(&gameConfig)
+		case "gameover":
+			cenaAtual = cenas.NovaSceneOver(&gameConfig)
+		default:
+			cenaAtual = cenas.NovaCenaMenu(&gameConfig)
 		}
 
-		rl.TraceLog(rl.LogDebug, "GAME PLAY")
-		if RunPlay(new(ScenePlay)) {
-			break
-		}
+		proximaCena = cenas.ExecutarCena(cenaAtual)
 
-		rl.TraceLog(rl.LogDebug, "GAME OVER")
-		if RunScene(new(SceneOver)) {
+		if proximaCena == "fechar" {
 			break
 		}
 
 	}
 
-}
-
-// função para rodar em modo de teste
-func CheckTestMode() {
-	if false {
-
-		var t TestApp
-
-		fmt.Println("Beginning Test >>> ")
-		fmt.Println("")
-
-		t.TestMaptile()
-
-		fmt.Println("")
-		fmt.Println(" >>> End Test ")
-
-		os.Exit(0)
-	}
 }

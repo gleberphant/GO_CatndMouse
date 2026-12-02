@@ -1,7 +1,7 @@
-package main
+package entidades
 
 type Item struct {
-	ObjectBase
+	ObjetoBase
 }
 
 func (s *Item) CollisionReact() {
