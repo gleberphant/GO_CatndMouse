@@ -15,17 +15,3 @@ func novaCenaIntro() ICena {
 		},
 	}
 }
-
-func (c *CenaIntro) Carregar() error {
-	if err := c.base.Carregar(); err != nil {
-		return err
-	}
-	c.controlarFunc = c.controlar
-	return nil
-
-}
-
-func (c *CenaIntro) controlar() {
-	c.base.controlar()
-
-}

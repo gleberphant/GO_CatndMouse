@@ -99,7 +99,21 @@ func executarMotor() error {
 
 		// executa cena
 		rl.TraceLog(rl.LogDebug, "-- Executar Cena ")
-		err = cenaAtual.Executar()
+
+		for !cenaAtual.Sair() {
+
+			cenaAtual.ControleEntradas()
+
+			if cenaAtual.Pause() {
+				cenaAtual.ModoPause()
+				continue
+			}
+
+			cenaAtual.AtualizacaoEntidades()
+
+			cenaAtual.DesenhoCena()
+
+		}
 
 		if err != nil {
 

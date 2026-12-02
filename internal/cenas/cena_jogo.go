@@ -15,17 +15,3 @@ func novaCenaJogo() ICena {
 		},
 	}
 }
-
-func (c *CenaJogo) Carregar() error {
-	if err := c.base.Carregar(); err != nil {
-		return err
-	}
-	c.controlarFunc = c.controlar
-
-	return nil
-}
-
-func (c *CenaJogo) controlar() {
-	c.base.controlar()
-
-}

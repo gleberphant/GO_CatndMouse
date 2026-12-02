@@ -21,12 +21,5 @@ func (c *CenaGameOver) Carregar() error {
 		return err
 	}
 
-	c.controlarFunc = c.controlar
-
 	return nil
-}
-
-func (c *CenaGameOver) controlar() {
-	c.base.controlar()
-
 }

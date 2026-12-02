@@ -6,11 +6,14 @@ type ICena interface {
 	ProximaCenaTipo() CenaTipo
 
 	Carregar() error
-	Executar() error
 	Descarregar() error
 
 	// metodos privados
-	// controleEntradas() error
-	// atualizarEntidades() error
-	// desenharCena() error
+	ControleEntradas() error
+	AtualizacaoEntidades() error
+	DesenhoCena() error
+	ModoPause()
+
+	Sair() bool
+	Pause() bool
 }
