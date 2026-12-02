@@ -1,0 +1,72 @@
+type Mapset64 struct {
+	Columns      int64     `json:"columns"`
+	Image        string    `json:"image"`
+	Imageheight  int64     `json:"imageheight"`
+	Imagewidth   int64     `json:"imagewidth"`
+	Margin       int64     `json:"margin"`
+	Name         string    `json:"name"`
+	Spacing      int64     `json:"spacing"`
+	Tilecount    int64     `json:"tilecount"`
+	Tiledversion string    `json:"tiledversion"`
+	Tileheight   int64     `json:"tileheight"`
+	Tiles        []Tile    `json:"tiles"`
+	Tilewidth    int64     `json:"tilewidth"`
+	Type         string    `json:"type"`
+	Version      string    `json:"version"`
+	Wangsets     []Wangset `json:"wangsets"`
+}
+
+
+type Tile struct {
+	Animation   []Animation  `json:"animation,omitempty"`
+	ID          int64        `json:"id"`
+	Objectgroup *Objectgroup `json:"objectgroup,omitempty"`
+}
+
+type Animation struct {
+	Duration int64 `json:"duration"`
+	Tileid   int64 `json:"tileid"`
+}
+
+type Objectgroup struct {
+	Draworder string   `json:"draworder"`
+	Name      string   `json:"name"`
+	Objects   []Object `json:"objects"`
+	Opacity   int64    `json:"opacity"`
+	Type      string   `json:"type"`
+	Visible   bool     `json:"visible"`
+	X         int64    `json:"x"`
+	Y         int64    `json:"y"`
+}
+
+type Object struct {
+	Height   int64  `json:"height"`
+	ID       int64  `json:"id"`
+	Name     string `json:"name"`
+	Rotation int64  `json:"rotation"`
+	Type     string `json:"type"`
+	Visible  bool   `json:"visible"`
+	Width    int64  `json:"width"`
+	X        int64  `json:"x"`
+	Y        int64  `json:"y"`
+}
+
+type Wangset struct {
+	Colors    []Color    `json:"colors"`
+	Name      string     `json:"name"`
+	Tile      int64      `json:"tile"`
+	Type      string     `json:"type"`
+	Wangtiles []Wangtile `json:"wangtiles"`
+}
+
+type Color struct {
+	Color       string `json:"color"`
+	Name        string `json:"name"`
+	Probability int64  `json:"probability"`
+	Tile        int64  `json:"tile"`
+}
+
+type Wangtile struct {
+	Tileid int64   `json:"tileid"`
+	Wangid []int64 `json:"wangid"`
+}
