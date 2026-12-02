@@ -2,12 +2,14 @@ package cenas
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/gleberphant/go-cat-and-mouse/internal/entidades"
 	"github.com/gleberphant/go-cat-and-mouse/internal/fases"
 )
 
 type CenaJogo struct {
 	base
-	fase *fases.Stage
+	jogador *entidades.Personagem
+	fase    *fases.Fase
 }
 
 func novaCenaJogo() ICena {

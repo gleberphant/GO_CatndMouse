@@ -1,245 +1,239 @@
 package fases
 
-import (
-	"encoding/json"
-	"os"
-
-	rl "github.com/gen2brain/raylib-go/raylib"
-	"github.com/gleberphant/go-cat-and-mouse/internal/entidades"
-	"github.com/gleberphant/go-cat-and-mouse/internal/sprites"
-)
-
-type TilesetJSON struct {
-	Columns     int    `json:"columns"`
-	Image       string `json:"image"`
-	Imageheight int    `json:"imageheight"`
-	Imagewidth  int    `json:"imagewidth"`
-	Margin      int    `json:"margin"`
-	Name        string `json:"name"`
-	Spacing     int    `json:"spacing"`
-	Tilecount   int    `json:"tilecount"`
-	Tileheight  int    `json:"tileheight"`
-	Tilewidth   int    `json:"tilewidth"`
-	Type        string `json:"type"`
-}
-
-type TilemapJSON struct {
-	Layer []struct {
-		Cols int    `json:"width"`
-		Rows int    `json:"height"`
-		Name string `json:"name"`
-		Type string `json:"type"`
-		Data []int  `json:"data,omitempty"`
-
-		Objects []struct {
-			Gid    int    `json:"gid"`
-			Id     int    `json:"id"`
-			Name   string `json:"name"`
-			Type   string `json:"type"`
-			X      int    `json:"x"`
-			Y      int    `json:"y"`
-			Width  int    `json:"width"`
-			Height int    `json:"height"`
-		} `json:"objects,omitempty"`
-	} `json:"layers"`
-
-	Tilesets []struct {
-		Firstgid int    `json:"firstgid"`
-		Source   string `json:"source"`
-	} `json:"tilesets"`
-
-	Tileheight int `json:"tileheight"`
-	Tilewidth  int `json:"tilewidth"`
-	Cols       int `json:"width"`
-	Rows       int `json:"height"`
-}
-
 type Mapa struct {
-	tilemap                    TilemapJSON
-	tilesets                   []TilesetJSON
-	tilesheet                  []*rl.Texture2D
-	numCols, numRows, tileSize int
-	Width, Height              int
 }
 
-func (m *Mapa) Load(name string) {
+// type TilesetJSON struct {
+// 	Columns     int    `json:"columns"`
+// 	Image       string `json:"image"`
+// 	Imageheight int    `json:"imageheight"`
+// 	Imagewidth  int    `json:"imagewidth"`
+// 	Margin      int    `json:"margin"`
+// 	Name        string `json:"name"`
+// 	Spacing     int    `json:"spacing"`
+// 	Tilecount   int    `json:"tilecount"`
+// 	Tileheight  int    `json:"tileheight"`
+// 	Tilewidth   int    `json:"tilewidth"`
+// 	Type        string `json:"type"`
+// }
 
-	m.LoadTilemapJSON(name)
+// type TilemapJSON struct {
+// 	Layer []struct {
+// 		Cols int    `json:"width"`
+// 		Rows int    `json:"height"`
+// 		Name string `json:"name"`
+// 		Type string `json:"type"`
+// 		Data []int  `json:"data,omitempty"`
 
-	for i := range m.tilemap.Tilesets {
-		m.LoadTileSet(m.tilemap.Tilesets[i].Source)
-	}
+// 		Objects []struct {
+// 			Gid    int    `json:"gid"`
+// 			Id     int    `json:"id"`
+// 			Name   string `json:"name"`
+// 			Type   string `json:"type"`
+// 			X      int    `json:"x"`
+// 			Y      int    `json:"y"`
+// 			Width  int    `json:"width"`
+// 			Height int    `json:"height"`
+// 		} `json:"objects,omitempty"`
+// 	} `json:"layers"`
 
-	m.tileSize = m.tilemap.Tilewidth
-	m.numCols, m.numRows = m.tilemap.Cols, m.tilemap.Rows
+// 	Tilesets []struct {
+// 		Firstgid int    `json:"firstgid"`
+// 		Source   string `json:"source"`
+// 	} `json:"tilesets"`
 
-	m.Width = m.numCols * m.tileSize
-	m.Height = m.numRows * m.tileSize
+// 	Tileheight int `json:"tileheight"`
+// 	Tilewidth  int `json:"tilewidth"`
+// 	Cols       int `json:"width"`
+// 	Rows       int `json:"height"`
+// }
 
-}
+// type Mapa struct {
+// 	tilemap                    TilemapJSON
+// 	tilesets                   []TilesetJSON
+// 	tilesheet                  []*rl.Texture2D
+// 	numCols, numRows, tileSize int
+// 	Width, Height              int
+// }
 
-func (m *Mapa) LoadTilemapJSON(filepath string) error {
+// func (m *Mapa) Load(name string) {
 
-	if file, err := os.ReadFile("resources/" + filepath + ".tmj"); err != nil {
-		rl.TraceLog(rl.LogDebug, "Erro ao carregar tilemap: %v", err)
-		return err
-	} else {
-		//defer file.Close()
-		if err := json.Unmarshal(file, &m.tilemap); err != nil {
-			rl.TraceLog(rl.LogDebug, "Erro ao carregar tilemap: %v", err)
-			return err
-		}
-	}
+// 	m.LoadTilemapJSON(name)
 
-	return nil
-}
+// 	for i := range m.tilemap.Tilesets {
+// 		m.LoadTileSet(m.tilemap.Tilesets[i].Source)
+// 	}
 
-func (m *Mapa) LoadTileSet(filepath string) error {
+// 	m.tileSize = m.tilemap.Tilewidth
+// 	m.numCols, m.numRows = m.tilemap.Cols, m.tilemap.Rows
 
-	var tileset TilesetJSON
+// 	m.Width = m.numCols * m.tileSize
+// 	m.Height = m.numRows * m.tileSize
 
-	if file, err := os.ReadFile("resources/" + filepath); err != nil {
-		rl.TraceLog(rl.LogDebug, "Erro ao carregar tilemap: %v", err)
-		return err
-	} else {
+// }
 
-		if err := json.Unmarshal(file, &tileset); err != nil {
-			rl.TraceLog(rl.LogDebug, "Erro ao carregar tilemap: %v", err)
-			return err
-		}
-	}
+// func (m *Mapa) LoadTilemapJSON(filepath string) error {
 
-	m.tilesets = append(m.tilesets, tileset)
+// 	if file, err := os.ReadFile("resources/" + filepath + ".tmj"); err != nil {
+// 		rl.TraceLog(rl.LogDebug, "Erro ao carregar tilemap: %v", err)
+// 		return err
+// 	} else {
+// 		//defer file.Close()
+// 		if err := json.Unmarshal(file, &m.tilemap); err != nil {
+// 			rl.TraceLog(rl.LogDebug, "Erro ao carregar tilemap: %v", err)
+// 			return err
+// 		}
+// 	}
 
-	tilesheet := rl.LoadTexture("resources/" + tileset.Image)
+// 	return nil
+// }
 
-	m.tilesheet = append(m.tilesheet, &tilesheet)
+// func (m *Mapa) LoadTileSet(filepath string) error {
 
-	return nil
-}
+// 	var tileset TilesetJSON
 
-func (m *Mapa) LoadItems() []entidades.ObjectBase {
+// 	if file, err := os.ReadFile("resources/" + filepath); err != nil {
+// 		rl.TraceLog(rl.LogDebug, "Erro ao carregar tilemap: %v", err)
+// 		return err
+// 	} else {
 
-	var objs []entidades.ObjectBase
+// 		if err := json.Unmarshal(file, &tileset); err != nil {
+// 			rl.TraceLog(rl.LogDebug, "Erro ao carregar tilemap: %v", err)
+// 			return err
+// 		}
+// 	}
 
-	for _, layer := range m.tilemap.Layer {
-		if layer.Type != "objectgroup" {
-			continue
-		}
+// 	m.tilesets = append(m.tilesets, tileset)
 
-		for _, obj := range layer.Objects {
+// 	tilesheet := rl.LoadTexture("resources/" + tileset.Image)
 
-			srcX := float32((obj.Gid - m.tilemap.Tilesets[1].Firstgid) % int(m.tilesets[1].Columns) * m.tilesets[1].Tilewidth)
-			srcY := float32((obj.Gid - m.tilemap.Tilesets[1].Firstgid) / int(m.tilesets[1].Columns) * m.tilesets[1].Tileheight)
+// 	m.tilesheet = append(m.tilesheet, &tilesheet)
 
-			novoObjeto := entidades.NovoObjetoBase(
-				rl.Rectangle{
-					X:      float32(obj.X),
-					Y:      float32(obj.Y),
-					Width:  float32(obj.Width / 2),
-					Height: float32(obj.Height / 2),
-				},
-				false,
+// 	return nil
+// }
 
-				sprites.Sprite{
-					Spritesheet: m.tilesheet[0],
-					Source: rl.Rectangle{
-						X:      srcX,
-						Y:      srcY,
-						Width:  float32(obj.Width),
-						Height: float32(obj.Height)},
-				},
-			)
-			objs = append(objs, *novoObjeto)
+// func (m *Mapa) LoadItems() []entidades.Objeto {
 
-		}
+// 	var objs []entidades.Objeto
 
-	}
-	return objs
-}
+// 	for _, layer := range m.tilemap.Layer {
+// 		if layer.Type != "objectgroup" {
+// 			continue
+// 		}
 
-func (m *Mapa) CheckCollision(box rl.Rectangle) int8 {
-	col := int(box.X / float32(m.tileSize))
-	row := int(box.Y / float32(m.tileSize))
+// 		for _, obj := range layer.Objects {
 
-	if col < 0 || col >= m.numCols || row < 0 || row >= m.numRows {
-		return 1
-	}
+// 			srcX := float32((obj.Gid - m.tilemap.Tilesets[1].Firstgid) % int(m.tilesets[1].Columns) * m.tilesets[1].Tilewidth)
+// 			srcY := float32((obj.Gid - m.tilemap.Tilesets[1].Firstgid) / int(m.tilesets[1].Columns) * m.tilesets[1].Tileheight)
 
-	for _, layer := range m.tilemap.Layer {
+// 			novoObjeto := entidades.NovoObjetoBase(
+// 				rl.Rectangle{
+// 					X:      float32(obj.X),
+// 					Y:      float32(obj.Y),
+// 					Width:  float32(obj.Width / 2),
+// 					Height: float32(obj.Height / 2),
+// 				},
+// 				false,
 
-		if layer.Name != "walls" {
-			continue
-		}
+// 				sprites.Sprite{
+// 					Spritesheet: m.tilesheet[0],
+// 					Source: rl.Rectangle{
+// 						X:      srcX,
+// 						Y:      srcY,
+// 						Width:  float32(obj.Width),
+// 						Height: float32(obj.Height)},
+// 				},
+// 			)
+// 			objs = append(objs, *novoObjeto)
 
-		if layer.Data[(row*layer.Cols)+col] != 0 {
-			return 1
-		} else {
-			return 0
-		}
+// 		}
 
-	}
+// 	}
+// 	return objs
+// }
 
-	return 0
-}
+// func (m *Mapa) CheckCollision(box rl.Rectangle) int8 {
+// 	col := int(box.X / float32(m.tileSize))
+// 	row := int(box.Y / float32(m.tileSize))
 
-func (m *Mapa) Draw() {
-	var srcX, srcY, destX, destY float32
+// 	if col < 0 || col >= m.numCols || row < 0 || row >= m.numRows {
+// 		return 1
+// 	}
 
-	for _, layer := range m.tilemap.Layer {
-		if layer.Type != "tilelayer" {
-			continue
-		}
+// 	for _, layer := range m.tilemap.Layer {
 
-		for i, id := range layer.Data {
+// 		if layer.Name != "walls" {
+// 			continue
+// 		}
 
-			if id == 0 {
-				continue
-			}
+// 		if layer.Data[(row*layer.Cols)+col] != 0 {
+// 			return 1
+// 		} else {
+// 			return 0
+// 		}
 
-			srcX = float32((id - 1) % int(m.tilesets[0].Columns) * m.tilesets[0].Tilewidth)
-			srcY = float32((id - 1) / int(m.tilesets[0].Columns) * m.tilesets[0].Tileheight)
+// 	}
 
-			destX = float32((i % layer.Cols) * m.tileSize)
-			destY = float32((i / layer.Cols) * m.tileSize)
+// 	return 0
+// }
 
-			source := rl.Rectangle{
-				X:      srcX,
-				Y:      srcY,
-				Width:  float32(m.tileSize),
-				Height: float32(m.tileSize)}
+// func (m *Mapa) Draw() {
+// 	var srcX, srcY, destX, destY float32
 
-			dest := rl.Rectangle{
-				X:      destX,
-				Y:      destY,
-				Width:  float32(m.tileSize),
-				Height: float32(m.tileSize)}
+// 	for _, layer := range m.tilemap.Layer {
+// 		if layer.Type != "tilelayer" {
+// 			continue
+// 		}
 
-			rl.DrawTexturePro(
-				*m.tilesheet[0],
-				source,
-				dest,
-				rl.Vector2{X: 0, Y: 0},
-				0,
-				rl.White)
+// 		for i, id := range layer.Data {
 
-			// rl.DrawRectangleLines(
-			// 	dest.ToInt32().X,
-			// 	dest.ToInt32().Y,
-			// 	dest.ToInt32().Width,
-			// 	dest.ToInt32().Height,
-			// 	rl.Lime)
+// 			if id == 0 {
+// 				continue
+// 			}
 
-		}
-	}
+// 			srcX = float32((id - 1) % int(m.tilesets[0].Columns) * m.tilesets[0].Tilewidth)
+// 			srcY = float32((id - 1) / int(m.tilesets[0].Columns) * m.tilesets[0].Tileheight)
 
-}
+// 			destX = float32((i % layer.Cols) * m.tileSize)
+// 			destY = float32((i / layer.Cols) * m.tileSize)
 
-func (m *Mapa) Unload() {
-	for i := range m.tilesheet {
-		rl.UnloadTexture(*m.tilesheet[i])
-	}
-	m.tilesheet = nil
-	m.tilesets = nil
-	m.tilemap = TilemapJSON{}
-}
+// 			source := rl.Rectangle{
+// 				X:      srcX,
+// 				Y:      srcY,
+// 				Width:  float32(m.tileSize),
+// 				Height: float32(m.tileSize)}
+
+// 			dest := rl.Rectangle{
+// 				X:      destX,
+// 				Y:      destY,
+// 				Width:  float32(m.tileSize),
+// 				Height: float32(m.tileSize)}
+
+// 			rl.DrawTexturePro(
+// 				*m.tilesheet[0],
+// 				source,
+// 				dest,
+// 				rl.Vector2{X: 0, Y: 0},
+// 				0,
+// 				rl.White)
+
+// 			// rl.DrawRectangleLines(
+// 			// 	dest.ToInt32().X,
+// 			// 	dest.ToInt32().Y,
+// 			// 	dest.ToInt32().Width,
+// 			// 	dest.ToInt32().Height,
+// 			// 	rl.Lime)
+
+// 		}
+// 	}
+
+// }
+
+// func (m *Mapa) Unload() {
+// 	for i := range m.tilesheet {
+// 		rl.UnloadTexture(*m.tilesheet[i])
+// 	}
+// 	m.tilesheet = nil
+// 	m.tilesets = nil
+// 	m.tilemap = TilemapJSON{}
+// }

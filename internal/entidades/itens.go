@@ -1,9 +1,9 @@
 package entidades
 
 type Item struct {
-	ObjectBase
+	Objeto
 }
 
 func (s *Item) CollisionReact() {
-	s.Kill()
+	s.Matar()
 }
