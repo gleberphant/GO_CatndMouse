@@ -8,7 +8,7 @@ type CenaIntro struct {
 
 func novaCenaIntro() ICena {
 	return &CenaIntro{
-		base{
+		base: base{
 			cenaTipo:        INTRO,
 			proximaCenaTipo: MENU,
 			corFundo:        rl.Gray,

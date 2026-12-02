@@ -104,11 +104,6 @@ func executarMotor() error {
 
 			cenaAtual.ControleEntradas()
 
-			if cenaAtual.Pause() {
-				cenaAtual.ModoPause()
-				continue
-			}
-
 			cenaAtual.AtualizacaoEntidades()
 
 			cenaAtual.DesenhoCena()

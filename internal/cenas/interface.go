@@ -2,18 +2,14 @@ package cenas
 
 type ICena interface {
 	//metodos públicos
-
-	ProximaCenaTipo() CenaTipo
-
 	Carregar() error
 	Descarregar() error
+	Sair() bool
+	Pause() bool
+	ProximaCenaTipo() CenaTipo
 
-	// metodos privados
+	// metodo de execução da cena
 	ControleEntradas() error
 	AtualizacaoEntidades() error
 	DesenhoCena() error
-	ModoPause()
-
-	Sair() bool
-	Pause() bool
 }

@@ -1,10 +1,9 @@
 package entidades
 
-// //
-// type Item struct {
-// 	ObjectBase
-// }
+type Item struct {
+	ObjectBase
+}
 
-// func (s *Item) CollisionReact() {
-// 	s.Kill()
-// }
+func (s *Item) CollisionReact() {
+	s.Kill()
+}

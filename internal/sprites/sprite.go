@@ -1,54 +1,58 @@
 package sprites
 
-// import rl "github.com/gen2brain/raylib-go/raylib"
+import rl "github.com/gen2brain/raylib-go/raylib"
 
-// type Sprite struct {
-// 	spritesheet *rl.Texture2D
-// 	//sourceX, sourceY, sourceWidth, sourceHeight float32
-// 	source, dest    rl.Rectangle
-// 	totalFrames     int
-// 	totalAnimations int
-// 	currentFrame    int
-// 	currentAnime    int
-// 	rotation        float32
-// }
+type Sprite struct {
+	Spritesheet *rl.Texture2D
+	//sourceX, sourceY, sourceWidth, sourceHeight float32
+	Source, Dest    rl.Rectangle
+	totalFrames     int
+	totalAnimations int
+	currentFrame    int
+	currentAnime    int
+	rotation        float32
+}
 
-// func (s *Sprite) Load(spritesheet *rl.Texture2D, source rl.Rectangle) {
-// 	s.totalAnimations = 1
-// 	s.totalFrames = 1
+func NovoSprite(spritesheet *rl.Texture2D, source rl.Rectangle) *Sprite {
+	return &Sprite{Spritesheet: spritesheet, Source: source}
+}
 
-// 	s.currentAnime = 0
-// 	s.currentFrame = 0
-// 	s.source = source
-// 	s.spritesheet = spritesheet
-// }
+func (s *Sprite) Load(spritesheet *rl.Texture2D, source rl.Rectangle) {
+	s.totalAnimations = 1
+	s.totalFrames = 1
 
-// func (s *Sprite) Draw(box rl.Rectangle) {
-// 	//get current animation and frame
-// 	source := rl.Rectangle{
-// 		X:      s.source.X + (float32(s.currentFrame * int(s.source.Width))),
-// 		Y:      s.source.Y + (float32(s.currentAnime * int(s.source.Height))),
-// 		Width:  s.source.Width,
-// 		Height: s.source.Height}
+	s.currentAnime = 0
+	s.currentFrame = 0
+	s.Source = source
+	s.Spritesheet = spritesheet
+}
 
-// 	// set destination
-// 	dest := rl.Rectangle{
-// 		X:      box.X,
-// 		Y:      box.Y,
-// 		Width:  source.Width,
-// 		Height: source.Height,
-// 	}
+func (s *Sprite) Draw(box rl.Rectangle) {
+	//get current animation and frame
+	source := rl.Rectangle{
+		X:      s.Source.X + (float32(s.currentFrame * int(s.Source.Width))),
+		Y:      s.Source.Y + (float32(s.currentAnime * int(s.Source.Height))),
+		Width:  s.Source.Width,
+		Height: s.Source.Height}
 
-// 	s.dest = dest
+	// set destination
+	dest := rl.Rectangle{
+		X:      box.X,
+		Y:      box.Y,
+		Width:  source.Width,
+		Height: source.Height,
+	}
 
-// 	//Draw
-// 	//	rl.DrawCircleLines(int32(box.X), int32(box.Y), box.Width/2, rl.Lime)
+	s.Dest = dest
 
-// 	rl.DrawTexturePro(
-// 		*s.spritesheet,
-// 		source,
-// 		dest,
-// 		rl.Vector2{X: s.source.Width / 2, Y: s.source.Height / 2},
-// 		s.rotation,
-// 		rl.White)
-// }
+	//Draw
+	//	rl.DrawCircleLines(int32(box.X), int32(box.Y), box.Width/2, rl.Lime)
+
+	rl.DrawTexturePro(
+		*s.Spritesheet,
+		source,
+		dest,
+		rl.Vector2{X: s.Source.Width / 2, Y: s.Source.Height / 2},
+		s.rotation,
+		rl.White)
+}

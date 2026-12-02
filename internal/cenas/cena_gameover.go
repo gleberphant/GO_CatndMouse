@@ -15,11 +15,3 @@ func novaCenaGameOver() ICena {
 		},
 	}
 }
-
-func (c *CenaGameOver) Carregar() error {
-	if err := c.base.Carregar(); err != nil {
-		return err
-	}
-
-	return nil
-}

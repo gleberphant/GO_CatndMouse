@@ -13,8 +13,15 @@ type base struct {
 	corFundo        rl.Color
 }
 
-func (c *base) ProximaCenaTipo() CenaTipo {
-	return c.proximaCenaTipo
+func (c *base) Carregar() error {
+	c.pause = false
+	c.sair = false
+
+	return nil
+}
+
+func (c *base) Descarregar() error {
+	return nil
 }
 
 func (c *base) Sair() bool {
@@ -25,15 +32,8 @@ func (c *base) Pause() bool {
 	return c.pause
 }
 
-func (c *base) Carregar() error {
-	c.pause = false
-	c.sair = false
-
-	return nil
-}
-
-func (c *base) Descarregar() error {
-	return nil
+func (c *base) ProximaCenaTipo() CenaTipo {
+	return c.proximaCenaTipo
 }
 
 // metodos privados
@@ -59,6 +59,14 @@ func (c *base) AtualizacaoEntidades() error {
 }
 
 func (c *base) DesenhoCena() error {
+
+	if c.pause {
+		rl.BeginDrawing()
+		rl.DrawText("CENA PAUSADA", 20, 300, 60, rl.Red)
+		rl.EndDrawing()
+		return nil
+	}
+
 	rl.BeginDrawing()
 	rl.ClearBackground(c.corFundo)
 	rl.DrawText("CENA :"+c.cenaTipo.String()+" ", 20, 100, 60, rl.White)
@@ -66,12 +74,4 @@ func (c *base) DesenhoCena() error {
 	rl.DrawText("[ESC]    = sair", 20, 300, 40, rl.White)
 	rl.EndDrawing()
 	return nil
-}
-
-func (c *base) ModoPause() {
-	rl.BeginDrawing()
-	rl.DrawText("CENA PAUSADA", 20, 300, 60, rl.Red)
-
-	rl.EndDrawing()
-
 }
