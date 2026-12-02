@@ -1,5 +1,7 @@
 package entidades
 
+import rl "github.com/gen2brain/raylib-go/raylib"
+
 type Personagem struct {
 	Objeto
 
@@ -8,7 +10,16 @@ type Personagem struct {
 
 	Direcao    float32
 	Velocidade float32
-	Visao      float32
+}
+
+func NovoPersonagem(box rl.Rectangle, cor rl.Color) *Personagem {
+	return &Personagem{
+		Objeto: Objeto{
+			box:    box,
+			sprite: nil,
+			cor:    cor,
+		},
+	}
 }
 
 // const (
@@ -40,7 +51,7 @@ type Personagem struct {
 
 // 	// moving
 // 	if c.MoverBool {
-// 		// calculate direction
+// 		// calculate directrl.Rectangle{}
 // 		c.Rotate()
 
 // 		//change position

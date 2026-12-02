@@ -7,18 +7,9 @@ import (
 
 type Objeto struct {
 	box    rl.Rectangle
-	sprite sprites.Sprite
-	morto  bool
-}
-
-func NovoObjeto(box rl.Rectangle, sprite sprites.Sprite) *Objeto {
-
-	return &Objeto{
-		box:    box,
-		sprite: sprite,
-		morto:  true,
-	}
-
+	sprite *sprites.Sprite
+	Morto  bool
+	cor    rl.Color
 }
 
 func (o *Objeto) Mover() {
@@ -41,11 +32,12 @@ func (o *Objeto) ChecarColisao(alvo *Objeto) bool {
 }
 
 func (o *Objeto) Reacao() {
-	o.morto = true
+	o.Morto = true
 }
 
 func (o *Objeto) Desenhar() {
-	rl.DrawCircleGradient(o.box.ToInt32().X, o.box.ToInt32().Y, 32, rl.Black, rl.Blue)
+	rl.DrawRectangle(o.box.ToInt32().X, o.box.ToInt32().Y, o.box.ToInt32().Width, o.box.ToInt32().Height, o.cor)
+
 	//o.sprite.Draw(o.box)
 
 }

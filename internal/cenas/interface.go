@@ -5,11 +5,11 @@ type ICena interface {
 	Carregar() error
 	Descarregar() error
 	Sair() bool
-	Pause() bool
 	ProximaCenaTipo() CenaTipo
 
 	// metodo de execução da cena
 	ControleEntradas() error
 	AtualizacaoEntidades() error
 	DesenhoCena() error
+	ChecarCondicoes() error
 }

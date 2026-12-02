@@ -4,12 +4,26 @@ import "github.com/gleberphant/go-cat-and-mouse/internal/entidades"
 
 type Fase struct {
 	mapa     *Mapa
-	inimigos []entidades.Personagem
+	inimigos []entidades.Inimigo
 	itens    []entidades.Item
 }
 
-func (f *Fase) AdicionarInimigo(inimigo *entidades.Personagem) {
+func NovaFase() *Fase {
+
+	return &Fase{
+		mapa:     nil,
+		inimigos: []entidades.Inimigo{},
+		itens:    []entidades.Item{},
+	}
+}
+
+func (f *Fase) AdicionarInimigo(inimigo *entidades.Inimigo) {
 	f.inimigos = append(f.inimigos, *inimigo)
+
+}
+
+func (f *Fase) AdicionarItem(item *entidades.Item) {
+	f.itens = append(f.itens, *item)
 
 }
 
@@ -21,7 +35,6 @@ func (f *Fase) Desenhar() {
 
 	for _, item := range f.itens {
 		item.Desenhar()
-
 	}
 
 	f.mapa.Desenhar()

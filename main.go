@@ -12,7 +12,7 @@ import (
 var (
 	screenWidth  int32
 	screenHeight int32
-	debug        bool
+	//debug        bool
 )
 
 // função principal que executa a aplicação
@@ -102,11 +102,13 @@ func executarMotor() error {
 
 		for !cenaAtual.Sair() {
 
-			cenaAtual.ControleEntradas()
+			_ = cenaAtual.ControleEntradas()
 
-			cenaAtual.AtualizacaoEntidades()
+			_ = cenaAtual.AtualizacaoEntidades()
 
-			cenaAtual.DesenhoCena()
+			_ = cenaAtual.DesenhoCena()
+
+			_ = cenaAtual.ChecarCondicoes()
 
 		}
 
