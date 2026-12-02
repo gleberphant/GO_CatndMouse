@@ -3,6 +3,10 @@ package fases
 type Mapa struct {
 }
 
+func (m *Mapa) Desenhar() {
+
+}
+
 // type TilesetJSON struct {
 // 	Columns     int    `json:"columns"`
 // 	Image       string `json:"image"`

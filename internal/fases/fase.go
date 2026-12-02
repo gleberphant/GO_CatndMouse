@@ -3,10 +3,6 @@ package fases
 import "github.com/gleberphant/go-cat-and-mouse/internal/entidades"
 
 type Fase struct {
-	//mapa
-	//itens
-	// inimigos
-
 	mapa     *Mapa
 	inimigos []entidades.Personagem
 	itens    []entidades.Item
@@ -14,6 +10,21 @@ type Fase struct {
 
 func (f *Fase) AdicionarInimigo(inimigo *entidades.Personagem) {
 	f.inimigos = append(f.inimigos, *inimigo)
+
+}
+
+func (f *Fase) Desenhar() {
+	for _, inimigo := range f.inimigos {
+		inimigo.Desenhar()
+
+	}
+
+	for _, item := range f.itens {
+		item.Desenhar()
+
+	}
+
+	f.mapa.Desenhar()
 
 }
 

@@ -8,25 +8,20 @@ import (
 type Objeto struct {
 	box    rl.Rectangle
 	sprite sprites.Sprite
-	dead   bool
+	morto  bool
 }
 
-func NovoObjetoBase(box rl.Rectangle, sprite sprites.Sprite) *Objeto {
+func NovoObjeto(box rl.Rectangle, sprite sprites.Sprite) *Objeto {
+
 	return &Objeto{
 		box:    box,
 		sprite: sprite,
-		dead:   true,
+		morto:  true,
 	}
 
 }
 
 func (o *Objeto) Mover() {
-
-}
-
-func (o *Objeto) Desenhar() {
-	rl.DrawCircleGradient(o.box.ToInt32().X, o.box.ToInt32().Y, 32, rl.Black, rl.Blue)
-	//o.sprite.Draw(o.box)
 
 }
 
@@ -46,18 +41,11 @@ func (o *Objeto) ChecarColisao(alvo *Objeto) bool {
 }
 
 func (o *Objeto) Reacao() {
-
+	o.morto = true
 }
 
-func (o *Objeto) Matar() {
-	o.dead = true
-
-}
-
-func (o *Objeto) RandomPosition(maxX int, maxY int) {
-	o.dead = false
-
-	o.box.X = float32(rl.GetRandomValue(1, int32(maxX)) * 32)
-	o.box.Y = float32(rl.GetRandomValue(1, int32(maxY)) * 32)
+func (o *Objeto) Desenhar() {
+	rl.DrawCircleGradient(o.box.ToInt32().X, o.box.ToInt32().Y, 32, rl.Black, rl.Blue)
+	//o.sprite.Draw(o.box)
 
 }

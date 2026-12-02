@@ -21,3 +21,8 @@ func novaCenaJogo() ICena {
 		},
 	}
 }
+
+func (c *CenaJogo) Desenhar() {
+	c.jogador.Desenhar()
+	c.fase.Desenhar()
+}
