@@ -1,11 +1,47 @@
 package entidades
 
+import rl "github.com/gen2brain/raylib-go/raylib"
+
 type IObjeto interface {
-	Mover()
+	Desenhavel
+	Posicionavel
+	Colidivel
+	Movel
+}
 
-	ChecarColisao(alvo *Objeto) bool
-
-	Reacao()
-
+type Desenhavel interface {
 	Desenhar()
 }
+
+type Posicionavel interface {
+	Posicao() rl.Vector2
+	SetPosicao(posX, posY float32)
+}
+
+type Colidivel interface {
+	Posicao() rl.Vector2
+	AreaColisao() rl.Rectangle
+	ChecarColisao(alvo Colidivel) bool
+	Reacao()
+}
+
+type Movel interface {
+	Mover()
+}
+
+// para checar se as interfaces estao implementadas
+var (
+	_ Desenhavel   = (*Jogador)(nil)
+	_ Movel        = (*Jogador)(nil)
+	_ Posicionavel = (*Jogador)(nil)
+	_ Colidivel    = (*Jogador)(nil)
+
+	_ Desenhavel   = (*Inimigo)(nil)
+	_ Movel        = (*Inimigo)(nil)
+	_ Posicionavel = (*Inimigo)(nil)
+	_ Colidivel    = (*Inimigo)(nil)
+
+	_ Desenhavel   = (*Item)(nil)
+	_ Posicionavel = (*Item)(nil)
+	_ Colidivel    = (*Item)(nil)
+)

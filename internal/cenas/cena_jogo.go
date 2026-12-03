@@ -1,9 +1,19 @@
 package cenas
 
 import (
+	"strconv"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/gleberphant/go-cat-and-mouse/internal/entidades"
 	"github.com/gleberphant/go-cat-and-mouse/internal/fases"
+)
+
+type estadoJogo uint8
+
+const (
+	jogando estadoJogo = iota
+	pausado
+	vitoria
 )
 
 type CenaJogo struct {
@@ -12,29 +22,31 @@ type CenaJogo struct {
 	fase    *fases.Fase
 	vitoria bool
 	nivel   int
+	estado  estadoJogo
+	tela    func()
 }
 
-func novaCenaJogo() ICena {
+func novaCenaJogo(ctx *ContextoJogo) ICena {
 	return &CenaJogo{
 		base: base{
 			cenaTipo:        JOGO,
 			proximaCenaTipo: GAMEOVER,
 			corFundo:        rl.Green,
 		},
-		jogador: entidades.NovoJogador(rl.Rectangle{X: 100, Y: 100, Width: 32, Height: 32}, rl.Blue),
+		jogador: entidades.NovoJogador(),
 		fase:    nil,
+		nivel:   1,
+		estado:  jogando,
 	}
 }
 
 func (c *CenaJogo) Carregar() error {
-	c.fase = fases.NovaFase()
+	c.base.Carregar()
+	c.carregarFase()
+	return nil
+}
 
-	for i := 0; i < c.nivel; i++ {
-		initX := float32(rl.GetRandomValue(0, 800))
-		initY := float32(rl.GetRandomValue(0, 800))
-		c.fase.AdicionarInimigo(entidades.NovoInimigo(rl.Rectangle{X: initX, Y: initY, Width: 16, Height: 16}, rl.Red))
-	}
-
+func (c *CenaJogo) Descarregar() error {
 	return nil
 }
 
@@ -42,42 +54,105 @@ func (c *CenaJogo) ControleEntradas() error {
 
 	_ = c.base.ControleEntradas()
 
-	if rl.IsKeyPressed(rl.KeySpace) {
-		c.vitoria = true
-
+	if c.pause {
+		c.estado = pausado
+	} else {
+		if c.estado != vitoria {
+			c.estado = jogando
+		}
 	}
+
+	switch c.estado {
+	case jogando:
+		if rl.IsKeyPressed(rl.KeySpace) {
+			rl.TraceLog(rl.LogDebug, "VITORIA !! Proxima Fase >> ")
+			c.vitoria = true
+		}
+
+	case vitoria:
+		if rl.IsKeyPressed(rl.KeySpace) {
+			c.proximaFase()
+		}
+	}
+
 	return nil
 }
 
 func (c *CenaJogo) DesenhoCena() error {
 
-	if c.pause {
-		rl.BeginDrawing()
-		rl.DrawText("nivel: "+c.nivel.String(), 20, 300, 60, rl.Red)
-		rl.EndDrawing()
-		return nil
+	switch c.estado {
+
+	case pausado:
+		c.tela = c.telaPause
+	case jogando:
+		c.tela = c.telaJogo
+	case vitoria:
+		c.tela = c.telaVitoria
+	default:
+		c.tela = c.telaJogo
 	}
 
-	rl.BeginDrawing()
+	c.tela()
 
-	rl.ClearBackground(rl.Black)
-	rl.DrawText("CENA :"+c.cenaTipo.String()+" ", 20, 100, 60, rl.White)
-
-	c.jogador.Desenhar()
-	c.fase.Desenhar()
-	rl.EndDrawing()
 	return nil
 }
 
-func (c *CenaJogo) ChecarCondicoes() error {
-	if c.vitoria {
-		c.vitoria = false
-		c.nivel++
-		_ = c.Carregar()
+func (c *CenaJogo) telaPause() {
+	rl.BeginDrawing()
+	rl.DrawText("nivel: "+strconv.Itoa(c.nivel), 20, 300, 60, rl.Red)
+	rl.EndDrawing()
 
+}
+func (c *CenaJogo) telaJogo() {
+	rl.BeginDrawing()
+	rl.ClearBackground(rl.Black)
+	rl.DrawText("Nivel: "+strconv.Itoa(c.nivel), 20, 100, 60, rl.White)
+	c.jogador.Desenhar()
+	c.fase.Desenhar()
+	rl.EndDrawing()
+}
+
+func (c *CenaJogo) telaVitoria() {
+	rl.BeginDrawing()
+	rl.ClearBackground(rl.Black)
+	rl.DrawText("PARABENS VOCÊ VENCEU", 20, 300, 60, rl.Green)
+	rl.EndDrawing()
+
+}
+
+func (c *CenaJogo) ChecarCondicoes() error {
+
+	if c.vitoria {
+		c.estado = vitoria
 	}
 
 	return nil
+}
+
+// metodos privados
+func (c *CenaJogo) descarregarFase() {
+	rl.TraceLog(rl.LogDebug, "Descarregar fase ")
+
+}
+func (c *CenaJogo) carregarFase() {
+	rl.TraceLog(rl.LogDebug, "Carregar Fase Nivel: %d ", c.nivel)
+
+	c.jogador.SetPosicao(
+		float32(rl.GetRandomValue(0, 800)),
+		float32(rl.GetRandomValue(0, 800)),
+	)
+	c.vitoria = false
+
+	c.fase = fases.NovaFase()
+	c.fase.CarregarFase(c.nivel)
+
+}
+
+func (c *CenaJogo) proximaFase() {
+	c.descarregarFase()
+	c.nivel++
+	c.carregarFase()
+	c.estado = jogando
 }
 
 /*

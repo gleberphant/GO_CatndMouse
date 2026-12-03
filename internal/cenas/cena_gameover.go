@@ -6,7 +6,7 @@ type CenaGameOver struct {
 	base
 }
 
-func novaCenaGameOver() ICena {
+func novaCenaGameOver(ctx *ContextoJogo) ICena {
 	return &CenaGameOver{
 		base{
 			cenaTipo:        GAMEOVER,

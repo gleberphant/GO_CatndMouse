@@ -3,7 +3,7 @@ package entidades
 import rl "github.com/gen2brain/raylib-go/raylib"
 
 type Personagem struct {
-	Objeto
+	objeto
 
 	MoverBool bool
 	Acao      uint8
@@ -14,12 +14,16 @@ type Personagem struct {
 
 func NovoPersonagem(box rl.Rectangle, cor rl.Color) *Personagem {
 	return &Personagem{
-		Objeto: Objeto{
-			box:    box,
+		objeto: objeto{
+			Box:    box,
 			sprite: nil,
 			cor:    cor,
 		},
 	}
+}
+
+func (o *Personagem) Mover() {
+
 }
 
 // const (

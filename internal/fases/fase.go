@@ -1,6 +1,14 @@
 package fases
 
-import "github.com/gleberphant/go-cat-and-mouse/internal/entidades"
+import (
+	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/gleberphant/go-cat-and-mouse/internal/entidades"
+)
+
+const (
+	IndexInimigos int = iota
+	IndexItens
+)
 
 type Fase struct {
 	mapa     *Mapa
@@ -9,12 +17,41 @@ type Fase struct {
 }
 
 func NovaFase() *Fase {
-
 	return &Fase{
-		mapa:     nil,
+		mapa:     &Mapa{},
 		inimigos: []entidades.Inimigo{},
 		itens:    []entidades.Item{},
 	}
+}
+
+func (f *Fase) CarregarFase(nivel int) error {
+
+	//var posicoes [][]rl.Vector2
+	var listaPosicoesInimigos, listaPosicoesItens []rl.Vector2
+	var cor rl.Color = rl.Red
+
+	posicoes := gerarDadosFase(nivel)
+	listaPosicoesInimigos = posicoes[IndexInimigos]
+	listaPosicoesItens = posicoes[IndexItens]
+
+	for _, posicao := range listaPosicoesInimigos {
+
+		f.AdicionarInimigo(
+			entidades.NovoInimigo(
+				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 16, Height: 16},
+				cor,
+			),
+		)
+	}
+
+	for _, posicao := range listaPosicoesItens {
+		f.AdicionarItem(
+			entidades.NovoItem(
+				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 16, Height: 16},
+			),
+		)
+	}
+	return nil
 }
 
 func (f *Fase) AdicionarInimigo(inimigo *entidades.Inimigo) {

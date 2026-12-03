@@ -6,19 +6,24 @@ type Jogador struct {
 	Personagem
 }
 
-func NovoJogador(box rl.Rectangle, cor rl.Color) *Jogador {
+func NovoJogador() *Jogador {
 	return &Jogador{
 		Personagem: Personagem{
-			Objeto: Objeto{
-				box:    box,
+			objeto: objeto{
+				Box: rl.Rectangle{
+					X:      100,
+					Y:      100,
+					Width:  16,
+					Height: 16,
+				},
 				sprite: nil,
-				cor:    cor,
+				cor:    rl.Blue,
 			}},
 	}
 }
 
 func (j *Jogador) Desenhar() {
-	rl.DrawCircle(j.box.ToInt32().X, j.box.ToInt32().Y, j.box.Width, j.cor)
+	rl.DrawCircle(j.Box.ToInt32().X, j.Box.ToInt32().Y, j.Box.Width, j.cor)
 	//o.sprite.Draw(o.box)
 
 }

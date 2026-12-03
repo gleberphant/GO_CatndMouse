@@ -6,7 +6,7 @@ type CenaMenu struct {
 	base
 }
 
-func novaCenaMenu() ICena {
+func novaCenaMenu(ctx *ContextoJogo) ICena {
 	return &CenaMenu{
 		base: base{
 			cenaTipo:        MENU,
