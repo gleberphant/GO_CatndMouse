@@ -1,2 +1,3 @@
 # todo
-implementar camera
+[x] implementar camera
+[] implementar movimento
