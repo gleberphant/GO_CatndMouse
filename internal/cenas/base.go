@@ -2,6 +2,7 @@ package cenas
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/gleberphant/go-cat-and-mouse/internal/config"
 )
 
 type base struct {
@@ -11,6 +12,8 @@ type base struct {
 	cenaTipo        CenaTipo
 	proximaCenaTipo CenaTipo
 	corFundo        rl.Color
+
+	gc *config.GameConfig
 }
 
 func (c *base) Carregar() error {
@@ -36,8 +39,7 @@ func (c *base) ProximaCenaTipo() CenaTipo {
 	return c.proximaCenaTipo
 }
 
-// metodos privados
-func (c *base) ControleEntradas() error {
+func (c *base) ControleEntradas() {
 
 	if rl.WindowShouldClose() || rl.IsKeyPressed(rl.KeyEscape) {
 		c.sair = true
@@ -52,16 +54,15 @@ func (c *base) ControleEntradas() error {
 		c.sair = true
 
 	}
-	return nil
 }
-func (c *base) AtualizacaoEntidades() error {
-	return nil
+func (c *base) AtualizacaoEntidades() {
+
 }
 
-func (c *base) DesenhoCena() error {
-	return nil
+func (c *base) DesenhoCena() {
+
 }
 
-func (c *base) ChecarCondicoes() error {
-	return nil
+func (c *base) ChecarCondicoes() {
+
 }

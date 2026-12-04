@@ -8,8 +8,18 @@ type ICena interface {
 	ProximaCenaTipo() CenaTipo
 
 	// metodo de execução da cena
-	ControleEntradas() error
-	AtualizacaoEntidades() error
-	DesenhoCena() error
-	ChecarCondicoes() error
+	ControleEntradas()
+	AtualizacaoEntidades()
+	DesenhoCena()
+	ChecarCondicoes()
 }
+
+// para checar se as interfaces estao implementadas
+var (
+	_ ICena = (*cenaIntro)(nil)
+
+	_ ICena = (*cenaMenu)(nil)
+
+	_ ICena = (*cenaJogo)(nil)
+	_ ICena = (*cenaGameOver)(nil)
+)

@@ -11,11 +11,13 @@ type IObjeto interface {
 
 type Desenhavel interface {
 	Desenhar()
+	Sombra()
 }
 
 type Posicionavel interface {
 	Posicao() rl.Vector2
 	SetPosicao(posX, posY float32)
+	Atualizar()
 }
 
 type Colidivel interface {
@@ -26,7 +28,8 @@ type Colidivel interface {
 }
 
 type Movel interface {
-	Mover()
+	Mover(int8)
+	Atualizar()
 }
 
 // para checar se as interfaces estao implementadas

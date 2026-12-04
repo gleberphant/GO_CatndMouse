@@ -5,15 +5,12 @@ import (
 	"github.com/gleberphant/go-cat-and-mouse/internal/entidades"
 )
 
-const (
-	IndexInimigos int = iota
-	IndexItens
-)
-
 type Fase struct {
-	mapa     *Mapa
-	inimigos []entidades.Inimigo
-	itens    []entidades.Item
+	mapa        *Mapa
+	inimigos    []entidades.Inimigo
+	itens       []entidades.Item
+	NumInimigos int
+	NumItens    int
 }
 
 func NovaFase() *Fase {
@@ -30,9 +27,7 @@ func (f *Fase) CarregarFase(nivel int) error {
 	var listaPosicoesInimigos, listaPosicoesItens []rl.Vector2
 	var cor rl.Color = rl.Red
 
-	posicoes := gerarDadosFase(nivel)
-	listaPosicoesInimigos = posicoes[IndexInimigos]
-	listaPosicoesItens = posicoes[IndexItens]
+	listaPosicoesInimigos, listaPosicoesItens = gerarDadosFase(nivel)
 
 	for _, posicao := range listaPosicoesInimigos {
 
@@ -56,41 +51,50 @@ func (f *Fase) CarregarFase(nivel int) error {
 
 func (f *Fase) AdicionarInimigo(inimigo *entidades.Inimigo) {
 	f.inimigos = append(f.inimigos, *inimigo)
+	f.NumInimigos++
 
 }
 
 func (f *Fase) AdicionarItem(item *entidades.Item) {
 	f.itens = append(f.itens, *item)
+	f.NumItens++
 
 }
 
-func (f *Fase) Desenhar(camera rl.Camera2D) {
+func (f *Fase) LimparDados() {
 
-	// campo de visão jogador
-	raioVisaoJogador := camera.Offset.X / 3
+}
+func (f *Fase) Atualizar() {
 
-	rl.DrawCircleLines(
-		int32(camera.Target.X),
-		int32(camera.Target.Y),
-		raioVisaoJogador,
-		rl.Red,
-	)
+	for i := range f.inimigos {
 
-	// campo de visão da camera
-	limitesX := float32(rl.GetScreenWidth()/2) - 100
-	limitesY := float32(rl.GetScreenHeight()/2) - 100
+		inimigo := &f.inimigos[i]
 
-	rl.DrawRectangleLines(
-		int32(camera.Target.X-limitesX),
-		int32(camera.Target.Y-limitesY),
-		int32(limitesX)*2,
-		int32(limitesY)*2,
-		rl.Red,
-	)
+		inimigo.Atualizar()
 
-	for _, i := range f.inimigos {
+	}
 
-		pos := i.Posicao()
+	for i := range f.itens {
+
+		item := &f.itens[i]
+
+		item.Atualizar()
+
+	}
+
+}
+
+func (f *Fase) Desenhar(
+	camera rl.Camera2D,
+	raioVisaoJogador float32,
+	limitesX float32,
+	limitesY float32,
+) {
+
+	for i := range f.inimigos {
+
+		inimigo := &f.inimigos[i]
+		pos := inimigo.Posicao()
 
 		// verifica se esta fora do campo de visão da camera
 		if pos.X < camera.Target.X-limitesX || // limite inferior
@@ -99,7 +103,7 @@ func (f *Fase) Desenhar(camera rl.Camera2D) {
 			pos.Y > camera.Target.Y+limitesY { // limite superior
 
 			// fora da camera; não desenha
-			rl.DrawCircleLines(i.Box.ToInt32().X, i.Box.ToInt32().Y, i.Box.Width/2, rl.Yellow)
+			rl.DrawCircleLines(int32(pos.X), int32(pos.Y), 8, rl.Yellow)
 			continue
 		}
 
@@ -109,13 +113,13 @@ func (f *Fase) Desenhar(camera rl.Camera2D) {
 			pos,
 			16) {
 			// jogador não esta vendo; mas estas na camera, desenha o vulto apenas
-			rl.DrawRectangleLines(i.Box.ToInt32().X, i.Box.ToInt32().Y, i.Box.ToInt32().Width, i.Box.ToInt32().Height, rl.Red)
+			inimigo.Sombra()
 			continue
 
 		}
 
 		// se jogador vendo e dentro da camera ; desenha normel e continua loop
-		i.Desenhar()
+		inimigo.Desenhar()
 
 	}
 
@@ -130,7 +134,7 @@ func (f *Fase) Desenhar(camera rl.Camera2D) {
 			pos.Y > camera.Target.Y+limitesY { // limite superior
 
 			// fora da camera; não desenha
-			rl.DrawCircleLines(i.Box.ToInt32().X, i.Box.ToInt32().Y, i.Box.Width/3, rl.Yellow)
+			rl.DrawCircleLines(int32(pos.X), int32(pos.Y), 4, rl.Yellow)
 			continue
 		}
 
@@ -141,13 +145,8 @@ func (f *Fase) Desenhar(camera rl.Camera2D) {
 			16) {
 			// jogador não esta vendo; mas estas na camera, desenha o vulto apenas
 
-			rl.DrawTriangleLines(
-				rl.Vector2{X: i.Box.X, Y: i.Box.Y},
+			i.Sombra()
 
-				rl.Vector2{X: i.Box.X + 16, Y: i.Box.Y},
-				rl.Vector2{X: i.Box.X + 8, Y: i.Box.Y - 16},
-				rl.Green,
-			)
 			continue
 
 		}

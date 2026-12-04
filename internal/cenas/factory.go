@@ -1,32 +1,33 @@
 package cenas
 
-import "fmt"
+import (
+	"fmt"
 
-type ContextoJogo struct {
-	LarguraTela int
-	AlturaTela  int
-	Pontuacao   int
-	NivelAtual  int
-	Debug       bool
-}
+	"github.com/gleberphant/go-cat-and-mouse/internal/config"
+)
 
-type ConstrutorDeCena func(ctx *ContextoJogo) ICena
-
-var mapaDeCenas = map[CenaTipo]ConstrutorDeCena{
-	INTRO:    novaCenaIntro,
-	MENU:     novaCenaMenu,
-	JOGO:     novaCenaJogo,
-	GAMEOVER: novaCenaGameOver,
-}
+type construtorCenaFunc func(gc *config.GameConfig) ICena
 
 // Cena  Factory
-func FabricarCena(tipo CenaTipo, ctx *ContextoJogo) (ICena, error) {
+func FabricarCena(tipo CenaTipo, gc *config.GameConfig) (ICena, error) {
+	if gc == nil {
+		return nil, fmt.Errorf("Cointexto do jogo não pode ser nulo")
+	}
 
-	construtor, ok := mapaDeCenas[tipo]
-
-	if !ok {
+	var construtor construtorCenaFunc
+	switch tipo {
+	case INTRO:
+		construtor = novaCenaIntro
+	case MENU:
+		construtor = novaCenaMenu
+	case JOGO:
+		construtor = novaCenaJogo
+	case GAMEOVER:
+		construtor = novaCenaGameOver
+	default:
 		return nil, fmt.Errorf("tipo de cena desconhecido: %s", tipo)
 	}
-	return construtor(ctx), nil
+
+	return construtor(gc), nil
 
 }

@@ -1,22 +1,26 @@
 package cenas
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/gleberphant/go-cat-and-mouse/internal/config"
+)
 
-type CenaIntro struct {
+type cenaIntro struct {
 	base
 }
 
-func novaCenaIntro(ctx *ContextoJogo) ICena {
-	return &CenaIntro{
+func novaCenaIntro(gc *config.GameConfig) ICena {
+	return &cenaIntro{
 		base: base{
 			cenaTipo:        INTRO,
 			proximaCenaTipo: MENU,
 			corFundo:        rl.Gray,
+			gc:              gc,
 		},
 	}
 }
 
-func (c *CenaIntro) DesenhoCena() error {
+func (c *cenaIntro) DesenhoCena() {
 
 	rl.BeginDrawing()
 	rl.ClearBackground(c.corFundo)
@@ -24,5 +28,5 @@ func (c *CenaIntro) DesenhoCena() error {
 	rl.DrawText("[ENTER]  = próxima cena ", 20, 260, 40, rl.White)
 	rl.DrawText("[ESC]    = sair", 20, 300, 40, rl.White)
 	rl.EndDrawing()
-	return nil
+
 }

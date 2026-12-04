@@ -15,7 +15,7 @@ func (s CenaTipo) String() string {
 	case SAIR:
 		return "SAIR"
 	default:
-		return "VAZIO"
+		return "DESCONHECIDA"
 	}
 }
 

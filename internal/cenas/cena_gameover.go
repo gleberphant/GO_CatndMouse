@@ -1,22 +1,26 @@
 package cenas
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/gleberphant/go-cat-and-mouse/internal/config"
+)
 
-type CenaGameOver struct {
+type cenaGameOver struct {
 	base
 }
 
-func novaCenaGameOver(ctx *ContextoJogo) ICena {
-	return &CenaGameOver{
-		base{
+func novaCenaGameOver(gc *config.GameConfig) ICena {
+	return &cenaGameOver{
+		base: base{
 			cenaTipo:        GAMEOVER,
 			proximaCenaTipo: INTRO,
 			corFundo:        rl.Red,
+			gc:              gc,
 		},
 	}
 }
 
-func (c *CenaGameOver) DesenhoCena() error {
+func (c *cenaGameOver) DesenhoCena() {
 
 	rl.BeginDrawing()
 	rl.ClearBackground(c.corFundo)
@@ -25,5 +29,4 @@ func (c *CenaGameOver) DesenhoCena() error {
 	rl.DrawText("[ESC]    = sair", 20, 300, 40, rl.White)
 	rl.EndDrawing()
 
-	return nil
 }

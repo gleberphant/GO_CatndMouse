@@ -1,15 +1,30 @@
 package entidades
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	"math"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
+
+const (
+	CIMA int8 = iota
+	BAIXO
+	ESQUERDA
+	DIREITA
+)
 
 type Personagem struct {
 	objeto
 
 	MoverBool bool
-	Acao      uint8
+	AcaoTipo  uint8
+	Direcao   rl.Vector2
 
-	Direcao    float32
-	Velocidade float32
+	AnguloDirecao float64 // angulo da direção
+	Velocidade    float64
+
+	posicaoAnterior rl.Vector2
+	posicaoProxima  rl.Vector2
 }
 
 func NovoPersonagem(box rl.Rectangle, cor rl.Color) *Personagem {
@@ -19,10 +34,58 @@ func NovoPersonagem(box rl.Rectangle, cor rl.Color) *Personagem {
 			sprite: nil,
 			cor:    cor,
 		},
+		posicaoAnterior: rl.Vector2{X: box.X, Y: box.Y},
+		Velocidade:      10,
 	}
 }
 
-func (o *Personagem) Mover() {
+func (o *Personagem) SetPosicao(posX float32, posY float32) {
+	o.Box.X = posX
+	o.Box.Y = posY
+	o.posicaoAnterior.X = o.Box.X
+	o.posicaoAnterior.Y = o.Box.Y
+}
+
+func (o *Personagem) Acao(tipo int8) {
+
+}
+func (o *Personagem) Mover(direcao int8) {
+	o.MoverBool = true
+	switch direcao {
+	case CIMA:
+		o.Direcao.Y -= 1
+
+	case BAIXO:
+		o.Direcao.Y += 1
+
+	case ESQUERDA:
+		o.Direcao.X -= 1
+
+	case DIREITA:
+		o.Direcao.X += 1
+
+	}
+
+}
+
+func (o *Personagem) Atualizar() {
+
+	o.AnguloDirecao = math.Atan2(float64(o.Direcao.X), float64(o.Direcao.Y))
+
+	if o.MoverBool {
+		// calcula angulo direção
+
+		o.posicaoAnterior.X = o.Box.X
+		o.posicaoAnterior.Y = o.Box.Y
+
+		o.Box.X += float32(o.Velocidade * math.Sin(o.AnguloDirecao))
+		o.Box.Y += float32(o.Velocidade * math.Cos(o.AnguloDirecao))
+
+		o.Direcao.X = 0
+		o.Direcao.Y = 0
+	}
+
+	o.MoverBool = false
 
 }
 

@@ -18,8 +18,6 @@ func (o *objeto) SetPosicao(posX float32, posY float32) {
 	o.Box.Y = posY
 }
 
-
-
 func (o *objeto) AreaColisao() rl.Rectangle {
 	return o.Box
 }
@@ -41,6 +39,8 @@ func (o *objeto) ChecarColisao(alvo Colidivel) bool {
 func (o *objeto) Reacao() {
 	o.Morto = true
 }
+
+func (o *objeto) Atualizar() {}
 
 func (o *objeto) Desenhar() {
 	rl.DrawCircle(
