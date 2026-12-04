@@ -3,8 +3,25 @@ package cenas
 type CenaTipo uint8
 
 func (s CenaTipo) String() string {
-	return [...]string{"VAZIO", "INTRO", "MENU", "JOGO", "GAMEOVER", "SAIR"}[s]
+	switch s {
+	case INTRO:
+		return "INTRO"
+	case MENU:
+		return "MENU"
+	case JOGO:
+		return "JOGO"
+	case GAMEOVER:
+		return "GAMEOVER"
+	case SAIR:
+		return "SAIR"
+	default:
+		return "VAZIO"
+	}
 }
+
+// func (s CenaTipo) String() string {
+// 	return [...]string{"VAZIO", "INTRO", "MENU", "JOGO", "GAMEOVER", "SAIR"}[s]
+// }
 
 const (
 	VAZIO    CenaTipo = iota // 0

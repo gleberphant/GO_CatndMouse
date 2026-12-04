@@ -24,6 +24,7 @@ type CenaJogo struct {
 	nivel   int
 	estado  estadoJogo
 	tela    func()
+	camera  rl.Camera2D
 }
 
 func novaCenaJogo(ctx *ContextoJogo) ICena {
@@ -37,11 +38,16 @@ func novaCenaJogo(ctx *ContextoJogo) ICena {
 		fase:    nil,
 		nivel:   1,
 		estado:  jogando,
+		camera: rl.Camera2D{
+			Offset:   rl.Vector2{X: float32(rl.GetRenderWidth() / 2), Y: float32(rl.GetRenderHeight() / 2)},
+			Rotation: 0.0,
+			Zoom:     1.0,
+		},
 	}
 }
 
 func (c *CenaJogo) Carregar() error {
-	c.base.Carregar()
+	_ = c.base.Carregar()
 	c.carregarFase()
 	return nil
 }
@@ -67,6 +73,23 @@ func (c *CenaJogo) ControleEntradas() error {
 		if rl.IsKeyPressed(rl.KeySpace) {
 			rl.TraceLog(rl.LogDebug, "VITORIA !! Proxima Fase >> ")
 			c.vitoria = true
+		}
+
+		if rl.IsKeyPressed(rl.KeyZ) {
+			c.camera.Zoom += 0.1
+
+		}
+
+		if rl.IsKeyPressed(rl.KeyX) {
+
+			c.camera.Zoom -= 0.1
+
+			rl.TraceLog(rl.LogDebug, "ZOOM [%f] ", c.camera.Zoom)
+
+			if c.camera.Zoom < 1 {
+				c.camera.Zoom = 1
+			}
+
 		}
 
 	case vitoria:
@@ -97,18 +120,40 @@ func (c *CenaJogo) DesenhoCena() error {
 	return nil
 }
 
+func (c *CenaJogo) ChecarCondicoes() error {
+
+	if c.vitoria {
+		c.estado = vitoria
+	}
+
+	return nil
+}
+
+// metodos privados
+
+// desenhos
 func (c *CenaJogo) telaPause() {
 	rl.BeginDrawing()
 	rl.DrawText("nivel: "+strconv.Itoa(c.nivel), 20, 300, 60, rl.Red)
 	rl.EndDrawing()
 
 }
+
 func (c *CenaJogo) telaJogo() {
 	rl.BeginDrawing()
 	rl.ClearBackground(rl.Black)
-	rl.DrawText("Nivel: "+strconv.Itoa(c.nivel), 20, 100, 60, rl.White)
+
+	rl.BeginMode2D(c.camera)
+	c.camera.Target = c.jogador.Posicao()
 	c.jogador.Desenhar()
-	c.fase.Desenhar()
+
+	c.fase.Desenhar(c.camera)
+
+	rl.EndMode2D()
+
+	// parte da interface hud
+	rl.DrawText("Nivel: "+strconv.Itoa(c.nivel), 20, 100, 60, rl.White)
+
 	rl.EndDrawing()
 }
 
@@ -120,20 +165,6 @@ func (c *CenaJogo) telaVitoria() {
 
 }
 
-func (c *CenaJogo) ChecarCondicoes() error {
-
-	if c.vitoria {
-		c.estado = vitoria
-	}
-
-	return nil
-}
-
-// metodos privados
-func (c *CenaJogo) descarregarFase() {
-	rl.TraceLog(rl.LogDebug, "Descarregar fase ")
-
-}
 func (c *CenaJogo) carregarFase() {
 	rl.TraceLog(rl.LogDebug, "Carregar Fase Nivel: %d ", c.nivel)
 
@@ -141,16 +172,25 @@ func (c *CenaJogo) carregarFase() {
 		float32(rl.GetRandomValue(0, 800)),
 		float32(rl.GetRandomValue(0, 800)),
 	)
+
+	c.camera.Target = c.jogador.Posicao()
+
 	c.vitoria = false
 
 	c.fase = fases.NovaFase()
-	c.fase.CarregarFase(c.nivel)
+	_ = c.fase.CarregarFase(c.nivel)
+
+}
+
+func (c *CenaJogo) descarregarFase() {
+	rl.TraceLog(rl.LogDebug, "Descarregar fase ")
+	c.fase = nil
 
 }
 
 func (c *CenaJogo) proximaFase() {
-	c.descarregarFase()
 	c.nivel++
+	c.descarregarFase()
 	c.carregarFase()
 	c.estado = jogando
 }
