@@ -11,7 +11,6 @@ type ICena interface {
 	ControleEntradas()
 	AtualizacaoEntidades()
 	DesenhoCena()
-	ChecarCondicoes()
 }
 
 // para checar se as interfaces estao implementadas

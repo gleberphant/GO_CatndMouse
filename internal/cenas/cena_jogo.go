@@ -15,17 +15,18 @@ const (
 	jogando estadoJogo = iota
 	pausado
 	vitoria
+	derrota
 )
 
 type cenaJogo struct {
 	base
-	jogador *entidades.Jogador
-	fase    *fases.Fase
-	vitoria bool
-	nivel   int
-	estado  estadoJogo
-	tela    func()
-	camera  rl.Camera2D
+	jogador   *entidades.Jogador
+	fase      *fases.Fase
+	continuar bool
+	nivel     int
+	estado    estadoJogo
+	tela      func()
+	camera    rl.Camera2D
 }
 
 func novaCenaJogo(gc *config.GameConfig) ICena {
@@ -75,10 +76,9 @@ func (c *cenaJogo) ControleEntradas() {
 	case jogando:
 		if rl.IsKeyPressed(rl.KeySpace) {
 			rl.TraceLog(rl.LogDebug, "VITORIA !! Proxima Fase >> ")
-			c.vitoria = true
+			c.estado = vitoria
+			c.continuar = false
 		}
-
-		c.jogador.AnguloDirecao = 0
 
 		if rl.IsKeyDown(rl.KeyW) {
 			c.jogador.Mover(entidades.CIMA)
@@ -94,38 +94,43 @@ func (c *cenaJogo) ControleEntradas() {
 			c.jogador.Mover(entidades.DIREITA)
 		}
 
+		// controle da cmaera
 		if rl.IsKeyPressed(rl.KeyZ) {
 			c.camera.Zoom += 0.1
 		}
 
 		if rl.IsKeyPressed(rl.KeyX) {
-
 			c.camera.Zoom -= 0.1
-
-			rl.TraceLog(rl.LogDebug, "ZOOM [%f] ", c.camera.Zoom)
-
-			if c.camera.Zoom < 1 {
-				c.camera.Zoom = 1
-			}
-
+		}
+		if c.camera.Zoom < 1 {
+			c.camera.Zoom = 1
 		}
 
 	case vitoria:
 		if rl.IsKeyPressed(rl.KeySpace) {
-			c.proximaFase()
+			c.continuar = true
 		}
 	}
 
 }
 func (c *cenaJogo) AtualizacaoEntidades() {
 
-	if c.estado != jogando {
-		return
+	switch c.estado {
+	case jogando:
+		if c.jogador.Morto {
+			c.estado = derrota
+		}
+
+		c.jogador.Atualizar()
+		c.fase.Atualizar()
+	case derrota:
+		c.sair = true
+
+	case vitoria:
+		if c.continuar {
+			c.proximaFase()
+		}
 	}
-
-	c.jogador.Atualizar()
-	c.fase.Atualizar()
-
 }
 
 func (c *cenaJogo) DesenhoCena() {
@@ -143,14 +148,6 @@ func (c *cenaJogo) DesenhoCena() {
 	}
 
 	c.tela()
-
-}
-
-func (c *cenaJogo) ChecarCondicoes() {
-
-	if c.vitoria {
-		c.estado = vitoria
-	}
 
 }
 
@@ -228,7 +225,7 @@ func (c *cenaJogo) carregarFase() {
 
 	c.camera.Target = c.jogador.Posicao()
 
-	c.vitoria = false
+	c.continuar = false
 
 	c.fase = fases.NovaFase()
 	_ = c.fase.CarregarFase(c.nivel)

@@ -67,10 +67,11 @@ func main() {
 
 			rl.TraceLog(rl.LogDebug, "-- Executar Cena ")
 			for !cena.Sair() {
+
 				cena.ControleEntradas()
 				cena.AtualizacaoEntidades()
 				cena.DesenhoCena()
-				cena.ChecarCondicoes()
+
 			}
 
 			return cena.ProximaCenaTipo(), nil

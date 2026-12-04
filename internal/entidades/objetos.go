@@ -6,9 +6,8 @@ import (
 )
 
 type objeto struct {
-	Box   rl.Rectangle
-	Morto bool
-
+	Box    rl.Rectangle
+	Morto  bool
 	sprite *sprites.Sprite
 	cor    rl.Color
 }
