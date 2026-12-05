@@ -10,6 +10,7 @@ import (
 // função principal que executa a aplicação
 func main() {
 
+	//configurar RAYLIB
 	var gc = config.GameConfig{
 		LarguraTela: 1024,
 		AlturaTela:  768,
@@ -21,35 +22,44 @@ func main() {
 	rl.TraceLog(rl.LogDebug, "INICIANDO RAYLIB \n")
 	rl.InitWindow(int32(gc.LarguraTela), int32(gc.AlturaTela), "GO CAT AND MOUSE")
 	rl.SetTargetFPS(30)
+
 	defer func() {
-		rl.TraceLog(rl.LogDebug, "\n DESCARREGAR MOTOR DE CENAS \n")
+		rl.TraceLog(rl.LogDebug, "\n DESCARREGAR RAYLIB \n")
 		rl.CloseWindow()
 	}()
 
-	// executar loop da aplicação
-	rl.TraceLog(rl.LogDebug, "\n EXECUTAR MOTOR DE CENAS \n")
+	// carregar progresso/progresso do jogo
+	var progresso = config.ProgressoJogo{
+		Pontuacao:  0,
+		NivelAtual: 0,
+	}
 
-	var proximoTipoCena cenas.CenaTipo
+	// CARREGAR loop da aplicação
+	rl.TraceLog(rl.LogDebug, "\n CARREGAR MOTOR DE CENAS \n")
 
-	proximoTipoCena = cenas.INTRO
+	var dt = cenas.DadosTransicao{
+		ProximoTipo: cenas.INTRO,
+		Vitoria:     true,
+	}
 
 	if gc.Debug {
-		proximoTipoCena = cenas.JOGO
+		dt.ProximoTipo = cenas.JOGO
 	}
 
 	// execute o loop enquanto a proxima cena não for SAIR ou nil
-	for proximoTipoCena != cenas.SAIR {
+	rl.TraceLog(rl.LogDebug, "\n EXECUTAR MOTOR DE CENAS \n")
+	for dt.ProximoTipo != cenas.SAIR {
 
 		// fabricar a cena
-		rl.TraceLog(rl.LogDebug, "-- Fabricando Cena : [%s]", proximoTipoCena)
-		cenaAtual, err := cenas.FabricarCena(proximoTipoCena, &gc)
+		rl.TraceLog(rl.LogDebug, "-- Fabricando Cena : [%s]", dt.ProximoTipo)
+		cenaAtual, err := cenas.FabricarCena(&gc, &dt, &progresso)
 		if err != nil {
 			rl.TraceLog(rl.LogError, "Erro Fabricar ao Cena: [%s]", err.Error())
 			break
 		}
 
 		// executar a centa
-		proximoTipoCena, err = func(cena cenas.ICena) (cenas.CenaTipo, error) {
+		dt.ProximoTipo, err = func(cena cenas.ICena) (cenas.CenaTipo, error) {
 
 			rl.TraceLog(rl.LogDebug, "-- Carregar Cena ")
 			err = cena.Carregar()
@@ -66,7 +76,8 @@ func main() {
 			}()
 
 			rl.TraceLog(rl.LogDebug, "-- Executar Cena ")
-			for !cena.Sair() {
+
+			for !cena.DeveSairDaCena() {
 
 				cena.ControleEntradas()
 				cena.AtualizacaoEntidades()
@@ -75,6 +86,7 @@ func main() {
 			}
 
 			return cena.ProximaCenaTipo(), nil
+
 		}(cenaAtual)
 
 		if err != nil {

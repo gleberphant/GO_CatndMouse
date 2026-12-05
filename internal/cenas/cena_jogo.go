@@ -9,38 +9,29 @@ import (
 	"github.com/gleberphant/go-cat-and-mouse/internal/fases"
 )
 
-type estadoJogo uint8
-
-const (
-	jogando estadoJogo = iota
-	pausado
-	vitoria
-	derrota
-)
-
 type cenaJogo struct {
 	base
-	jogador   *entidades.Jogador
-	fase      *fases.Fase
+	jogador *entidades.Jogador
+	fase    *fases.Fase
+
 	continuar bool
-	nivel     int
-	estado    estadoJogo
+	vitoria   bool
 	tela      func()
 	camera    rl.Camera2D
 }
 
-func novaCenaJogo(gc *config.GameConfig) ICena {
+func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
+	dt.ProximoTipo = GAMEOVER
 	return &cenaJogo{
 		base: base{
-			cenaTipo:        JOGO,
-			proximaCenaTipo: GAMEOVER,
-			corFundo:        rl.Green,
-			gc:              gc,
+			cenaTipo:  JOGO,
+			corFundo:  rl.Green,
+			gc:        gc,
+			dt:        dt,
+			progresso: progresso,
 		},
 		jogador: entidades.NovoJogador(),
 		fase:    nil,
-		nivel:   1,
-		estado:  jogando,
 		camera: rl.Camera2D{
 			Offset:   rl.Vector2{X: float32(gc.LarguraTela / 2), Y: float32(gc.AlturaTela / 2)},
 			Rotation: 0.0,
@@ -51,12 +42,26 @@ func novaCenaJogo(gc *config.GameConfig) ICena {
 
 func (c *cenaJogo) Carregar() error {
 	_ = c.base.Carregar()
-	c.carregarFase() // fase inicial
+	rl.TraceLog(rl.LogDebug, "Carregar Fase Nivel: %d ", c.progresso.NivelAtual)
+	c.jogador.SetPosicao(
+		float32(rl.GetRandomValue(0, 800)),
+		float32(rl.GetRandomValue(0, 800)),
+	)
+
+	c.camera.Target = c.jogador.Posicao()
+
+	c.continuar = false
+	c.dt.Vitoria = false
+
+	c.fase = fases.NovaFase()
+	_ = c.fase.CarregarFase(c.progresso.NivelAtual)
 	return nil
 }
 
 func (c *cenaJogo) Descarregar() error {
-	c.descarregarFase()
+	rl.TraceLog(rl.LogDebug, "Descarregar fase ")
+	c.fase.LimparDados()
+	c.fase = nil
 	return nil
 }
 
@@ -65,89 +70,79 @@ func (c *cenaJogo) ControleEntradas() {
 	c.base.ControleEntradas()
 
 	if c.pause {
-		c.estado = pausado
-	} else {
-		if c.estado != vitoria {
-			c.estado = jogando
-		}
+		return
 	}
 
-	switch c.estado {
-	case jogando:
-		if rl.IsKeyPressed(rl.KeySpace) {
-			rl.TraceLog(rl.LogDebug, "VITORIA !! Proxima Fase >> ")
-			c.estado = vitoria
-			c.continuar = false
-		}
+	// simula vitoria para debug
+	if rl.IsKeyPressed(rl.KeySpace) && c.gc.Debug {
+		rl.TraceLog(rl.LogDebug, "VITORIA !! Proxima Fase >> ")
+		c.vitoria = true
+		c.continuar = false
+	}
 
-		if rl.IsKeyDown(rl.KeyW) {
-			c.jogador.Mover(entidades.CIMA)
-		}
-		if rl.IsKeyDown(rl.KeyS) {
-			c.jogador.Mover(entidades.BAIXO)
-		}
-		if rl.IsKeyDown(rl.KeyA) {
-			c.jogador.Mover(entidades.ESQUERDA)
-		}
+	if rl.IsKeyDown(rl.KeyW) {
+		c.jogador.Mover(entidades.CIMA)
+	}
+	if rl.IsKeyDown(rl.KeyS) {
+		c.jogador.Mover(entidades.BAIXO)
+	}
+	if rl.IsKeyDown(rl.KeyA) {
+		c.jogador.Mover(entidades.ESQUERDA)
+	}
 
-		if rl.IsKeyDown(rl.KeyD) {
-			c.jogador.Mover(entidades.DIREITA)
-		}
+	if rl.IsKeyDown(rl.KeyD) {
+		c.jogador.Mover(entidades.DIREITA)
+	}
 
-		// controle da cmaera
-		if rl.IsKeyPressed(rl.KeyZ) {
-			c.camera.Zoom += 0.1
-		}
+	// controle da cmaera
+	if rl.IsKeyPressed(rl.KeyZ) {
+		c.camera.Zoom += 0.1
+	}
 
-		if rl.IsKeyPressed(rl.KeyX) {
-			c.camera.Zoom -= 0.1
-		}
-		if c.camera.Zoom < 1 {
-			c.camera.Zoom = 1
-		}
-
-	case vitoria:
-		if rl.IsKeyPressed(rl.KeySpace) {
-			c.continuar = true
-		}
+	if rl.IsKeyPressed(rl.KeyX) {
+		c.camera.Zoom -= 0.1
+	}
+	if c.camera.Zoom < 1 {
+		c.camera.Zoom = 1
 	}
 
 }
 func (c *cenaJogo) AtualizacaoEntidades() {
 
-	switch c.estado {
-	case jogando:
-		if c.jogador.Morto {
-			c.estado = derrota
-		}
+	if c.pause {
 
-		c.jogador.Atualizar()
-		c.fase.Atualizar()
-	case derrota:
-		c.sair = true
-
-	case vitoria:
-		if c.continuar {
-			c.proximaFase()
-		}
+		return
 	}
+
+	//se  checar condições de derrota
+	if c.jogador.Morto {
+		c.dt.Vitoria = false
+		c.dt.ProximoTipo = GAMEOVER
+		c.sairDaCena = true
+		return
+	}
+	// checar condições de vitoria
+	if c.vitoria {
+		c.dt.Vitoria = true
+		c.dt.ProximoTipo = GAMEOVER
+		c.progresso.NivelAtual++
+		c.sairDaCena = true
+		return
+	}
+
+	c.jogador.Atualizar()
+	c.fase.Atualizar()
+
 }
 
 func (c *cenaJogo) DesenhoCena() {
 
-	switch c.estado {
-
-	case jogando:
-		c.tela = c.telaJogo
-	case pausado:
-		c.tela = c.telaPause
-	case vitoria:
-		c.tela = c.telaVitoria
-	default:
-		c.tela = c.telaPause
+	if c.pause || c.vitoria {
+		c.telaPause()
+		return
 	}
 
-	c.tela()
+	c.telaJogo()
 
 }
 
@@ -174,7 +169,7 @@ func (c *cenaJogo) telaJogo() {
 	rl.EndMode2D()
 
 	// parte da interface hud
-	rl.DrawText("Nivel: "+strconv.Itoa(c.nivel), 20, 20, 20, rl.White)
+	rl.DrawText("Nivel: "+strconv.Itoa(c.progresso.NivelAtual), 20, 20, 20, rl.White)
 	rl.DrawText("nº Inimigos: "+strconv.Itoa(int(c.fase.NumInimigos)), 20, 40, 20, rl.White)
 	rl.DrawText("nº Itens: "+strconv.Itoa(int(c.fase.NumItens)), 20, 60, 20, rl.White)
 
@@ -203,45 +198,7 @@ func (c *cenaJogo) debugCameraEVisao(raioVisaoJogador float32,
 
 func (c *cenaJogo) telaPause() {
 	rl.BeginDrawing()
-	rl.DrawText("nivel: "+strconv.Itoa(c.nivel), 20, 300, 60, rl.Red)
+	rl.DrawText("nivel: "+strconv.Itoa(c.progresso.NivelAtual), 20, 300, 60, rl.Red)
 	rl.EndDrawing()
 
-}
-func (c *cenaJogo) telaVitoria() {
-	rl.BeginDrawing()
-	rl.ClearBackground(rl.Black)
-	rl.DrawText("PARABENS VOCÊ VENCEU", 20, 300, 60, rl.Green)
-	rl.EndDrawing()
-
-}
-
-func (c *cenaJogo) carregarFase() {
-	rl.TraceLog(rl.LogDebug, "Carregar Fase Nivel: %d ", c.nivel)
-
-	c.jogador.SetPosicao(
-		float32(rl.GetRandomValue(0, 800)),
-		float32(rl.GetRandomValue(0, 800)),
-	)
-
-	c.camera.Target = c.jogador.Posicao()
-
-	c.continuar = false
-
-	c.fase = fases.NovaFase()
-	_ = c.fase.CarregarFase(c.nivel)
-
-}
-
-func (c *cenaJogo) descarregarFase() {
-	rl.TraceLog(rl.LogDebug, "Descarregar fase ")
-	c.fase.LimparDados()
-	c.fase = nil
-
-}
-
-func (c *cenaJogo) proximaFase() {
-	c.nivel++
-	c.descarregarFase()
-	c.carregarFase()
-	c.estado = jogando
 }

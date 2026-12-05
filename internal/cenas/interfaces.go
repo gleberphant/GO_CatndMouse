@@ -4,7 +4,7 @@ type ICena interface {
 	//metodos públicos
 	Carregar() error
 	Descarregar() error
-	Sair() bool
+	DeveSairDaCena() bool
 	ProximaCenaTipo() CenaTipo
 
 	// metodo de execução da cena

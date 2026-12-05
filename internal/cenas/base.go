@@ -6,19 +6,20 @@ import (
 )
 
 type base struct {
-	pause bool
-	sair  bool
+	pause      bool
+	sairDaCena bool
 
-	cenaTipo        CenaTipo
-	proximaCenaTipo CenaTipo
-	corFundo        rl.Color
+	cenaTipo CenaTipo
+	corFundo rl.Color
 
-	gc *config.GameConfig
+	gc        *config.GameConfig
+	dt        *DadosTransicao
+	progresso *config.ProgressoJogo
 }
 
 func (c *base) Carregar() error {
 	c.pause = false
-	c.sair = false
+	c.sairDaCena = false
 
 	return nil
 }
@@ -27,31 +28,28 @@ func (c *base) Descarregar() error {
 	return nil
 }
 
-func (c *base) Sair() bool {
-	return c.sair
-}
-
-func (c *base) Pause() bool {
-	return c.pause
+func (c *base) DeveSairDaCena() bool {
+	return c.sairDaCena
 }
 
 func (c *base) ProximaCenaTipo() CenaTipo {
-	return c.proximaCenaTipo
+	return c.dt.ProximoTipo
 }
 
 func (c *base) ControleEntradas() {
 
 	if rl.WindowShouldClose() || rl.IsKeyPressed(rl.KeyEscape) {
-		c.sair = true
-		c.proximaCenaTipo = SAIR
+		c.sairDaCena = true
+		c.dt.ProximoTipo = SAIR
 	}
 
 	if rl.IsKeyPressed(rl.KeyP) {
 		c.pause = !c.pause
 
 	}
-	if rl.IsKeyPressed(rl.KeyEnter) {
-		c.sair = true
+	//debug proxima cena
+	if rl.IsKeyPressed(rl.KeyEnter) && c.gc.Debug {
+		c.sairDaCena = true
 
 	}
 }
@@ -60,9 +58,5 @@ func (c *base) AtualizacaoEntidades() {
 }
 
 func (c *base) DesenhoCena() {
-
-}
-
-func (c *base) ChecarCondicoes() {
 
 }

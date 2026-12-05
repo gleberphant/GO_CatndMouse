@@ -9,13 +9,15 @@ type cenaMenu struct {
 	base
 }
 
-func novaCenaMenu(gc *config.GameConfig) ICena {
+func novaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
+	dt.ProximoTipo = JOGO
 	return &cenaMenu{
 		base: base{
-			cenaTipo:        MENU,
-			proximaCenaTipo: JOGO,
-			corFundo:        rl.Blue,
-			gc:              gc,
+			cenaTipo:  MENU,
+			corFundo:  rl.Blue,
+			gc:        gc,
+			dt:        dt,
+			progresso: progresso,
 		},
 	}
 }
