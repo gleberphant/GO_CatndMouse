@@ -12,9 +12,9 @@ const (
 )
 
 type opcaoMenu struct {
-	texto      string
-	habilitado bool
-	funcao     func()
+	texto  string
+	valido bool
+	funcao func()
 }
 
 type cenaMenu struct {
@@ -42,15 +42,15 @@ func novaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 func (c *cenaMenu) Carregar() error {
 
 	c.opcoes = []opcaoMenu{
-		opcaoJogar: {texto: "JOGAR", habilitado: true, funcao: func() {
+		opcaoJogar: {texto: "JOGAR", valido: true, funcao: func() {
 			c.sairDaCena = true
 			c.dt.ProximoTipo = JOGO
 		}},
-		opcaoSalvar: {texto: "SALVAR", habilitado: true, funcao: func() {
+		opcaoSalvar: {texto: "SALVAR", valido: false, funcao: func() {
 			c.sairDaCena = true
-			c.dt.ProximoTipo = GAMEOVER
+			c.dt.ProximoTipo = MENU
 		}},
-		opcaoSair: {texto: "SAIR", habilitado: true, funcao: func() {
+		opcaoSair: {texto: "SAIR", valido: true, funcao: func() {
 			c.sairDaCena = true
 			c.dt.ProximoTipo = SAIR
 		}}}
@@ -76,7 +76,10 @@ func (c *cenaMenu) ControleEntradas() {
 	}
 
 	if rl.IsKeyPressed(rl.KeyEnter) {
-		c.executar = c.opcoes[c.indexOpcao].funcao
+		if c.opcoes[c.indexOpcao].valido {
+			c.executar = c.opcoes[c.indexOpcao].funcao
+		}
+
 	}
 
 	if rl.IsKeyPressed(rl.KeyEscape) || rl.WindowShouldClose() {
@@ -91,6 +94,7 @@ func (c *cenaMenu) AtualizacaoEntidades() {
 
 	if c.executar != nil {
 		c.executar()
+		c.executar = nil
 	}
 }
 

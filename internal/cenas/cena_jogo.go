@@ -120,6 +120,7 @@ func (c *cenaJogo) AtualizacaoEntidades() {
 		c.dt.Vitoria = false
 		c.dt.ProximoTipo = GAMEOVER
 		c.progresso.NivelAtual = 0
+		c.progresso.Pontuacao = 0
 		c.sairDaCena = true
 		return
 	}
