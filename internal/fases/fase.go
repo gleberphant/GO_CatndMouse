@@ -7,8 +7,8 @@ import (
 
 type Fase struct {
 	mapa        *Mapa
-	inimigos    []entidades.Inimigo
-	itens       []entidades.Item
+	inimigos    []*entidades.Inimigo
+	itens       []*entidades.Item
 	NumInimigos int
 	NumItens    int
 }
@@ -16,8 +16,8 @@ type Fase struct {
 func NovaFase() *Fase {
 	return &Fase{
 		mapa:     &Mapa{},
-		inimigos: []entidades.Inimigo{},
-		itens:    []entidades.Item{},
+		inimigos: nil,
+		itens:    nil,
 	}
 }
 
@@ -50,35 +50,75 @@ func (f *Fase) CarregarFase(nivel int) error {
 }
 
 func (f *Fase) AdicionarInimigo(inimigo *entidades.Inimigo) {
-	f.inimigos = append(f.inimigos, *inimigo)
-	f.NumInimigos++
+	f.inimigos = append(f.inimigos, inimigo)
+	f.NumInimigos = len(f.inimigos)
 
 }
 
 func (f *Fase) AdicionarItem(item *entidades.Item) {
-	f.itens = append(f.itens, *item)
-	f.NumItens++
+	f.itens = append(f.itens, item)
+	f.NumItens = len(f.itens)
 
 }
 
 func (f *Fase) LimparDados() {
 
 }
-func (f *Fase) Atualizar() {
-
+func (f *Fase) ChecarColisoes(ator *entidades.Jogador) {
 	for i := range f.inimigos {
+		inimigo := f.inimigos[i]
 
-		inimigo := &f.inimigos[i]
-
-		inimigo.Atualizar()
+		if inimigo.ChecarColisao(ator) {
+			inimigo.Reacao(ator)
+		}
 
 	}
 
 	for i := range f.itens {
+		item := f.itens[i]
 
-		item := &f.itens[i]
+		if item.ChecarColisao(ator) {
+			item.Reacao(ator)
+		}
+
+	}
+
+}
+func (f *Fase) Atualizar() {
+
+	for i := range f.inimigos {
+
+		inimigo := f.inimigos[i]
+
+		inimigo.Atualizar()
+
+		if inimigo.Morto {
+			ultimo := f.NumInimigos - 1
+			f.inimigos[i] = f.inimigos[ultimo]
+			f.inimigos = f.inimigos[:ultimo]
+			f.NumInimigos = len(f.inimigos)
+		}
+
+	}
+
+	for i := 0; i < f.NumItens; i++ {
+
+		item := f.itens[i]
 
 		item.Atualizar()
+
+		if item.Morto {
+
+			ultimo := len(f.itens) - 1
+
+			f.itens[i] = f.itens[ultimo]
+			f.itens[ultimo] = nil
+
+			f.itens = f.itens[:ultimo]
+
+			f.NumItens = len(f.itens)
+			continue
+		}
 
 	}
 
@@ -93,7 +133,7 @@ func (f *Fase) Desenhar(
 
 	for i := range f.inimigos {
 
-		inimigo := &f.inimigos[i]
+		inimigo := f.inimigos[i]
 		pos := inimigo.Posicao()
 
 		// verifica se esta fora do campo de visão da camera

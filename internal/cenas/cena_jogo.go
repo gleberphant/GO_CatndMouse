@@ -11,12 +11,12 @@ import (
 
 type cenaJogo struct {
 	base
-	jogador   *entidades.Jogador
-	fase      *fases.Fase
-	continuar bool
-	vitoria   bool
-	tela      func()
-	camera    rl.Camera2D
+	jogador *entidades.Jogador
+	fase    *fases.Fase
+	vitoria bool
+	derrota bool
+	tela    func()
+	camera  rl.Camera2D
 }
 
 func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
@@ -49,7 +49,6 @@ func (c *cenaJogo) Carregar() error {
 
 	c.camera.Target = c.jogador.Posicao()
 
-	c.continuar = false
 	c.dt.Vitoria = false
 
 	c.fase = fases.NovaFase()
@@ -79,7 +78,7 @@ func (c *cenaJogo) ControleEntradas() {
 	if rl.IsKeyPressed(rl.KeySpace) && c.gc.Debug {
 		rl.TraceLog(rl.LogDebug, "VITORIA !! Proxima Fase >> ")
 		c.vitoria = true
-		c.continuar = false
+
 	}
 
 	if rl.IsKeyDown(rl.KeyW) {
@@ -112,12 +111,11 @@ func (c *cenaJogo) ControleEntradas() {
 func (c *cenaJogo) AtualizacaoEntidades() {
 
 	if c.pause {
-
 		return
 	}
 
 	//se  checar condições de derrota
-	if c.jogador.Morto {
+	if c.derrota {
 		c.dt.Vitoria = false
 		c.dt.ProximoTipo = GAMEOVER
 		c.progresso.NivelAtual = 0
@@ -133,9 +131,22 @@ func (c *cenaJogo) AtualizacaoEntidades() {
 		return
 	}
 
+	c.fase.ChecarColisoes(c.jogador)
+
 	c.jogador.Atualizar()
 	c.fase.Atualizar()
 
+	c.verificarVitoriaOuDerrota()
+}
+
+func (c *cenaJogo) verificarVitoriaOuDerrota() {
+
+	if c.fase.NumItens < 1 {
+		c.vitoria = true
+	}
+	if c.jogador.Morto {
+		c.derrota = true
+	}
 }
 
 func (c *cenaJogo) DesenhoCena() {
@@ -173,8 +184,9 @@ func (c *cenaJogo) telaJogo() {
 
 	// parte da interface hud
 	rl.DrawText("Nivel: "+strconv.Itoa(c.progresso.NivelAtual), 20, 20, 20, rl.White)
-	rl.DrawText("nº Inimigos: "+strconv.Itoa(int(c.fase.NumInimigos)), 20, 40, 20, rl.White)
-	rl.DrawText("nº Itens: "+strconv.Itoa(int(c.fase.NumItens)), 20, 60, 20, rl.White)
+	rl.DrawText("Pontuação: "+strconv.Itoa(int(c.jogador.Pontos)), 20, 40, 20, rl.White)
+	rl.DrawText("nº Inimigos: "+strconv.Itoa(int(c.fase.NumInimigos)), 20, 60, 20, rl.White)
+	rl.DrawText("nº Itens: "+strconv.Itoa(int(c.fase.NumItens)), 20, 80, 20, rl.White)
 
 	rl.EndDrawing()
 }

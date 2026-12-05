@@ -23,8 +23,8 @@ type Posicionavel interface {
 type Colidivel interface {
 	Posicao() rl.Vector2
 	AreaColisao() rl.Rectangle
-	ChecarColisao(alvo Colidivel) bool
-	Reacao()
+	ChecarColisao(alvo *Jogador) bool
+	Reacao(alvo *Jogador)
 }
 
 type Movel interface {

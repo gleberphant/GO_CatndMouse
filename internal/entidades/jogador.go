@@ -4,6 +4,7 @@ import rl "github.com/gen2brain/raylib-go/raylib"
 
 type Jogador struct {
 	Personagem
+	Pontos int
 }
 
 func NovoJogador() *Jogador {
@@ -17,6 +18,7 @@ func NovoJogador() *Jogador {
 			},
 			rl.Blue,
 		),
+		Pontos: 0,
 	}
 }
 

@@ -2,6 +2,7 @@ package entidades
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
+
 	"github.com/gleberphant/go-cat-and-mouse/internal/sprites"
 )
 
@@ -25,7 +26,7 @@ func (o *objeto) Posicao() rl.Vector2 {
 	return rl.Vector2{X: o.Box.X, Y: o.Box.Y}
 }
 
-func (o *objeto) ChecarColisao(alvo Colidivel) bool {
+func (o *objeto) ChecarColisao(alvo *Jogador) bool {
 
 	return rl.CheckCollisionCircles(
 		alvo.Posicao(),
@@ -35,8 +36,8 @@ func (o *objeto) ChecarColisao(alvo Colidivel) bool {
 
 }
 
-func (o *objeto) Reacao() {
-	o.Morto = true
+func (o *objeto) Reacao(alvo *Jogador) {
+
 }
 
 func (o *objeto) Atualizar() {}

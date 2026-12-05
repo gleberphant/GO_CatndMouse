@@ -15,6 +15,11 @@ func NovoItem(box rl.Rectangle) *Item {
 		},
 	}
 }
+func (i *Item) Reacao(alvo *Jogador) {
+	i.Morto = true
+	alvo.Pontos++
+
+}
 
 func (i *Item) Desenhar() {
 
