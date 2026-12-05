@@ -47,6 +47,7 @@ func (c *cenaJogo) Carregar() error {
 		float32(rl.GetRandomValue(0, 800)),
 	)
 
+	c.jogador.Pontos = c.progresso.Pontuacao
 	c.camera.Target = c.jogador.Posicao()
 
 	c.dt.Vitoria = false
@@ -126,6 +127,7 @@ func (c *cenaJogo) AtualizacaoEntidades() {
 	if c.vitoria {
 		c.dt.Vitoria = true
 		c.dt.ProximoTipo = GAMEOVER
+		c.progresso.Pontuacao = c.jogador.Pontos
 		c.progresso.NivelAtual++
 		c.sairDaCena = true
 		return
