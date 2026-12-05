@@ -25,10 +25,10 @@ func (c *base) Carregar() error {
 }
 
 func (c *base) Descarregar() error {
-	// for rl.GetKeyPressed() != 0 {
-	// }
-	// for rl.GetCharPressed() != 0 {
-	// }
+	for rl.GetKeyPressed() != 0 {
+	}
+	for rl.GetCharPressed() != 0 {
+	}
 
 	// for rl.IsKeyDown(rl.KeyEnter) {
 	// }
