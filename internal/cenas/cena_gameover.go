@@ -12,13 +12,15 @@ type cenaGameOver struct {
 func novaCenaGameOver(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
 	var cor rl.Color
 
-	if dt.Vitoria {
+	switch dt.Vitoria {
+	case true:
 		cor = rl.DarkGreen
 		dt.ProximoTipo = JOGO
 
-	} else {
+	case false:
 		cor = rl.Red
 		dt.ProximoTipo = MENU
+		progresso.NivelAtual = 0
 	}
 
 	return &cenaGameOver{
@@ -30,6 +32,22 @@ func novaCenaGameOver(gc *config.GameConfig, dt *DadosTransicao, progresso *conf
 			progresso:  progresso,
 			sairDaCena: false,
 		},
+	}
+}
+
+func (c *cenaGameOver) ControleEntradas() {
+
+	if rl.WindowShouldClose() || rl.IsKeyPressed(rl.KeyEscape) {
+		c.sairDaCena = true
+		c.dt.ProximoTipo = SAIR
+	}
+
+	//debug proxima cena
+	if rl.IsKeyPressed(rl.KeyEnter) {
+
+		c.sairDaCena = true
+		rl.TraceLog(rl.LogDebug, "Proxima Cena %s: ", c.dt.ProximoTipo.String())
+
 	}
 }
 

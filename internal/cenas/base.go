@@ -25,6 +25,14 @@ func (c *base) Carregar() error {
 }
 
 func (c *base) Descarregar() error {
+	for rl.GetKeyPressed() != 0 {
+	}
+	for rl.GetCharPressed() != 0 {
+	}
+
+	for rl.IsKeyDown(rl.KeyEnter) {
+	}
+
 	return nil
 }
 
@@ -33,6 +41,8 @@ func (c *base) DeveSairDaCena() bool {
 }
 
 func (c *base) ProximaCenaTipo() CenaTipo {
+	rl.WaitTime(0.1)
+	rl.PollInputEvents()
 	return c.dt.ProximoTipo
 }
 
@@ -53,6 +63,7 @@ func (c *base) ControleEntradas() {
 
 	}
 }
+
 func (c *base) AtualizacaoEntidades() {
 
 }

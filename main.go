@@ -43,7 +43,7 @@ func main() {
 	}
 
 	if gc.Debug {
-		dt.ProximoTipo = cenas.JOGO
+		dt.ProximoTipo = cenas.MENU
 	}
 
 	// execute o loop enquanto a proxima cena não for SAIR ou nil

@@ -11,9 +11,8 @@ import (
 
 type cenaJogo struct {
 	base
-	jogador *entidades.Jogador
-	fase    *fases.Fase
-
+	jogador   *entidades.Jogador
+	fase      *fases.Fase
 	continuar bool
 	vitoria   bool
 	tela      func()
@@ -59,10 +58,13 @@ func (c *cenaJogo) Carregar() error {
 }
 
 func (c *cenaJogo) Descarregar() error {
+	err := c.base.Descarregar()
+
 	rl.TraceLog(rl.LogDebug, "Descarregar fase ")
 	c.fase.LimparDados()
 	c.fase = nil
-	return nil
+
+	return err
 }
 
 func (c *cenaJogo) ControleEntradas() {
@@ -118,6 +120,7 @@ func (c *cenaJogo) AtualizacaoEntidades() {
 	if c.jogador.Morto {
 		c.dt.Vitoria = false
 		c.dt.ProximoTipo = GAMEOVER
+		c.progresso.NivelAtual = 0
 		c.sairDaCena = true
 		return
 	}

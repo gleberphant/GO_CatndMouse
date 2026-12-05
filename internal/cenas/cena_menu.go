@@ -5,8 +5,23 @@ import (
 	"github.com/gleberphant/go-cat-and-mouse/internal/config"
 )
 
+const (
+	opcaoJogar int = iota
+	opcaoSalvar
+	opcaoSair
+)
+
+type opcaoMenu struct {
+	texto      string
+	habilitado bool
+	funcao     func()
+}
+
 type cenaMenu struct {
 	base
+	opcoes     []opcaoMenu
+	indexOpcao int
+	executar   func()
 }
 
 func novaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
@@ -19,6 +34,63 @@ func novaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 			dt:        dt,
 			progresso: progresso,
 		},
+		executar:   nil,
+		indexOpcao: 0,
+	}
+}
+
+func (c *cenaMenu) Carregar() error {
+
+	c.opcoes = []opcaoMenu{
+		opcaoJogar: {texto: "JOGAR", habilitado: true, funcao: func() {
+			c.sairDaCena = true
+			c.dt.ProximoTipo = JOGO
+		}},
+		opcaoSalvar: {texto: "SALVAR", habilitado: true, funcao: func() {
+			c.sairDaCena = true
+			c.dt.ProximoTipo = GAMEOVER
+		}},
+		opcaoSair: {texto: "SAIR", habilitado: true, funcao: func() {
+			c.sairDaCena = true
+			c.dt.ProximoTipo = SAIR
+		}}}
+
+	return nil
+}
+func (c *cenaMenu) ControleEntradas() {
+
+	if rl.IsKeyPressed(rl.KeyUp) {
+		c.indexOpcao--
+		if c.indexOpcao < 0 {
+			c.indexOpcao = len(c.opcoes) - 1
+		}
+
+	}
+
+	if rl.IsKeyPressed(rl.KeyDown) {
+		c.indexOpcao++
+		if c.indexOpcao > len(c.opcoes)-1 {
+			c.indexOpcao = 0
+		}
+
+	}
+
+	if rl.IsKeyPressed(rl.KeyEnter) {
+		c.executar = c.opcoes[c.indexOpcao].funcao
+	}
+
+	if rl.IsKeyPressed(rl.KeyEscape) || rl.WindowShouldClose() {
+
+		c.executar = c.opcoes[opcaoSair].funcao
+
+	}
+
+}
+
+func (c *cenaMenu) AtualizacaoEntidades() {
+
+	if c.executar != nil {
+		c.executar()
 	}
 }
 
@@ -27,8 +99,7 @@ func (c *cenaMenu) DesenhoCena() {
 	rl.BeginDrawing()
 	rl.ClearBackground(c.corFundo)
 	rl.DrawText("CENA :"+c.cenaTipo.String()+" ", 20, 100, 60, rl.White)
-	rl.DrawText("[ENTER]  = próxima cena ", 20, 260, 40, rl.White)
-	rl.DrawText("[ESC]    = sair", 20, 300, 40, rl.White)
+	rl.DrawText(" [ "+c.opcoes[c.indexOpcao].texto+" ] ", 30, 260, 40, rl.White)
 	rl.EndDrawing()
 
 }
