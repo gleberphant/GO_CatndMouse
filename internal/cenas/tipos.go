@@ -1,5 +1,6 @@
 package cenas
 
+type comando func()
 type DadosTransicao struct {
 	ProximoTipo CenaTipo
 	Vitoria     bool

@@ -19,12 +19,12 @@ func main() {
 
 	// inicializa raylib
 	rl.SetTraceLogLevel(rl.LogDebug)
-	rl.TraceLog(rl.LogDebug, "INICIANDO RAYLIB \n")
+	rl.TraceLog(rl.LogDebug, "main(): INICIANDO RAYLIB ")
 	rl.InitWindow(int32(gc.LarguraTela), int32(gc.AlturaTela), "GO CAT AND MOUSE")
 	rl.SetTargetFPS(30)
 
 	defer func() {
-		rl.TraceLog(rl.LogDebug, "\n DESCARREGAR RAYLIB \n")
+		rl.TraceLog(rl.LogDebug, "main(): DESCARREGAR RAYLIB ")
 		rl.CloseWindow()
 	}()
 
@@ -35,7 +35,7 @@ func main() {
 	}
 
 	// CARREGAR loop da aplicação
-	rl.TraceLog(rl.LogDebug, "\n CARREGAR MOTOR DE CENAS \n")
+	rl.TraceLog(rl.LogDebug, "main(): CARREGAR MOTOR DE CENAS \n")
 
 	var dt = cenas.DadosTransicao{
 		ProximoTipo: cenas.INTRO,
@@ -47,11 +47,11 @@ func main() {
 	}
 
 	// execute o loop enquanto a proxima cena não for SAIR ou nil
-	rl.TraceLog(rl.LogDebug, "\n EXECUTAR MOTOR DE CENAS \n")
+	rl.TraceLog(rl.LogDebug, "main(): EXECUTAR MOTOR DE CENAS \n")
 	for dt.ProximoTipo != cenas.SAIR {
 
 		// fabricar a cena
-		rl.TraceLog(rl.LogDebug, "-- Fabricando Cena : [%s]", dt.ProximoTipo)
+		rl.TraceLog(rl.LogDebug, "main()for(): - Fabricando Cena : [%s]", dt.ProximoTipo)
 		cenaAtual, err := cenas.FabricarCena(&gc, &dt, &progresso)
 		if err != nil {
 			rl.TraceLog(rl.LogError, "Erro Fabricar ao Cena: [%s]", err.Error())
@@ -61,21 +61,21 @@ func main() {
 		// executar a centa
 		dt.ProximoTipo, err = func(cena cenas.ICena) (cenas.CenaTipo, error) {
 
-			rl.TraceLog(rl.LogDebug, "-- Carregar Cena ")
+			rl.TraceLog(rl.LogDebug, "main()for()func(): - Carregar Cena %T", cena)
 			err = cena.Carregar()
 			if err != nil {
 				return cenas.SAIR, err
 			}
 
 			defer func() {
-				rl.TraceLog(rl.LogDebug, "-- Descarregar Cena ")
+				rl.TraceLog(rl.LogDebug, "main()for()func(): Descarregar Cena %T", cena)
 				err = cena.Descarregar()
 				if err != nil {
 					rl.TraceLog(rl.LogError, "Erro ao descarregar cena : %v", err)
 				}
 			}()
 
-			rl.TraceLog(rl.LogDebug, "-- Executar Cena ")
+			rl.TraceLog(rl.LogDebug, "main()for()func(): Executar Cena ")
 
 			for !cena.DeveSairDaCena() {
 

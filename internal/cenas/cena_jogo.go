@@ -11,12 +11,13 @@ import (
 
 type cenaJogo struct {
 	base
-	jogador *entidades.Jogador
-	fase    *fases.Fase
-	vitoria bool
-	derrota bool
-	tela    func()
-	camera  rl.Camera2D
+	jogador  *entidades.Jogador
+	fase     *fases.Fase
+	vitoria  bool
+	derrota  bool
+	tela     func()
+	camera   rl.Camera2D
+	comandos []comando
 }
 
 func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
@@ -60,7 +61,7 @@ func (c *cenaJogo) Carregar() error {
 func (c *cenaJogo) Descarregar() error {
 	err := c.base.Descarregar()
 
-	rl.TraceLog(rl.LogDebug, "Descarregar fase ")
+	rl.TraceLog(rl.LogDebug, "[Descarregar fase]")
 	c.fase.LimparDados()
 	c.fase = nil
 
@@ -83,17 +84,21 @@ func (c *cenaJogo) ControleEntradas() {
 	}
 
 	if rl.IsKeyDown(rl.KeyW) {
-		c.jogador.Mover(entidades.CIMA)
+		c.comandos = append(c.comandos,
+			func() { c.jogador.Mover(entidades.CIMA) })
 	}
 	if rl.IsKeyDown(rl.KeyS) {
-		c.jogador.Mover(entidades.BAIXO)
+		c.comandos = append(c.comandos,
+			func() { c.jogador.Mover(entidades.BAIXO) })
 	}
 	if rl.IsKeyDown(rl.KeyA) {
-		c.jogador.Mover(entidades.ESQUERDA)
+		c.comandos = append(c.comandos,
+			func() { c.jogador.Mover(entidades.ESQUERDA) })
 	}
 
 	if rl.IsKeyDown(rl.KeyD) {
-		c.jogador.Mover(entidades.DIREITA)
+		c.comandos = append(c.comandos,
+			func() { c.jogador.Mover(entidades.DIREITA) })
 	}
 
 	// controle da cmaera
@@ -114,6 +119,11 @@ func (c *cenaJogo) AtualizacaoEntidades() {
 	if c.pause {
 		return
 	}
+
+	for i := range c.comandos {
+		c.comandos[i]()
+	}
+	c.comandos = c.comandos[:0]
 
 	//se  checar condições de derrota
 	if c.derrota {

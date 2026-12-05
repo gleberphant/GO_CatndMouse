@@ -21,7 +21,7 @@ type cenaMenu struct {
 	base
 	opcoes     []opcaoMenu
 	indexOpcao int
-	executar   func()
+	executar   comando
 }
 
 func novaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
@@ -42,21 +42,35 @@ func novaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 func (c *cenaMenu) Carregar() error {
 
 	c.opcoes = []opcaoMenu{
-		opcaoJogar: {texto: "JOGAR", valido: true, funcao: func() {
-			c.sairDaCena = true
-			c.dt.ProximoTipo = JOGO
-		}},
-		opcaoSalvar: {texto: "SALVAR", valido: false, funcao: func() {
-			c.sairDaCena = true
-			c.dt.ProximoTipo = MENU
-		}},
-		opcaoSair: {texto: "SAIR", valido: true, funcao: func() {
-			c.sairDaCena = true
-			c.dt.ProximoTipo = SAIR
-		}}}
+		opcaoJogar: {
+			texto:  "JOGAR",
+			valido: true,
+			funcao: func() {
+				c.sairDaCena = true
+				c.dt.ProximoTipo = JOGO
+			}},
+		opcaoSalvar: {
+			texto:  "SALVAR",
+			valido: false,
+			funcao: func() {
+				c.sairDaCena = true
+				c.dt.ProximoTipo = MENU
+			}},
+		opcaoSair: {
+			texto:  "SAIR",
+			valido: true,
+			funcao: func() {
+				c.sairDaCena = true
+				c.dt.ProximoTipo = SAIR
+			}}}
 
 	return nil
 }
+
+func (c *cenaMenu) Descarregar() error {
+	return nil
+}
+
 func (c *cenaMenu) ControleEntradas() {
 
 	if rl.IsKeyPressed(rl.KeyUp) {
