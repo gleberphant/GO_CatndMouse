@@ -4,7 +4,8 @@
 [x] implementar acoes : .1. pegar itens/queijo .2. morrer se tocar no  inimigo/gato
 [x] passar pontuação entre uma fase e outra
 [x] implementar vidas;
-[] implementar barra de fome; qndo anda o rato passa fome
+[x] implementar barra de fome; qndo anda o rato passa fome
+[x] implementar inteligencia inimigos: descansando, patrulhando e perseguindo
 [] desenhar sprite ao inves de geometricos
 [] desenhar mapa
 [] carregar mapa de arquivo
@@ -20,7 +21,9 @@ quando come ele recupera fome e ganha pontos
 # projeto
 
 ## Etapa 1 — Fechar o núcleo jogável (curto prazo)
+
 * Barra de Fome (do seu todo.md): desce mais rápido andando (e bem devagar parado); comer queijo recupera fome; se chegar a 0, o rato perde vida periodicamente ou fica lento.
+
 * Reativar o Tilemap (.tmj/.tsj em resources/) + colisão separada por eixo (X e Y): para o rato deslizar nas paredes do labirinto em vez de travar.
 * IA básica dos Gatos (Strategy):
 Patrulhando: anda pelos corredores e muda de direção ao bater em parede.

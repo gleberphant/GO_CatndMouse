@@ -2,7 +2,50 @@ package entidades
 
 import rl "github.com/gen2brain/raylib-go/raylib"
 
+const (
+	CIMA int8 = iota
+	BAIXO
+	ESQUERDA
+	DIREITA
+)
+
 type ComportamentoIA func(gato *Inimigo, alvo rl.Vector2, dt float32)
+
+type Estado struct {
+	Tempo float32
+	Cor   rl.Color
+}
+
+var CorEstados = []rl.Color{
+	INVENCIVEL: rl.Yellow,
+	FOME:       rl.Red,
+	FRACO:      rl.White,
+	ARMADURA:   rl.Blue,
+}
+
+type EstadoTipo int
+
+const (
+	INVENCIVEL EstadoTipo = iota
+	FOME
+	FRACO
+	ARMADURA
+)
+
+func (e EstadoTipo) String() string {
+	switch e {
+	case INVENCIVEL:
+		return "INVENCIVEL"
+	case FOME:
+		return "FOME"
+	case FRACO:
+		return "FRACO" // sofre dano dobrado
+	case ARMADURA:
+		return "ARMADURA" // sofre dano metade
+	default:
+		return "desconhecido"
+	}
+}
 
 type IObjeto interface {
 	Desenhavel

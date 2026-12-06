@@ -16,6 +16,7 @@ func (i *Inimigo) Reacao(alvo IPersonagem) {
 }
 
 func (i *Inimigo) Desenhar() {
+	i.Personagem.Desenhar()
 	rl.DrawRectangle(i.Box.ToInt32().X-(i.Box.ToInt32().Width/2), i.Box.ToInt32().Y-(i.Box.ToInt32().Height/2), i.Box.ToInt32().Width, i.Box.ToInt32().Height, i.cor)
 	//i.objeto.Desenhar()
 	//o.sprite.Draw(o.box)

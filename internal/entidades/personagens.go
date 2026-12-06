@@ -1,17 +1,18 @@
 package entidades
 
 import (
+	"fmt"
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-const (
-	CIMA int8 = iota
-	BAIXO
-	ESQUERDA
-	DIREITA
-)
+// var estados = map[EstadoTipo]float32{
+// 	INVENCIVEL: 0.0,
+// 	FOME:       0.0,
+// 	FRACO:      0.0,
+// 	ARMADURA:   0.0,
+// }
 
 type Personagem struct {
 	objeto
@@ -26,10 +27,10 @@ type Personagem struct {
 	posicaoAnterior rl.Vector2
 	posicaoProxima  rl.Vector2
 
-	Vidas           int
-	dano            int
-	invencivel      bool
-	tempoInvencível float32
+	Vidas int
+	dano  int
+
+	estados []float32
 }
 
 func NovoPersonagem(box rl.Rectangle, cor rl.Color) *Personagem {
@@ -43,8 +44,13 @@ func NovoPersonagem(box rl.Rectangle, cor rl.Color) *Personagem {
 		posicaoAnterior: rl.Vector2{X: box.X, Y: box.Y},
 		Vidas:           3,
 		Velocidade:      220,
-		invencivel:      false,
 		dano:            1,
+		estados: []float32{
+			INVENCIVEL: -1,
+			FOME:       100,
+			FRACO:      -1,
+			ARMADURA:   -1,
+		},
 	}
 }
 
@@ -53,20 +59,18 @@ func (o *Personagem) CausarDano(alvo IPersonagem) {
 }
 
 func (o *Personagem) SofrerDano(dano int) {
-	if o.invencivel {
+
+	if o.estados[INVENCIVEL] > 0 {
 		return
 	}
-	o.Vidas -= min(o.Vidas, dano)
 
-	rl.TraceLog(rl.LogDebug, "Sofreu dano %T > %d", o, dano)
-
-	o.invencivel = true
-	o.tempoInvencível = 2.0
+	o.Vidas = max(0, o.Vidas-dano)
+	o.estados[INVENCIVEL] = 2.0
 
 }
 
 func (o *Personagem) AumentarVida() {
-	o.Vidas++
+	o.Vidas = min(o.Vidas+1, 10)
 }
 func (o *Personagem) GanharPonto() {
 
@@ -79,7 +83,7 @@ func (o *Personagem) SetPosicao(posX float32, posY float32) {
 }
 
 func (o *Personagem) Mover(direcao int8) {
-	o.MoverBool = true
+
 	switch direcao {
 	case CIMA:
 		o.Direcao.Y -= 1
@@ -94,42 +98,87 @@ func (o *Personagem) Mover(direcao int8) {
 		o.Direcao.X += 1
 
 	}
-
+	if o.Direcao.X != 0 || o.Direcao.Y != 0 {
+		o.MoverBool = true
+	}
 }
 
 func (o *Personagem) Atualizar() {
 
-	// diminuir o coold down da invencilibildiade
-	if o.invencivel {
-		o.tempoInvencível -= rl.GetFrameTime()
-		if o.tempoInvencível < 0 {
-			o.invencivel = false
-		}
+	frameTime := rl.GetFrameTime()
+
+	gastoCalorico := 1
+
+	if o.MoverBool {
+		gastoCalorico += 2
 
 	}
 
+	// diminuir o coold down de todos estados. e remover quando chegar a zero
+	for t := range o.estados {
+
+		switch EstadoTipo(t) {
+		case FOME:
+
+			o.estados[FOME] = max(
+				0,
+				o.estados[FOME]-float32(gastoCalorico)*frameTime,
+			)
+
+		default:
+			if o.estados[t] > 0 {
+				o.estados[t] -= 1 * frameTime
+			}
+		}
+	}
+
 	if o.Vidas < 1 {
-		rl.TraceLog(rl.LogDebug, "morreu %T", o)
 		o.Morto = true
 	}
 
 	o.AnguloDirecao = math.Atan2(float64(o.Direcao.X), float64(o.Direcao.Y))
 
-	if o.Direcao.X != 0 || o.Direcao.Y != 0 {
+	if o.MoverBool {
 		// calcula angulo direção
-
 		o.posicaoAnterior.X = o.Box.X
 		o.posicaoAnterior.Y = o.Box.Y
 
-		o.Box.X += float32(o.Velocidade*math.Sin(o.AnguloDirecao)) * rl.GetFrameTime()
-		o.Box.Y += float32(o.Velocidade*math.Cos(o.AnguloDirecao)) * rl.GetFrameTime()
+		o.Box.X += float32(o.Velocidade*math.Sin(o.AnguloDirecao)) * frameTime
+		o.Box.Y += float32(o.Velocidade*math.Cos(o.AnguloDirecao)) * frameTime
 
 		o.Direcao.X = 0
 		o.Direcao.Y = 0
+		o.MoverBool = false
 	}
 
-	o.MoverBool = false
+}
 
+func (o *Personagem) Desenhar() {
+	var ordem uint8 = 1
+	for index, tempo := range o.estados {
+
+		if tempo < 0 {
+			continue
+		}
+
+		if EstadoTipo(index) == FOME && tempo > 80 {
+			continue
+
+		}
+
+		rl.DrawText(
+			fmt.Sprintf("%s %02.02f", EstadoTipo(index), tempo),
+			o.Box.ToInt32().X-o.Box.ToInt32().Width, o.Box.ToInt32().Y-o.Box.ToInt32().Height-int32(ordem*16),
+			10,
+			CorEstados[index])
+
+		rl.DrawCircleLines(
+			o.Box.ToInt32().X,
+			o.Box.ToInt32().Y,
+			o.Box.Width+(float32(ordem)*2),
+			CorEstados[index])
+		ordem++
+	}
 }
 
 // const (

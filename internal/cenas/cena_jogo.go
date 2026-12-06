@@ -90,12 +90,16 @@ func (c *cenaJogo) ControleEntradas() {
 	c.base.ControleEntradas()
 
 	// simula vitoria para debug
-	if rl.IsKeyPressed(rl.KeyBackspace) && c.gc.Debug {
-		rl.TraceLog(rl.LogDebug, "VITORIA !! Proxima Fase >> ")
-		c.pause = false
-		c.vitoria = true
-		return
-
+	if c.gc.Debug {
+		if rl.IsKeyPressed(rl.KeyBackspace) {
+			rl.TraceLog(rl.LogDebug, "VITORIA !! Proxima Fase >> ")
+			c.pause = false
+			c.vitoria = true
+			return
+		}
+		if rl.IsKeyPressed(rl.KeyOne) {
+			c.jogador.GanharPonto()
+		}
 	}
 
 	if rl.IsKeyPressed(rl.KeyP) {
@@ -209,9 +213,8 @@ func (c *cenaJogo) desenhaInterfaceHUD() {
 	// parte da interface hud
 
 	rl.DrawText(fmt.Sprintf("Nivel: %02d", c.progresso.NivelAtual), 20, 20, 20, rl.White)
-	rl.DrawText(fmt.Sprintf("Pontuação: %02d", c.jogador.Pontos), 20, 40, 20, rl.White)
-	rl.DrawText(fmt.Sprintf("Itens restantes:  %02d", c.fase.NumItens), 20, 60, 20, rl.White)
-	rl.DrawText(fmt.Sprintf("Vidas: %s", strings.Repeat(" * ", max(0, c.jogador.Vidas))), 20, 80, 20, rl.White)
+	rl.DrawText(fmt.Sprintf("Pontuação: %02d  Itens restantes:  %02d", c.jogador.Pontos, c.fase.NumItens), 20, 40, 20, rl.White)
+	rl.DrawText(fmt.Sprintf("| Vidas: %-12s | Fome: %02d |", strings.Repeat("[*]", max(0, c.jogador.Vidas)), c.jogador.Fome()), 20, 80, 20, rl.White)
 
 }
 
