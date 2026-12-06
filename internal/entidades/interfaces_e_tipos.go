@@ -2,11 +2,13 @@ package entidades
 
 import rl "github.com/gen2brain/raylib-go/raylib"
 
+//TIPOS DE COMANDOS DAS ENTIDADES
 const (
 	CIMA int8 = iota
 	BAIXO
 	ESQUERDA
 	DIREITA
+	ACAO
 )
 
 type ComportamentoIA func(gato *Inimigo, alvo rl.Vector2, dt float32)
@@ -47,56 +49,38 @@ func (e EstadoTipo) String() string {
 	}
 }
 
-type IObjeto interface {
-	Desenhavel
-	Posicionavel
-	Colidivel
-	Movel
-}
-
-type Desenhavel interface {
+type IDesenhavel interface {
+	Posicao() rl.Vector2
+	SetPosicao(posX, posY float32)
 	Desenhar()
 	Sombra()
 }
-
-type Posicionavel interface {
-	Posicao() rl.Vector2
-	SetPosicao(posX, posY float32)
-	Atualizar()
-}
-
-type Colidivel interface {
-	Posicao() rl.Vector2
+type IObjeto interface {
+	IDesenhavel
 	AreaColisao() rl.Rectangle
-	ChecarColisao(alvo Colidivel) bool
+	ChecarColisao(alvo IObjeto) bool
 	Reacao(alvo IPersonagem)
-}
-
-type Movel interface {
-	Mover(int8)
 	Atualizar()
 }
+
 type IPersonagem interface {
-	Colidivel
-	CausarDano(alvo IPersonagem)
+	IObjeto
 	SofrerDano(dano int)
 	AumentarVida()
 	GanharPonto()
+	Controle(int8)
 }
 
 // para checar se as interfaces estao implementadas
 var (
-	_ Desenhavel   = (*Jogador)(nil)
-	_ Movel        = (*Jogador)(nil)
-	_ Posicionavel = (*Jogador)(nil)
-	_ Colidivel    = (*Jogador)(nil)
+	_ IDesenhavel = (*Jogador)(nil)
+	_ IObjeto     = (*Jogador)(nil)
+	_ IPersonagem = (*Jogador)(nil)
 
-	_ Desenhavel   = (*Inimigo)(nil)
-	_ Movel        = (*Inimigo)(nil)
-	_ Posicionavel = (*Inimigo)(nil)
-	_ Colidivel    = (*Inimigo)(nil)
+	_ IDesenhavel = (*Inimigo)(nil)
+	_ IObjeto     = (*Inimigo)(nil)
+	_ IPersonagem = (*Inimigo)(nil)
 
-	_ Desenhavel   = (*Item)(nil)
-	_ Posicionavel = (*Item)(nil)
-	_ Colidivel    = (*Item)(nil)
+	_ IDesenhavel = (*Item)(nil)
+	_ IObjeto     = (*Item)(nil)
 )

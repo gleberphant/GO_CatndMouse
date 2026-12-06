@@ -5,7 +5,7 @@
 [x] passar pontuação entre uma fase e outra
 [x] implementar vidas;
 [x] implementar barra de fome; qndo anda o rato passa fome
-[x] implementar inteligencia inimigos: descansando, patrulhando e perseguindo
+[] implementar inteligencia inimigos: descansando, patrulhando e perseguindo
 [] desenhar sprite ao inves de geometricos
 [] desenhar mapa
 [] carregar mapa de arquivo
@@ -30,13 +30,17 @@ Patrulhando: anda pelos corredores e muda de direção ao bater em parede.
 Perseguindo: se o rato entrar no campo de visão do gato, ele acelera e persegue por alguns segundos.
 * Sprites animados usando o sprite.go (adicionar um acumulador de tempo com rl.GetFrameTime() para trocar currentFrame e rotacionar pela direção do movimento).
 * Save/Load em JSON conectado ao botão SALVAR e CONTINUAR do menu (com opção [M] Voltar ao Menu na tela de Pause).
+
 ## Etapa 2 — Mecânicas que valorizam seu diferencial de "Visão + Vultos" (médio prazo)
 * Correr (Shift) vs. Furtivo: correr dá velocidade extra para escapar, mas consome o dobro de fome e gera um círculo de "barulho" que atrai gatos próximos.
+
 * Tocas de Rato (Safe Zones): buracos espalhados pelo mapa onde gatos não entram — ótimo para despistar uma perseguição, mas a fome impede o jogador de ficar escondido para sempre.
+
 * Variedade de itens e perigos:
 * * Queijo Dourado: vale mais pontos e enche a fome toda.
 * * Queijo Estragado / Ratoeira: armadilhas no mapa que dão dano ou lentidão.
 * * Pimenta / Café: boost temporário de velocidade e aumento do raio de visão!
+
 ## Etapa 3 — "Game Feel" / Polimento (faz o jogo parecer completo)
 * Efeitos sonoros e música (rl.InitAudioDevice, rl.LoadSound): mordida no queijo, miado de alerta quando o gato avista o rato, dano e música de fundo.
 * Feedback visual ("juice"):

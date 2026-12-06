@@ -22,7 +22,7 @@ func NovaFase() *Fase {
 	}
 }
 
-func (f *Fase) CarregarFase(nivel int) error {
+func (f *Fase) Carregar(nivel int) error {
 
 	//var posicoes [][]rl.Vector2
 	var listaPosicoesInimigos, listaPosicoesItens []rl.Vector2
@@ -93,14 +93,14 @@ func (f *Fase) ChecarColisoes(ator entidades.IPersonagem) {
 }
 func (f *Fase) Atualizar() {
 
-	for i := f.NumInimigos - 1; i >= 0; i-- {
+	for i := len(f.inimigos) - 1; i >= 0; i-- {
 
 		inimigo := f.inimigos[i]
 
 		inimigo.Atualizar()
 
 		if inimigo.Morto {
-			ultimo := f.NumInimigos - 1
+			ultimo := len(f.inimigos) - 1
 			f.inimigos[i] = f.inimigos[ultimo]
 			f.inimigos[ultimo] = nil
 			f.inimigos = f.inimigos[:ultimo]
@@ -110,21 +110,17 @@ func (f *Fase) Atualizar() {
 
 	}
 
-	for i := f.NumItens - 1; i >= 0; i-- {
+	for i := len(f.itens) - 1; i >= 0; i-- {
 
 		item := f.itens[i]
 
 		item.Atualizar()
 
 		if item.Morto {
-
 			ultimo := len(f.itens) - 1
-
 			f.itens[i] = f.itens[ultimo]
 			f.itens[ultimo] = nil
-
 			f.itens = f.itens[:ultimo]
-
 			f.NumItens = len(f.itens)
 			continue
 		}
@@ -132,6 +128,67 @@ func (f *Fase) Atualizar() {
 	}
 
 }
+
+func (f *Fase) Desenhar(camera rl.Camera2D, raioVisao float32) {
+
+	camRect := rl.Rectangle{
+		X:      camera.Target.X - camera.Offset.X,
+		Y:      camera.Target.Y - camera.Offset.Y,
+		Width:  camera.Offset.X * 2,
+		Height: camera.Offset.Y * 2,
+	}
+
+	centroVisao := rl.Vector2{
+		X: camera.Target.X,
+		Y: camera.Target.Y,
+	}
+
+	for i := range f.inimigos {
+
+		pos := f.inimigos[i].Posicao()
+
+		// verifica se esta fora do campo de visão da camera ; fora da camera; não desenha
+		if !rl.CheckCollisionPointRec(pos, camRect) {
+			// rl.DrawCircleLines(int32(pos.X), int32(pos.Y), 8, rl.Gray) // vulto para teste
+			continue
+		}
+
+		// verifica agora se esta dentro da visão do jogador; senao desenha o vulto apenas
+		if !rl.CheckCollisionCircles(centroVisao, raioVisao, pos, 16) {
+			f.inimigos[i].Sombra()
+			continue
+
+		}
+
+		// se dentro da camera  e do campo visão do jogador desenha normel e continua loop
+		f.inimigos[i].Desenhar()
+
+	}
+
+	for i := range f.itens {
+
+		pos := f.itens[i].Posicao()
+
+		// verifica se esta fora do campo de visão da camera ; fora da camera; não desenha
+		if !rl.CheckCollisionPointRec(pos, camRect) {
+			continue
+		}
+
+		// verifica agora se esta dentro da visão do jogador; senao desenha o vulto apenas
+		if !rl.CheckCollisionCircles(centroVisao, raioVisao, pos, 16) {
+
+			f.itens[i].Sombra()
+			continue
+
+		}
+		// se dentro da camera  e do campo visão do jogador desenha normel e continua loop
+		f.itens[i].Desenhar()
+	}
+
+	f.mapa.Desenhar()
+
+}
+
 func (f *Fase) DebugMatarTodosItens() {
 	for i := range f.itens {
 		f.itens[i].Morto = true
@@ -142,80 +199,6 @@ func (f *Fase) DebugMatarTodosInimigos() {
 	for i := range f.inimigos {
 		f.inimigos[i].Morto = true
 	}
-}
-
-func (f *Fase) Desenhar(
-	camera rl.Camera2D,
-	raioVisaoJogador float32,
-	limitesX float32,
-	limitesY float32,
-) {
-
-	for i := range f.inimigos {
-
-		inimigo := f.inimigos[i]
-		pos := inimigo.Posicao()
-
-		// verifica se esta fora do campo de visão da camera
-		if pos.X < camera.Target.X-limitesX || // limite inferior
-			pos.X > camera.Target.X+limitesX || // limite superior
-			pos.Y < camera.Target.Y-limitesY || // limite inferior
-			pos.Y > camera.Target.Y+limitesY { // limite superior
-
-			// fora da camera; não desenha
-			rl.DrawCircleLines(int32(pos.X), int32(pos.Y), 8, rl.Yellow)
-			continue
-		}
-
-		// verifica agora se esta dentro da visão do jogador
-		if !rl.CheckCollisionCircles(rl.Vector2{X: camera.Target.X, Y: camera.Target.Y},
-			raioVisaoJogador,
-			pos,
-			16) {
-			// jogador não esta vendo; mas estas na camera, desenha o vulto apenas
-			inimigo.Sombra()
-			continue
-
-		}
-
-		// se jogador vendo e dentro da camera ; desenha normel e continua loop
-		inimigo.Desenhar()
-
-	}
-
-	for _, i := range f.itens {
-
-		pos := i.Posicao()
-
-		// verifica se esta fora do campo de visão da camera
-		if pos.X < camera.Target.X-limitesX || // limite inferior
-			pos.X > camera.Target.X+limitesX || // limite superior
-			pos.Y < camera.Target.Y-limitesY || // limite inferior
-			pos.Y > camera.Target.Y+limitesY { // limite superior
-
-			// fora da camera; não desenha
-			rl.DrawCircleLines(int32(pos.X), int32(pos.Y), 4, rl.Yellow)
-			continue
-		}
-
-		// verifica agora se esta dentro da visão do jogador
-		if !rl.CheckCollisionCircles(rl.Vector2{X: camera.Target.X, Y: camera.Target.Y},
-			raioVisaoJogador,
-			pos,
-			16) {
-			// jogador não esta vendo; mas estas na camera, desenha o vulto apenas
-
-			i.Sombra()
-
-			continue
-
-		}
-
-		i.Desenhar()
-	}
-
-	f.mapa.Desenhar()
-
 }
 
 // // TODO refatorar para simplificar carregamento de imagem do mapa

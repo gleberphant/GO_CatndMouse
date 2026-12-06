@@ -1,6 +1,22 @@
 package cenas
 
-type comando func()
+// tipos comandos
+const (
+	CIMA uint8 = iota
+	BAIXO
+	ESQUERDA
+	DIREITA
+	ACAO
+	ZOOM_IN
+	ZOOM_OUT
+)
+
+type Comando struct {
+	teclas  []int32
+	comando func()
+}
+
+// type comando func()
 type DadosTransicao struct {
 	ProximoTipo CenaTipo
 	Vitoria     bool

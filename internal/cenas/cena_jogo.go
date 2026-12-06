@@ -20,9 +20,12 @@ type cenaJogo struct {
 	vitoria bool
 	derrota bool
 	//tela       telaFunc
-	camera     rl.Camera2D
-	comandos   []comando
-	mapaTeclas map[int32]comando
+	camera   rl.Camera2D
+	comandos []func()
+
+	//mapaComandos map[uint8]comando
+	//mapaTeclas   map[int32]uint8
+	mapaComandos []Comando
 }
 
 func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
@@ -35,14 +38,14 @@ func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 			dt:        dt,
 			progresso: progresso,
 		},
-		jogador: entidades.NovoJogador(),
+		jogador: entidades.NovoJogador(rl.NewRectangle(0, 0, 16, 16)),
 		fase:    nil,
 		camera: rl.Camera2D{
 			Offset:   rl.Vector2{X: float32(gc.LarguraTela / 2), Y: float32(gc.AlturaTela / 2)},
 			Rotation: 0.0,
 			Zoom:     1.0,
 		},
-		comandos: make([]comando, 0, 10),
+		//comandos: make([]comando, 0, 10),
 	}
 }
 
@@ -60,16 +63,48 @@ func (c *cenaJogo) Carregar() error {
 	c.dt.Vitoria = false
 
 	c.fase = fases.NovaFase()
-	_ = c.fase.CarregarFase(c.progresso.NivelAtual)
+	_ = c.fase.Carregar(c.progresso.NivelAtual)
 
-	// mapear comandos
-	c.mapaTeclas = map[int32]comando{
-		rl.KeyW: func() { c.jogador.Mover(entidades.CIMA) },
-		rl.KeyS: func() { c.jogador.Mover(entidades.BAIXO) },
-		rl.KeyA: func() { c.jogador.Mover(entidades.ESQUERDA) },
-		rl.KeyD: func() { c.jogador.Mover(entidades.DIREITA) },
-		rl.KeyX: func() { c.camera.Zoom += 0.1 },
-		rl.KeyZ: func() { c.camera.Zoom = max(0.1, c.camera.Zoom-0.1) },
+	// todo: implementar mapeamento de teclas de arquivo de configuração
+	mapaTeclas := map[uint8][]int32{
+		CIMA:     {rl.KeyW, rl.KeyUp},
+		BAIXO:    {rl.KeyS, rl.KeyDown},
+		ESQUERDA: {rl.KeyA, rl.KeyLeft},
+		DIREITA:  {rl.KeyD, rl.KeyRight},
+		ACAO:     {rl.KeySpace},
+		ZOOM_IN:  {rl.KeyZ},
+		ZOOM_OUT: {rl.KeyX},
+	}
+
+	c.mapaComandos = []Comando{
+		CIMA: {
+			teclas:  mapaTeclas[CIMA],
+			comando: func() { c.jogador.Controle(entidades.CIMA) },
+		},
+		BAIXO: {
+			teclas:  mapaTeclas[BAIXO],
+			comando: func() { c.jogador.Controle(entidades.BAIXO) },
+		},
+		ESQUERDA: {
+			teclas:  mapaTeclas[ESQUERDA],
+			comando: func() { c.jogador.Controle(entidades.ESQUERDA) },
+		},
+		DIREITA: {
+			teclas:  mapaTeclas[DIREITA],
+			comando: func() { c.jogador.Controle(entidades.DIREITA) },
+		},
+		ACAO: {
+			teclas:  mapaTeclas[ACAO],
+			comando: func() {},
+		},
+		ZOOM_IN: {
+			teclas:  mapaTeclas[ZOOM_IN],
+			comando: func() { c.camera.Zoom += 0.1 },
+		},
+		ZOOM_OUT: {
+			teclas:  mapaTeclas[ZOOM_OUT],
+			comando: func() { c.camera.Zoom = max(0.1, c.camera.Zoom-0.1) },
+		},
 	}
 
 	return nil
@@ -100,24 +135,31 @@ func (c *cenaJogo) ControleEntradas() {
 		if rl.IsKeyPressed(rl.KeyOne) {
 			c.jogador.GanharPonto()
 		}
+		if rl.IsKeyPressed(rl.KeyTwo) {
+			c.jogador.SofrerDano(1)
+		}
+		if rl.IsKeyPressed(rl.KeyThree) {
+			c.jogador.Vidas++
+		}
 	}
 
-	if rl.IsKeyPressed(rl.KeyP) {
-		c.pause = !c.pause
-	}
-
+	// controle do pause
 	if c.pause {
 		return
 	}
 
-	for tecla, comando := range c.mapaTeclas {
-		if rl.IsKeyDown(tecla) {
-			c.comandos = append(c.comandos, comando)
+	for _, comando := range c.mapaComandos {
+		for _, tecla := range comando.teclas {
+			if rl.IsKeyDown(tecla) {
+				c.comandos = append(c.comandos, comando.comando)
+				break
+			}
 		}
+
 	}
 
 }
-func (c *cenaJogo) AtualizacaoEntidades() {
+func (c *cenaJogo) AtualizacaoCena() {
 
 	if c.pause {
 		return
@@ -191,15 +233,10 @@ func (c *cenaJogo) telaJogo() {
 	c.jogador.Desenhar()
 
 	// desenhar a fase e os inimigos
-	raioVisaoJogador := c.camera.Offset.X / 3
-
-	limitesX := c.camera.Offset.X - 50
-	limitesY := c.camera.Offset.Y - 50
-
-	c.fase.Desenhar(c.camera, raioVisaoJogador, limitesX, limitesY)
+	c.fase.Desenhar(c.camera, c.jogador.RaioVisao)
 	// debug
 	if c.gc.Debug {
-		c.debugCameraEVisao(raioVisaoJogador, limitesX, limitesY)
+		c.debugCameraEVisao(&c.camera, c.jogador.RaioVisao)
 	}
 
 	rl.EndMode2D()
@@ -218,22 +255,20 @@ func (c *cenaJogo) desenhaInterfaceHUD() {
 
 }
 
-func (c *cenaJogo) debugCameraEVisao(raioVisaoJogador float32,
-	limitesX float32,
-	limitesY float32) {
+func (c *cenaJogo) debugCameraEVisao(camera *rl.Camera2D, raioVisaoJogador float32) {
 	// desenha campo de visão jogador
 	rl.DrawCircleLines(
-		int32(c.camera.Target.X),
-		int32(c.camera.Target.Y),
+		int32(camera.Target.X),
+		int32(camera.Target.Y),
 		raioVisaoJogador,
 		rl.Red,
 	)
 	// desenha campo de visão da camera
 	rl.DrawRectangleLines(
-		int32(c.camera.Target.X-limitesX),
-		int32(c.camera.Target.Y-limitesY),
-		int32(limitesX)*2,
-		int32(limitesY)*2,
+		int32(camera.Target.X-c.camera.Offset.X+5),
+		int32(camera.Target.Y-c.camera.Offset.Y+5),
+		int32(c.camera.Offset.X-5)*2,
+		int32(c.camera.Offset.Y-5)*2,
 		rl.Red,
 	)
 }

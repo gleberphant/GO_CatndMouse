@@ -49,8 +49,8 @@ var dadosFase = map[int][][]rl.Vector2{
 			rl.Vector2{X: 200, Y: 520},
 		},
 		IndexItens: {
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))}, //itens
-
+			rl.Vector2{X: 520, Y: 200},
+			rl.Vector2{X: 200, Y: 100},
 		},
 	},
 	1: {

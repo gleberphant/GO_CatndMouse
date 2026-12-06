@@ -55,9 +55,13 @@ func (c *base) ControleEntradas() {
 		c.sairDaCena = true
 
 	}
+
+	if rl.IsKeyPressed(rl.KeyP) {
+		c.pause = !c.pause
+	}
 }
 
-func (c *base) AtualizacaoEntidades() {
+func (c *base) AtualizacaoCena() {
 
 }
 

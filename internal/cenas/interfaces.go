@@ -9,7 +9,7 @@ type ICena interface {
 
 	// metodo de execução da cena
 	ControleEntradas()
-	AtualizacaoEntidades()
+	AtualizacaoCena()
 	DesenhoCena()
 }
 

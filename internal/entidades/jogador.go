@@ -6,23 +6,30 @@ import (
 
 type Jogador struct {
 	Personagem
-	Pontos int
+	Pontos    int
+	RaioVisao float32
 }
 
-func NovoJogador() *Jogador {
+func NovoJogador(box rl.Rectangle) *Jogador {
 	return &Jogador{
 		Personagem: *NovoPersonagem(
-			rl.Rectangle{
-				X:      0,
-				Y:      0,
-				Width:  16,
-				Height: 16,
-			},
+			box,
 			rl.Blue,
+			nil,
 		),
+		Pontos:    0,
+		RaioVisao: 350,
 	}
 }
 
+// METODOS PROPRIOS
+func (j *Jogador) Fome() int {
+
+	return int(j.estados[FOME])
+
+}
+
+// sobrescreve metodos da interface IPERSONAGEM
 func (j *Jogador) GanharPonto() {
 	j.Pontos++
 	j.estados[FOME] = min(j.estados[FOME]+10, 100)
@@ -43,17 +50,5 @@ func (j *Jogador) Desenhar() {
 	rl.DrawCircle(j.Box.ToInt32().X, j.Box.ToInt32().Y, j.Box.Width, j.cor)
 	// j.objeto.Desenhar()
 	//o.sprite.Draw(o.box)
-
-}
-
-func (j *Jogador) Fome() int {
-
-	return int(j.estados[FOME])
-
-}
-
-func (j *Jogador) Sombra() {
-
-	rl.DrawCircleLines(j.Box.ToInt32().X, j.Box.ToInt32().Y, j.Box.Width, j.cor)
 
 }

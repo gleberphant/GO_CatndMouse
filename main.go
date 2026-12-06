@@ -21,7 +21,7 @@ func main() {
 	rl.SetTraceLogLevel(rl.LogDebug)
 	rl.TraceLog(rl.LogDebug, "main(): INICIANDO RAYLIB ")
 	rl.InitWindow(int32(gc.LarguraTela), int32(gc.AlturaTela), "GO CAT AND MOUSE")
-	rl.SetTargetFPS(30)
+	rl.SetTargetFPS(60)
 
 	defer func() {
 		rl.TraceLog(rl.LogDebug, "main(): DESCARREGAR RAYLIB ")
@@ -80,7 +80,7 @@ func main() {
 			for !cena.DeveSairDaCena() {
 
 				cena.ControleEntradas()
-				cena.AtualizacaoEntidades()
+				cena.AtualizacaoCena()
 				cena.DesenhoCena()
 
 			}

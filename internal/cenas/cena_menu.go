@@ -16,14 +16,14 @@ const (
 type opcaoMenu struct {
 	texto  string
 	valido bool
-	funcao comando
+	funcao func()
 }
 
 type cenaMenu struct {
 	base
 	opcoes     []opcaoMenu
 	indexOpcao int
-	executar   comando
+	executar   func()
 }
 
 func novaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
@@ -101,7 +101,7 @@ func (c *cenaMenu) ControleEntradas() {
 
 }
 
-func (c *cenaMenu) AtualizacaoEntidades() {
+func (c *cenaMenu) AtualizacaoCena() {
 
 	if c.executar != nil {
 		c.executar()
