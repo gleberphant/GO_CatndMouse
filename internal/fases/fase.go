@@ -14,10 +14,11 @@ type Fase struct {
 }
 
 func NovaFase() *Fase {
+
 	return &Fase{
 		mapa:     &Mapa{},
-		inimigos: nil,
-		itens:    nil,
+		inimigos: make([]*entidades.Inimigo, 0, 10),
+		itens:    make([]*entidades.Item, 0, 10),
 	}
 }
 
@@ -49,6 +50,15 @@ func (f *Fase) CarregarFase(nivel int) error {
 	return nil
 }
 
+// limpar dados da fase
+func (f *Fase) DescarregarFase() {
+	clear(f.inimigos)
+	clear(f.itens)
+	f.inimigos = nil
+	f.itens = nil
+
+}
+
 func (f *Fase) AdicionarInimigo(inimigo *entidades.Inimigo) {
 	f.inimigos = append(f.inimigos, inimigo)
 	f.NumInimigos = len(f.inimigos)
@@ -61,9 +71,6 @@ func (f *Fase) AdicionarItem(item *entidades.Item) {
 
 }
 
-func (f *Fase) LimparDados() {
-
-}
 func (f *Fase) ChecarColisoes(ator entidades.IPersonagem) {
 	for i := range f.inimigos {
 		inimigo := f.inimigos[i]
@@ -86,7 +93,7 @@ func (f *Fase) ChecarColisoes(ator entidades.IPersonagem) {
 }
 func (f *Fase) Atualizar() {
 
-	for i := 0; i < f.NumInimigos; i++ {
+	for i := f.NumInimigos - 1; i >= 0; i-- {
 
 		inimigo := f.inimigos[i]
 
@@ -103,7 +110,7 @@ func (f *Fase) Atualizar() {
 
 	}
 
-	for i := 0; i < f.NumItens; i++ {
+	for i := f.NumItens - 1; i >= 0; i-- {
 
 		item := f.itens[i]
 
@@ -124,6 +131,17 @@ func (f *Fase) Atualizar() {
 
 	}
 
+}
+func (f *Fase) DebugMatarTodosItens() {
+	for i := range f.itens {
+		f.itens[i].Morto = true
+	}
+}
+
+func (f *Fase) DebugMatarTodosInimigos() {
+	for i := range f.inimigos {
+		f.inimigos[i].Morto = true
+	}
 }
 
 func (f *Fase) Desenhar(

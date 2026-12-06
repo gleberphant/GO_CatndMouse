@@ -10,7 +10,7 @@ type construtorCenaFunc func(*config.GameConfig, *DadosTransicao, *config.Progre
 
 func FabricarCena(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) (ICena, error) {
 
-	if gc == nil || dt == nil {
+	if gc == nil || dt == nil || progresso == nil {
 		return nil, fmt.Errorf("Contexto do jogo não pode ser nulo")
 	}
 

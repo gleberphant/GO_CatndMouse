@@ -30,9 +30,9 @@ func (o *objeto) ChecarColisao(alvo Colidivel) bool {
 
 	return rl.CheckCollisionCircles(
 		alvo.Posicao(),
-		alvo.AreaColisao().Width/2,
+		alvo.AreaColisao().Width,
 		o.Posicao(),
-		o.AreaColisao().Width/2)
+		o.AreaColisao().Width)
 
 }
 

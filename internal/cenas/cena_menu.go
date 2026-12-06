@@ -1,6 +1,8 @@
 package cenas
 
 import (
+	"fmt"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/gleberphant/go-cat-and-mouse/internal/config"
 )
@@ -14,7 +16,7 @@ const (
 type opcaoMenu struct {
 	texto  string
 	valido bool
-	funcao func()
+	funcao comando
 }
 
 type cenaMenu struct {
@@ -40,6 +42,11 @@ func novaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 }
 
 func (c *cenaMenu) Carregar() error {
+	err := c.base.Carregar()
+
+	if err != nil {
+		return err
+	}
 
 	c.opcoes = []opcaoMenu{
 		opcaoJogar: {
@@ -67,25 +74,15 @@ func (c *cenaMenu) Carregar() error {
 	return nil
 }
 
-func (c *cenaMenu) Descarregar() error {
-	return nil
-}
-
 func (c *cenaMenu) ControleEntradas() {
 
 	if rl.IsKeyPressed(rl.KeyUp) {
-		c.indexOpcao--
-		if c.indexOpcao < 0 {
-			c.indexOpcao = len(c.opcoes) - 1
-		}
+		c.indexOpcao = max(0, c.indexOpcao-1)
 
 	}
 
 	if rl.IsKeyPressed(rl.KeyDown) {
-		c.indexOpcao++
-		if c.indexOpcao > len(c.opcoes)-1 {
-			c.indexOpcao = 0
-		}
+		c.indexOpcao = min(len(c.opcoes)-1, c.indexOpcao+1)
 
 	}
 
@@ -116,8 +113,30 @@ func (c *cenaMenu) DesenhoCena() {
 
 	rl.BeginDrawing()
 	rl.ClearBackground(c.corFundo)
-	rl.DrawText("CENA :"+c.cenaTipo.String()+" ", 20, 100, 60, rl.White)
-	rl.DrawText(" [ "+c.opcoes[c.indexOpcao].texto+" ] ", 30, 260, 40, rl.White)
+	rl.DrawText("GO CAT AND MOUSE ", 20, 100, 60, rl.White)
+	rl.DrawText("Feito por Handerson Gleber", 20, int32(c.gc.AlturaTela-100), 20, rl.White)
+
+	var corTexto rl.Color
+	var rotulo string
+
+	for i := range c.opcoes {
+		corTexto = rl.White
+
+		rotulo = fmt.Sprintf("[ %s ]", c.opcoes[i].texto)
+
+		if i == c.indexOpcao {
+			corTexto = rl.Green
+			rotulo = fmt.Sprintf(">> [ %s ]", c.opcoes[i].texto)
+		}
+
+		if !c.opcoes[i].valido {
+			corTexto = rl.Gray
+
+		}
+
+		rl.DrawText(rotulo, 30, 260+int32(i*40), 40, corTexto)
+	}
+
 	rl.EndDrawing()
 
 }

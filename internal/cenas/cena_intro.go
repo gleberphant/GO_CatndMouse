@@ -22,6 +22,13 @@ func novaCenaIntro(gc *config.GameConfig, dt *DadosTransicao, progresso *config.
 		},
 	}
 }
+func (c *cenaIntro) ControleEntradas() {
+	c.base.ControleEntradas()
+
+	if rl.IsKeyPressed(rl.KeyEnter) {
+		c.sairDaCena = true
+	}
+}
 
 func (c *cenaIntro) DesenhoCena() {
 

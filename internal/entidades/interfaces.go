@@ -2,6 +2,8 @@ package entidades
 
 import rl "github.com/gen2brain/raylib-go/raylib"
 
+type ComportamentoIA func(gato *Inimigo, alvo rl.Vector2, dt float32)
+
 type IObjeto interface {
 	Desenhavel
 	Posicionavel

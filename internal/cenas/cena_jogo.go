@@ -2,7 +2,7 @@ package cenas
 
 import (
 	"fmt"
-	"strconv"
+
 	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -11,15 +11,18 @@ import (
 	"github.com/gleberphant/go-cat-and-mouse/internal/fases"
 )
 
+//type telaFunc func()
+
 type cenaJogo struct {
 	base
-	jogador  *entidades.Jogador
-	fase     *fases.Fase
-	vitoria  bool
-	derrota  bool
-	tela     func()
-	camera   rl.Camera2D
-	comandos []comando
+	jogador *entidades.Jogador
+	fase    *fases.Fase
+	vitoria bool
+	derrota bool
+	//tela       telaFunc
+	camera     rl.Camera2D
+	comandos   []comando
+	mapaTeclas map[int32]comando
 }
 
 func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
@@ -39,6 +42,7 @@ func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 			Rotation: 0.0,
 			Zoom:     1.0,
 		},
+		comandos: make([]comando, 0, 10),
 	}
 }
 
@@ -57,6 +61,17 @@ func (c *cenaJogo) Carregar() error {
 
 	c.fase = fases.NovaFase()
 	_ = c.fase.CarregarFase(c.progresso.NivelAtual)
+
+	// mapear comandos
+	c.mapaTeclas = map[int32]comando{
+		rl.KeyW: func() { c.jogador.Mover(entidades.CIMA) },
+		rl.KeyS: func() { c.jogador.Mover(entidades.BAIXO) },
+		rl.KeyA: func() { c.jogador.Mover(entidades.ESQUERDA) },
+		rl.KeyD: func() { c.jogador.Mover(entidades.DIREITA) },
+		rl.KeyX: func() { c.camera.Zoom += 0.1 },
+		rl.KeyZ: func() { c.camera.Zoom = max(0.1, c.camera.Zoom-0.1) },
+	}
+
 	return nil
 }
 
@@ -64,7 +79,7 @@ func (c *cenaJogo) Descarregar() error {
 	err := c.base.Descarregar()
 
 	rl.TraceLog(rl.LogDebug, "[Descarregar fase]")
-	c.fase.LimparDados()
+	c.fase.DescarregarFase()
 	c.fase = nil
 
 	return err
@@ -74,45 +89,27 @@ func (c *cenaJogo) ControleEntradas() {
 
 	c.base.ControleEntradas()
 
+	// simula vitoria para debug
+	if rl.IsKeyPressed(rl.KeyBackspace) && c.gc.Debug {
+		rl.TraceLog(rl.LogDebug, "VITORIA !! Proxima Fase >> ")
+		c.pause = false
+		c.vitoria = true
+		return
+
+	}
+
+	if rl.IsKeyPressed(rl.KeyP) {
+		c.pause = !c.pause
+	}
+
 	if c.pause {
 		return
 	}
 
-	// simula vitoria para debug
-	if rl.IsKeyPressed(rl.KeySpace) && c.gc.Debug {
-		rl.TraceLog(rl.LogDebug, "VITORIA !! Proxima Fase >> ")
-		c.vitoria = true
-
-	}
-
-	if rl.IsKeyDown(rl.KeyW) {
-		c.comandos = append(c.comandos,
-			func() { c.jogador.Mover(entidades.CIMA) })
-	}
-	if rl.IsKeyDown(rl.KeyS) {
-		c.comandos = append(c.comandos,
-			func() { c.jogador.Mover(entidades.BAIXO) })
-	}
-	if rl.IsKeyDown(rl.KeyA) {
-		c.comandos = append(c.comandos,
-			func() { c.jogador.Mover(entidades.ESQUERDA) })
-	}
-
-	if rl.IsKeyDown(rl.KeyD) {
-		c.comandos = append(c.comandos,
-			func() { c.jogador.Mover(entidades.DIREITA) })
-	}
-
-	// controle da cmaera
-	if rl.IsKeyPressed(rl.KeyZ) {
-		c.camera.Zoom += 0.1
-	}
-
-	if rl.IsKeyPressed(rl.KeyX) {
-		c.camera.Zoom -= 0.1
-	}
-	if c.camera.Zoom < 1 {
-		c.camera.Zoom = 1
+	for tecla, comando := range c.mapaTeclas {
+		if rl.IsKeyDown(tecla) {
+			c.comandos = append(c.comandos, comando)
+		}
 	}
 
 }
@@ -122,59 +119,60 @@ func (c *cenaJogo) AtualizacaoEntidades() {
 		return
 	}
 
-	// executa fila de comandos
+	//checar condicoes de vitoria ou derrota; se derrotado ou vitorioso retorna imediato
+	if c.verificarVitoriaOuDerrota() {
+		return
+	}
+
+	// executa fila de comandos depois zera os comandos
 	for i := range c.comandos {
 		c.comandos[i]()
 	}
-	// zera comandos
 	c.comandos = c.comandos[:0]
 
-	//se  checar condições de derrota
-	if c.derrota {
-		c.dt.Vitoria = false
-		c.dt.ProximoTipo = GAMEOVER
-		c.progresso.NivelAtual = 0
-		c.progresso.Pontuacao = 0
-		c.sairDaCena = true
-		return
-	}
-	// checar condições de vitoria
-	if c.vitoria {
+	// atualizar jogador
+	c.jogador.Atualizar()
+	c.fase.ChecarColisoes(c.jogador)
+
+	// atualizar
+	c.fase.Atualizar()
+
+}
+
+func (c *cenaJogo) verificarVitoriaOuDerrota() bool {
+
+	//condicoes vitoria
+	if c.fase.NumItens < 1 || c.vitoria {
+		c.vitoria = true
 		c.dt.Vitoria = true
 		c.dt.ProximoTipo = GAMEOVER
 		c.progresso.Pontuacao = c.jogador.Pontos
 		c.progresso.NivelAtual++
 		c.sairDaCena = true
-		return
+		return true
 	}
 
-	c.jogador.Atualizar()
-
-	c.fase.ChecarColisoes(c.jogador)
-	c.fase.Atualizar()
-
-	c.verificarVitoriaOuDerrota()
-}
-
-func (c *cenaJogo) verificarVitoriaOuDerrota() {
-
-	if c.fase.NumItens < 1 {
-		c.vitoria = true
-	}
-	if c.jogador.Morto {
+	//condicoes derrotass
+	if c.jogador.Morto || c.derrota {
 		c.derrota = true
+		c.dt.Vitoria = false
+		c.dt.ProximoTipo = GAMEOVER
+		c.progresso.NivelAtual = 0
+		c.progresso.Pontuacao = 0
+		c.sairDaCena = true
+		return true
 	}
+	return false
 }
 
 func (c *cenaJogo) DesenhoCena() {
 
 	if c.pause {
-		c.tela = c.telaPause
-	} else {
-		c.tela = c.telaJogo
+		c.telaPause()
+		return
 	}
 
-	c.tela()
+	c.telaJogo()
 
 }
 
@@ -202,18 +200,18 @@ func (c *cenaJogo) telaJogo() {
 
 	rl.EndMode2D()
 
-	c.interfaceHUD()
+	c.desenhaInterfaceHUD()
 
 	rl.EndDrawing()
 }
 
-func (c *cenaJogo) interfaceHUD() {
+func (c *cenaJogo) desenhaInterfaceHUD() {
 	// parte da interface hud
 
 	rl.DrawText(fmt.Sprintf("Nivel: %02d", c.progresso.NivelAtual), 20, 20, 20, rl.White)
 	rl.DrawText(fmt.Sprintf("Pontuação: %02d", c.jogador.Pontos), 20, 40, 20, rl.White)
 	rl.DrawText(fmt.Sprintf("Itens restantes:  %02d", c.fase.NumItens), 20, 60, 20, rl.White)
-	rl.DrawText(fmt.Sprintf("Vidas: %s", strings.Repeat(" * ", c.jogador.Vidas)), 20, 80, 20, rl.White)
+	rl.DrawText(fmt.Sprintf("Vidas: %s", strings.Repeat(" * ", max(0, c.jogador.Vidas))), 20, 80, 20, rl.White)
 
 }
 
@@ -239,6 +237,9 @@ func (c *cenaJogo) debugCameraEVisao(raioVisaoJogador float32,
 
 func (c *cenaJogo) telaPause() {
 	rl.BeginDrawing()
-	rl.DrawText("nivel: "+strconv.Itoa(c.progresso.NivelAtual), 20, 300, 60, rl.Red)
+	rl.DrawRectangle(200, 220, 500, 160, rl.DarkGray)
+
+	rl.DrawText("PAUSE", 350, 240, 60, rl.White)
+	rl.DrawText(fmt.Sprintf("NIVEL ATUAL: [%0.4d]", c.progresso.NivelAtual), 300, 320, 30, rl.White)
 	rl.EndDrawing()
 }

@@ -50,10 +50,6 @@ func (c *base) ControleEntradas() {
 		c.dt.ProximoTipo = SAIR
 	}
 
-	if rl.IsKeyPressed(rl.KeyP) {
-		c.pause = !c.pause
-
-	}
 	//debug proxima cena
 	if rl.IsKeyPressed(rl.KeyEnter) && c.gc.Debug {
 		c.sairDaCena = true

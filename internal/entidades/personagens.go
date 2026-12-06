@@ -42,7 +42,7 @@ func NovoPersonagem(box rl.Rectangle, cor rl.Color) *Personagem {
 		},
 		posicaoAnterior: rl.Vector2{X: box.X, Y: box.Y},
 		Vidas:           3,
-		Velocidade:      10,
+		Velocidade:      220,
 		invencivel:      false,
 		dano:            1,
 	}
@@ -56,7 +56,8 @@ func (o *Personagem) SofrerDano(dano int) {
 	if o.invencivel {
 		return
 	}
-	o.Vidas -= dano
+	o.Vidas -= min(o.Vidas, dano)
+
 	rl.TraceLog(rl.LogDebug, "Sofreu dano %T > %d", o, dano)
 
 	o.invencivel = true
@@ -114,14 +115,14 @@ func (o *Personagem) Atualizar() {
 
 	o.AnguloDirecao = math.Atan2(float64(o.Direcao.X), float64(o.Direcao.Y))
 
-	if o.MoverBool {
+	if o.Direcao.X != 0 || o.Direcao.Y != 0 {
 		// calcula angulo direção
 
 		o.posicaoAnterior.X = o.Box.X
 		o.posicaoAnterior.Y = o.Box.Y
 
-		o.Box.X += float32(o.Velocidade * math.Sin(o.AnguloDirecao))
-		o.Box.Y += float32(o.Velocidade * math.Cos(o.AnguloDirecao))
+		o.Box.X += float32(o.Velocidade*math.Sin(o.AnguloDirecao)) * rl.GetFrameTime()
+		o.Box.Y += float32(o.Velocidade*math.Cos(o.AnguloDirecao)) * rl.GetFrameTime()
 
 		o.Direcao.X = 0
 		o.Direcao.Y = 0
