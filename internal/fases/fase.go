@@ -64,7 +64,7 @@ func (f *Fase) AdicionarItem(item *entidades.Item) {
 func (f *Fase) LimparDados() {
 
 }
-func (f *Fase) ChecarColisoes(ator *entidades.Jogador) {
+func (f *Fase) ChecarColisoes(ator entidades.IPersonagem) {
 	for i := range f.inimigos {
 		inimigo := f.inimigos[i]
 
@@ -86,7 +86,7 @@ func (f *Fase) ChecarColisoes(ator *entidades.Jogador) {
 }
 func (f *Fase) Atualizar() {
 
-	for i := range f.inimigos {
+	for i := 0; i < f.NumInimigos; i++ {
 
 		inimigo := f.inimigos[i]
 
@@ -95,8 +95,10 @@ func (f *Fase) Atualizar() {
 		if inimigo.Morto {
 			ultimo := f.NumInimigos - 1
 			f.inimigos[i] = f.inimigos[ultimo]
+			f.inimigos[ultimo] = nil
 			f.inimigos = f.inimigos[:ultimo]
 			f.NumInimigos = len(f.inimigos)
+			continue
 		}
 
 	}

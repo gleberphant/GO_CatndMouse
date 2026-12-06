@@ -1,7 +1,9 @@
 package cenas
 
 import (
+	"fmt"
 	"strconv"
+	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/gleberphant/go-cat-and-mouse/internal/config"
@@ -120,9 +122,11 @@ func (c *cenaJogo) AtualizacaoEntidades() {
 		return
 	}
 
+	// executa fila de comandos
 	for i := range c.comandos {
 		c.comandos[i]()
 	}
+	// zera comandos
 	c.comandos = c.comandos[:0]
 
 	//se  checar condições de derrota
@@ -144,9 +148,9 @@ func (c *cenaJogo) AtualizacaoEntidades() {
 		return
 	}
 
-	c.fase.ChecarColisoes(c.jogador)
-
 	c.jogador.Atualizar()
+
+	c.fase.ChecarColisoes(c.jogador)
 	c.fase.Atualizar()
 
 	c.verificarVitoriaOuDerrota()
@@ -164,12 +168,13 @@ func (c *cenaJogo) verificarVitoriaOuDerrota() {
 
 func (c *cenaJogo) DesenhoCena() {
 
-	if c.pause || c.vitoria {
-		c.telaPause()
-		return
+	if c.pause {
+		c.tela = c.telaPause
+	} else {
+		c.tela = c.telaJogo
 	}
 
-	c.telaJogo()
+	c.tela()
 
 }
 
@@ -191,17 +196,25 @@ func (c *cenaJogo) telaJogo() {
 
 	c.fase.Desenhar(c.camera, raioVisaoJogador, limitesX, limitesY)
 	// debug
-	c.debugCameraEVisao(raioVisaoJogador, limitesX, limitesY)
+	if c.gc.Debug {
+		c.debugCameraEVisao(raioVisaoJogador, limitesX, limitesY)
+	}
 
 	rl.EndMode2D()
 
-	// parte da interface hud
-	rl.DrawText("Nivel: "+strconv.Itoa(c.progresso.NivelAtual), 20, 20, 20, rl.White)
-	rl.DrawText("Pontuação: "+strconv.Itoa(int(c.jogador.Pontos)), 20, 40, 20, rl.White)
-	rl.DrawText("nº Inimigos: "+strconv.Itoa(int(c.fase.NumInimigos)), 20, 60, 20, rl.White)
-	rl.DrawText("nº Itens: "+strconv.Itoa(int(c.fase.NumItens)), 20, 80, 20, rl.White)
+	c.interfaceHUD()
 
 	rl.EndDrawing()
+}
+
+func (c *cenaJogo) interfaceHUD() {
+	// parte da interface hud
+
+	rl.DrawText(fmt.Sprintf("Nivel: %02d", c.progresso.NivelAtual), 20, 20, 20, rl.White)
+	rl.DrawText(fmt.Sprintf("Pontuação: %02d", c.jogador.Pontos), 20, 40, 20, rl.White)
+	rl.DrawText(fmt.Sprintf("Itens restantes:  %02d", c.fase.NumItens), 20, 60, 20, rl.White)
+	rl.DrawText(fmt.Sprintf("Vidas: %s", strings.Repeat(" * ", c.jogador.Vidas)), 20, 80, 20, rl.White)
+
 }
 
 func (c *cenaJogo) debugCameraEVisao(raioVisaoJogador float32,
@@ -228,5 +241,4 @@ func (c *cenaJogo) telaPause() {
 	rl.BeginDrawing()
 	rl.DrawText("nivel: "+strconv.Itoa(c.progresso.NivelAtual), 20, 300, 60, rl.Red)
 	rl.EndDrawing()
-
 }

@@ -1,6 +1,10 @@
 package entidades
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	"fmt"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
 
 type Jogador struct {
 	Personagem
@@ -18,23 +22,22 @@ func NovoJogador() *Jogador {
 			},
 			rl.Blue,
 		),
-		Pontos: 0,
 	}
+}
+
+func (o *Jogador) GanharPonto() {
+	o.Pontos++
 }
 
 func (j *Jogador) Desenhar() {
 
+	if j.invencivel {
+		rl.DrawText(fmt.Sprintf(" %02.02f", j.tempoInvencível), j.Box.ToInt32().X-j.Box.ToInt32().Width, j.Box.ToInt32().Y-j.Box.ToInt32().Height-16, 10, rl.Yellow)
+		rl.DrawCircleLines(j.Box.ToInt32().X, j.Box.ToInt32().Y, j.Box.Width+2, rl.Yellow)
+	}
+
 	rl.DrawCircle(j.Box.ToInt32().X, j.Box.ToInt32().Y, j.Box.Width, j.cor)
-
-	rl.DrawLine(
-		j.Box.ToInt32().X,
-		j.Box.ToInt32().Y,
-		int32(j.posicaoAnterior.X),
-		int32(j.posicaoAnterior.Y),
-		rl.Lime,
-	)
-
-	j.objeto.Desenhar()
+	// j.objeto.Desenhar()
 	//o.sprite.Draw(o.box)
 
 }

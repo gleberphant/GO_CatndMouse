@@ -26,7 +26,7 @@ func (o *objeto) Posicao() rl.Vector2 {
 	return rl.Vector2{X: o.Box.X, Y: o.Box.Y}
 }
 
-func (o *objeto) ChecarColisao(alvo *Jogador) bool {
+func (o *objeto) ChecarColisao(alvo Colidivel) bool {
 
 	return rl.CheckCollisionCircles(
 		alvo.Posicao(),
@@ -36,7 +36,7 @@ func (o *objeto) ChecarColisao(alvo *Jogador) bool {
 
 }
 
-func (o *objeto) Reacao(alvo *Jogador) {
+func (o *objeto) Reacao(alvo IPersonagem) {
 
 }
 

@@ -15,9 +15,9 @@ func NovoItem(box rl.Rectangle) *Item {
 		},
 	}
 }
-func (i *Item) Reacao(alvo *Jogador) {
+func (i *Item) Reacao(alvo IPersonagem) {
 	i.Morto = true
-	alvo.Pontos++
+	alvo.GanharPonto()
 
 }
 

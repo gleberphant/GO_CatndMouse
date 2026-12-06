@@ -25,6 +25,11 @@ type Personagem struct {
 
 	posicaoAnterior rl.Vector2
 	posicaoProxima  rl.Vector2
+
+	Vidas           int
+	dano            int
+	invencivel      bool
+	tempoInvencível float32
 }
 
 func NovoPersonagem(box rl.Rectangle, cor rl.Color) *Personagem {
@@ -33,22 +38,45 @@ func NovoPersonagem(box rl.Rectangle, cor rl.Color) *Personagem {
 			Box:    box,
 			sprite: nil,
 			cor:    cor,
+			Morto:  false,
 		},
 		posicaoAnterior: rl.Vector2{X: box.X, Y: box.Y},
+		Vidas:           3,
 		Velocidade:      10,
+		invencivel:      false,
+		dano:            1,
 	}
 }
 
+func (o *Personagem) CausarDano(alvo IPersonagem) {
+	alvo.SofrerDano(o.dano)
+}
+
+func (o *Personagem) SofrerDano(dano int) {
+	if o.invencivel {
+		return
+	}
+	o.Vidas -= dano
+	rl.TraceLog(rl.LogDebug, "Sofreu dano %T > %d", o, dano)
+
+	o.invencivel = true
+	o.tempoInvencível = 2.0
+
+}
+
+func (o *Personagem) AumentarVida() {
+	o.Vidas++
+}
+func (o *Personagem) GanharPonto() {
+
+}
+
 func (o *Personagem) SetPosicao(posX float32, posY float32) {
-	o.Box.X = posX
-	o.Box.Y = posY
+	o.objeto.SetPosicao(posX, posY)
 	o.posicaoAnterior.X = o.Box.X
 	o.posicaoAnterior.Y = o.Box.Y
 }
 
-func (o *Personagem) Acao(tipo int8) {
-
-}
 func (o *Personagem) Mover(direcao int8) {
 	o.MoverBool = true
 	switch direcao {
@@ -69,6 +97,20 @@ func (o *Personagem) Mover(direcao int8) {
 }
 
 func (o *Personagem) Atualizar() {
+
+	// diminuir o coold down da invencilibildiade
+	if o.invencivel {
+		o.tempoInvencível -= rl.GetFrameTime()
+		if o.tempoInvencível < 0 {
+			o.invencivel = false
+		}
+
+	}
+
+	if o.Vidas < 1 {
+		rl.TraceLog(rl.LogDebug, "morreu %T", o)
+		o.Morto = true
+	}
 
 	o.AnguloDirecao = math.Atan2(float64(o.Direcao.X), float64(o.Direcao.Y))
 

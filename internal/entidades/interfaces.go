@@ -23,13 +23,20 @@ type Posicionavel interface {
 type Colidivel interface {
 	Posicao() rl.Vector2
 	AreaColisao() rl.Rectangle
-	ChecarColisao(alvo *Jogador) bool
-	Reacao(alvo *Jogador)
+	ChecarColisao(alvo Colidivel) bool
+	Reacao(alvo IPersonagem)
 }
 
 type Movel interface {
 	Mover(int8)
 	Atualizar()
+}
+type IPersonagem interface {
+	Colidivel
+	CausarDano(alvo IPersonagem)
+	SofrerDano(dano int)
+	AumentarVida()
+	GanharPonto()
 }
 
 // para checar se as interfaces estao implementadas

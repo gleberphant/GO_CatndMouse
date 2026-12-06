@@ -15,11 +15,13 @@ type base struct {
 	gc        *config.GameConfig
 	dt        *DadosTransicao
 	progresso *config.ProgressoJogo
+	fonte     rl.Font
 }
 
 func (c *base) Carregar() error {
 	c.pause = false
 	c.sairDaCena = false
+	c.fonte = rl.GetFontDefault()
 
 	return nil
 }
@@ -29,9 +31,6 @@ func (c *base) Descarregar() error {
 	}
 	for rl.GetCharPressed() != 0 {
 	}
-
-	// for rl.IsKeyDown(rl.KeyEnter) {
-	// }
 
 	return nil
 }

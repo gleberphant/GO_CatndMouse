@@ -8,21 +8,16 @@ type Inimigo struct {
 
 func NovoInimigo(box rl.Rectangle, cor rl.Color) *Inimigo {
 	return &Inimigo{
-		Personagem: Personagem{
-			objeto: objeto{
-				Box:    box,
-				sprite: nil,
-				cor:    cor,
-			}},
+		Personagem: *NovoPersonagem(box, cor),
 	}
 }
-func (i *Inimigo) Reacao(alvo *Jogador) {
-	alvo.Morto = true
+func (i *Inimigo) Reacao(alvo IPersonagem) {
+	alvo.SofrerDano(i.dano)
 }
 
 func (i *Inimigo) Desenhar() {
 	rl.DrawRectangle(i.Box.ToInt32().X-(i.Box.ToInt32().Width/2), i.Box.ToInt32().Y-(i.Box.ToInt32().Height/2), i.Box.ToInt32().Width, i.Box.ToInt32().Height, i.cor)
-	i.objeto.Desenhar()
+	//i.objeto.Desenhar()
 	//o.sprite.Draw(o.box)
 
 }
