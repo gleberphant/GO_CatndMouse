@@ -3,6 +3,7 @@ package entidades
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/gleberphant/go-cat-and-mouse/internal/interfaces"
 	"github.com/gleberphant/go-cat-and-mouse/internal/sprites"
 )
 
@@ -21,7 +22,7 @@ func (o *objeto) AreaColisao() rl.Rectangle {
 	return o.Box
 }
 
-func (o *objeto) ChecarColisao(alvo IObjeto) bool {
+func (o *objeto) ChecarColisao(alvo interfaces.IObjeto) bool {
 
 	return rl.CheckCollisionCircles(
 		alvo.Posicao(),
@@ -31,7 +32,7 @@ func (o *objeto) ChecarColisao(alvo IObjeto) bool {
 
 }
 
-func (o *objeto) Reacao(alvo IPersonagem) {
+func (o *objeto) Reacao(alvo interfaces.IPersonagem) {
 }
 
 func (o *objeto) Atualizar() {

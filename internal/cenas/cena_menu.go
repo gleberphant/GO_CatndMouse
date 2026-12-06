@@ -2,6 +2,7 @@ package cenas
 
 import (
 	"fmt"
+	"runtime/debug"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/gleberphant/go-cat-and-mouse/internal/config"
@@ -24,6 +25,7 @@ type cenaMenu struct {
 	opcoes     []opcaoMenu
 	indexOpcao int
 	executar   func()
+	versao     string
 }
 
 func novaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
@@ -43,6 +45,8 @@ func novaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 
 func (c *cenaMenu) Carregar() error {
 	err := c.base.Carregar()
+
+	c.versao = getGitCommit()
 
 	if err != nil {
 		return err
@@ -77,12 +81,14 @@ func (c *cenaMenu) Carregar() error {
 func (c *cenaMenu) ControleEntradas() {
 
 	if rl.IsKeyPressed(rl.KeyUp) {
-		c.indexOpcao = max(0, c.indexOpcao-1)
+		//c.indexOpcao = max(0, c.indexOpcao-1)
+		c.indexOpcao = (c.indexOpcao + len(c.opcoes) - 1) % len(c.opcoes)
 
 	}
 
 	if rl.IsKeyPressed(rl.KeyDown) {
-		c.indexOpcao = min(len(c.opcoes)-1, c.indexOpcao+1)
+		//c.indexOpcao = min(len(c.opcoes)-1, c.indexOpcao+1)
+		c.indexOpcao = (c.indexOpcao + 1) % len(c.opcoes)
 
 	}
 
@@ -114,15 +120,13 @@ func (c *cenaMenu) DesenhoCena() {
 	rl.BeginDrawing()
 	rl.ClearBackground(c.corFundo)
 	rl.DrawText("GO CAT AND MOUSE ", 20, 100, 60, rl.White)
-	rl.DrawText("Feito por Handerson Gleber", 20, int32(c.gc.AlturaTela-100), 20, rl.White)
-
-	var corTexto rl.Color
-	var rotulo string
+	rl.DrawText("Feito por : Handerson Gleber", 20, int32(c.gc.AlturaTela-90), 20, rl.White)
+	rl.DrawText("Versao : "+c.versao, 20, int32(c.gc.AlturaTela-60), 20, rl.White)
 
 	for i := range c.opcoes {
-		corTexto = rl.White
+		corTexto := rl.White
 
-		rotulo = fmt.Sprintf("[ %s ]", c.opcoes[i].texto)
+		rotulo := fmt.Sprintf("[ %s ]", c.opcoes[i].texto)
 
 		if i == c.indexOpcao {
 			corTexto = rl.Green
@@ -139,4 +143,15 @@ func (c *cenaMenu) DesenhoCena() {
 
 	rl.EndDrawing()
 
+}
+
+func getGitCommit() string {
+	if info, ok := debug.ReadBuildInfo(); ok {
+		for _, setting := range info.Settings {
+			if setting.Key == "vcs.revision" {
+				return setting.Value
+			}
+		}
+	}
+	return "desconhecido"
 }

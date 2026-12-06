@@ -19,7 +19,7 @@ type cenaJogo struct {
 	fase    *fases.Fase
 	vitoria bool
 	derrota bool
-	//tela       telaFunc
+
 	camera   rl.Camera2D
 	comandos []func()
 
@@ -144,6 +144,11 @@ func (c *cenaJogo) ControleEntradas() {
 	}
 
 	// controle do pause
+
+	if rl.IsKeyPressed(rl.KeyP) {
+		c.pause = !c.pause
+	}
+
 	if c.pause {
 		return
 	}
@@ -157,6 +162,8 @@ func (c *cenaJogo) ControleEntradas() {
 		}
 
 	}
+
+	c.fase.Controle(c.jogador)
 
 }
 func (c *cenaJogo) AtualizacaoCena() {

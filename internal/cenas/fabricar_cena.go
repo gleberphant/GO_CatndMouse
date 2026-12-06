@@ -6,7 +6,14 @@ import (
 	"github.com/gleberphant/go-cat-and-mouse/internal/config"
 )
 
-type construtorCenaFunc func(*config.GameConfig, *DadosTransicao, *config.ProgressoJogo) ICena
+type IConstrutorCena interface {
+	Executar(*config.GameConfig, *DadosTransicao, *config.ProgressoJogo) ICena
+}
+type ConstrutorCenaFunc func(*config.GameConfig, *DadosTransicao, *config.ProgressoJogo) ICena
+
+func (f ConstrutorCenaFunc) Executar(gc *config.GameConfig, dt *DadosTransicao, save *config.ProgressoJogo) ICena {
+	return f(gc, dt, save)
+}
 
 func FabricarCena(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) (ICena, error) {
 
@@ -14,7 +21,7 @@ func FabricarCena(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 		return nil, fmt.Errorf("Contexto do jogo não pode ser nulo")
 	}
 
-	var construtor construtorCenaFunc
+	var construtor ConstrutorCenaFunc
 
 	switch dt.ProximoTipo {
 	case INTRO:
@@ -32,6 +39,16 @@ func FabricarCena(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 	return construtor(gc, dt, progresso), nil
 
 }
+
+// checar se as interfaces estao implementadas
+var (
+	_ ICena = (*cenaIntro)(nil)
+
+	_ ICena = (*cenaMenu)(nil)
+
+	_ ICena = (*cenaJogo)(nil)
+	_ ICena = (*cenaGameOver)(nil)
+)
 
 // var mapaCenas = map[CenaTipo]construtorCenaFunc{
 // 	INTRO:    novaCenaIntro,

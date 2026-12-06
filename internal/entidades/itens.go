@@ -1,6 +1,9 @@
 package entidades
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/gleberphant/go-cat-and-mouse/internal/interfaces"
+)
 
 type Item struct {
 	objeto
@@ -11,7 +14,7 @@ func NovoItem(box rl.Rectangle) *Item {
 		objeto: *NovoObjeto(box, rl.Green, nil),
 	}
 }
-func (i *Item) Reacao(alvo IPersonagem) {
+func (i *Item) Reacao(alvo interfaces.IPersonagem) {
 	i.Morto = true
 	alvo.GanharPonto()
 
