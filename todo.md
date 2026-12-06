@@ -5,7 +5,7 @@
 [x] passar pontuação entre uma fase e outra
 [x] implementar vidas;
 [x] implementar barra de fome; qndo anda o rato passa fome
-[] implementar inteligencia inimigos: descansando, patrulhando e perseguindo
+[x] implementar inteligencia inimigos: descansando, patrulhando e perseguindo
 [] desenhar sprite ao inves de geometricos
 [] desenhar mapa
 [] carregar mapa de arquivo
