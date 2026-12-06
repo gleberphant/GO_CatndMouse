@@ -12,13 +12,3 @@ type ICena interface {
 	AtualizacaoCena()
 	DesenhoCena()
 }
-
-// para checar se as interfaces estao implementadas
-var (
-	_ ICena = (*cenaIntro)(nil)
-
-	_ ICena = (*cenaMenu)(nil)
-
-	_ ICena = (*cenaJogo)(nil)
-	_ ICena = (*cenaGameOver)(nil)
-)

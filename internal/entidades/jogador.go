@@ -6,19 +6,19 @@ import (
 
 type Jogador struct {
 	Personagem
-	Pontos    int
-	RaioVisao float32
+	Pontos int
 }
 
 func NovoJogador(box rl.Rectangle) *Jogador {
 	return &Jogador{
 		Personagem: *NovoPersonagem(
 			box,
+			220,
+			340,
 			rl.Blue,
 			nil,
 		),
-		Pontos:    0,
-		RaioVisao: 350,
+		Pontos: 0,
 	}
 }
 
@@ -32,6 +32,7 @@ func (j *Jogador) Fome() int {
 // sobrescreve metodos da interface IPERSONAGEM
 func (j *Jogador) GanharPonto() {
 	j.Pontos++
+	j.Velocidade += 10
 	j.estados[FOME] = min(j.estados[FOME]+10, 100)
 }
 

@@ -3,6 +3,7 @@ package fases
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/gleberphant/go-cat-and-mouse/internal/entidades"
+	"github.com/gleberphant/go-cat-and-mouse/internal/interfaces"
 )
 
 type Fase struct {
@@ -26,7 +27,6 @@ func (f *Fase) Carregar(nivel int) error {
 
 	//var posicoes [][]rl.Vector2
 	var listaPosicoesInimigos, listaPosicoesItens []rl.Vector2
-	var cor rl.Color = rl.Red
 
 	listaPosicoesInimigos, listaPosicoesItens = gerarDadosFase(nivel)
 
@@ -35,7 +35,6 @@ func (f *Fase) Carregar(nivel int) error {
 		f.AdicionarInimigo(
 			entidades.NovoInimigo(
 				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 16, Height: 16},
-				cor,
 			),
 		)
 	}
@@ -71,7 +70,7 @@ func (f *Fase) AdicionarItem(item *entidades.Item) {
 
 }
 
-func (f *Fase) ChecarColisoes(ator entidades.IPersonagem) {
+func (f *Fase) ChecarColisoes(ator interfaces.IPersonagem) {
 	for i := range f.inimigos {
 		inimigo := f.inimigos[i]
 
@@ -91,15 +90,23 @@ func (f *Fase) ChecarColisoes(ator entidades.IPersonagem) {
 	}
 
 }
+
+func (f *Fase) Controle(alvo interfaces.IPersonagem) {
+	for i := len(f.inimigos) - 1; i >= 0; i-- {
+
+		f.inimigos[i].ControleIA(alvo)
+
+	}
+
+}
+
 func (f *Fase) Atualizar() {
 
 	for i := len(f.inimigos) - 1; i >= 0; i-- {
 
-		inimigo := f.inimigos[i]
+		f.inimigos[i].Atualizar()
 
-		inimigo.Atualizar()
-
-		if inimigo.Morto {
+		if f.inimigos[i].Morto {
 			ultimo := len(f.inimigos) - 1
 			f.inimigos[i] = f.inimigos[ultimo]
 			f.inimigos[ultimo] = nil

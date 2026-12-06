@@ -10,31 +10,35 @@ import (
 
 type Personagem struct {
 	objeto
-
 	MoverBool bool
 	AcaoTipo  uint8
-	Direcao   rl.Vector2
 
-	AnguloDirecao float64 // angulo da direção
-	Velocidade    float64
-
+	RaioVisao       float32
+	Direcao         rl.Vector2
+	AnguloDirecao   float64
+	Velocidade      float32
 	posicaoAnterior rl.Vector2
 	posicaoProxima  rl.Vector2
 
-	Vidas int
-
-	dano int
-
+	Vidas   int
+	dano    int
 	estados []float32
 }
 
-func NovoPersonagem(box rl.Rectangle, cor rl.Color, sprite *sprites.Sprite) *Personagem {
+func NovoPersonagem(
+	box rl.Rectangle,
+	velocidade float32,
+	raiovisao float32,
+	cor rl.Color,
+	sprite *sprites.Sprite,
+) *Personagem {
 
 	return &Personagem{
 		objeto:          *NovoObjeto(box, cor, sprite),
 		posicaoAnterior: rl.Vector2{X: box.X, Y: box.Y},
 		Vidas:           3,
-		Velocidade:      220,
+		RaioVisao:       raiovisao,
+		Velocidade:      velocidade,
 		dano:            1,
 		estados: []float32{
 			INVENCIVEL: -1,
@@ -60,10 +64,10 @@ func (o *Personagem) AumentarVida() {
 	o.Vidas = min(o.Vidas+1, 10)
 }
 func (o *Personagem) GanharPonto() {
-
+	o.estados[FOME] = min(o.estados[FOME]+10, 100)
 }
 
-func (o *Personagem) Controle(direcao int8) {
+func (o *Personagem) Controle(direcao uint8) {
 
 	//	o.movimentos[direcao](o)
 	switch direcao {
@@ -79,14 +83,7 @@ func (o *Personagem) Controle(direcao int8) {
 	case DIREITA:
 		o.Direcao.X += 1
 
-	case ACAO:
-		func(o *Personagem) {
-
-		}(o)
 	default:
-		func(o *Personagem) {
-
-		}(o)
 
 	}
 
@@ -114,7 +111,7 @@ func (o *Personagem) Atualizar() {
 		switch EstadoTipo(t) {
 		// FOME REDUZ POR GASTO CALÓRICO
 		case FOME:
-			var gastoCalorico float32 = 0.3
+			var gastoCalorico float32 = 1
 			if o.MoverBool {
 				gastoCalorico += 2.2
 			}
@@ -137,9 +134,16 @@ func (o *Personagem) Atualizar() {
 		// calcula angulo direção
 		o.posicaoAnterior.X = o.Box.X
 		o.posicaoAnterior.Y = o.Box.Y
+		//cacula velocidade em cada eixo
 
-		o.Box.X += float32(o.Velocidade*math.Sin(o.AnguloDirecao)) * frameTime
-		o.Box.Y += float32(o.Velocidade*math.Cos(o.AnguloDirecao)) * frameTime
+		velocidade := o.Velocidade
+
+		if o.estados[FOME] < 80 {
+			velocidade += 100 - o.estados[FOME] + 1
+		}
+
+		o.Box.X += velocidade * float32(math.Sin(o.AnguloDirecao)) * frameTime
+		o.Box.Y += velocidade * float32(math.Cos(o.AnguloDirecao)) * frameTime
 
 		o.Direcao.X = 0
 		o.Direcao.Y = 0
@@ -150,6 +154,8 @@ func (o *Personagem) Atualizar() {
 
 func (o *Personagem) Desenhar() {
 	var ordem uint8 = 1
+
+	/// desenha efeitos de status
 	for index, tempo := range o.estados {
 
 		if tempo < 0 {
@@ -172,6 +178,7 @@ func (o *Personagem) Desenhar() {
 			o.Box.ToInt32().Y,
 			o.Box.Width+(float32(ordem)*2),
 			CorEstados[index])
+
 		ordem++
 	}
 }
