@@ -17,11 +17,6 @@ echo "Compilando para Windows..."
 
 rlpkg package --os windows --name "${APP_NAME}-windows" --out "${BUILD_DIR}/windows" .
 
-# Verifica se o executável veio sem o sufixo "-windows" antes de renomear
-if [ -f "${BUILD_DIR}/windows/${APP_NAME}.exe" ]; then
-    mv "${BUILD_DIR}/windows/${APP_NAME}.exe" "${BUILD_DIR}/windows/${APP_NAME}-windows.exe"
-fi
-
 echo "- Copiando recursos..."
 cp -rv "${RECURSOS_DIR}" "${BUILD_DIR}/windows/"
 
@@ -36,20 +31,15 @@ rm -rf "${BUILD_DIR}/windows"
 #################################################################################
 echo "Compilando para WebAssembly..."
 
-rlpkg package --os js --name "${APP_NAME}-wasm" --out "${BUILD_DIR}" .
-
-echo "- Renomeando pasta para WebAssembly..."
-mv "${BUILD_DIR}/${APP_NAME}" "${BUILD_DIR}/wasm"
-
-echo "- Copiando recursos..."
-cp -rv "${RECURSOS_DIR}" "${BUILD_DIR}/wasm/"
+rlpkg package --os js --name "${APP_NAME}-wasm" --data "${RECURSOS_DIR}" --out "${BUILD_DIR}" .
 
 echo "- Compactando pasta..."
-(cd "$BUILD_DIR/wasm" && zip -rv "../${APP_NAME}-wasm.zip" ".")
+(cd "${BUILD_DIR}/${APP_NAME}" && zip -rv "../${APP_NAME}-wasm.zip" ".")
 
-echo "- Movendo para pasta do Github Pages.."
-rm -rf ${GITHUB_PAGES_DIR}/wasm
-mv "${BUILD_DIR}"/wasm ${GITHUB_PAGES_DIR}/wasm
+echo "- Atualizando página do GitHub Pages (${GITHUB_PAGES_DIR}/wasm)..."
+rm -rf "${GITHUB_PAGES_DIR}/wasm"
+mv "${BUILD_DIR}/${APP_NAME}" "${GITHUB_PAGES_DIR}/wasm"
+
 
 
 
