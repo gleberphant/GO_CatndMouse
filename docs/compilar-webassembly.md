@@ -1,0 +1,1 @@
+rlpkg package --os wasm .
