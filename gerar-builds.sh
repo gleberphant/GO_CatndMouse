@@ -1,66 +1,97 @@
 #!/bin/bash
 set -e
 
-APP_NAME="raylib-go-catandmouseV2"
+APP_NAME="go-catandmouse"
 BUILD_DIR="./build"
 GITHUB_PAGES_DIR="./docs"
 RECURSOS_DIR="./recursos"
+VERSION_FILE="./VERSION"
+README_FILE="./README.md"
+
+#################################################################################
+# 0. Ler e calcular a próxima versão (MAJOR.MINOR.PATCH)
+#################################################################################
+echo "Carregando versão..."
+
+if [ -f "$VERSION_FILE" ]; then
+    IFS='.' read -r MAJOR MINOR PATCH < "$VERSION_FILE"
+else
+    MAJOR=0; MINOR=0; PATCH=0
+fi
+
+PATCH=$((PATCH + 1))
+VERSION="${MAJOR}.${MINOR}.${PATCH}"
+
+echo "Gerando build versão v${VERSION}..."
 
 echo "Limpando builds anteriores..."
 rm -rf "$BUILD_DIR"
-mkdir -p "$BUILD_DIR"
+mkdir -p "$BUILD_DIR/.tmp"
+
+# Arquivo VERSION temporário com o número NOVO para incluir dentro dos pacotes
+TMP_VERSION_FILE="${BUILD_DIR}/.tmp/VERSION"
+echo "${VERSION}" > "${TMP_VERSION_FILE}"
 
 #################################################################################
 # 1. Compilar para Windows e compactar em ZIP
 #################################################################################
-echo "Compilando para Windows..."
+echo "Compilando para Windows (v${VERSION})..."
 
-rlpkg package --os windows --name "${APP_NAME}-windows" --out "${BUILD_DIR}/windows" .
+rlpkg package --os windows --name "${APP_NAME}-windows" --version "${VERSION}" --out "${BUILD_DIR}/.windows" .
 
 echo "- Copiando recursos..."
-cp -rv "${RECURSOS_DIR}" "${BUILD_DIR}/windows/"
+cp -rv "${RECURSOS_DIR}" "${BUILD_DIR}/.windows/"
+cp -v "${README_FILE}" "${BUILD_DIR}/.windows/"
+cp -v "${TMP_VERSION_FILE}" "${BUILD_DIR}/.windows/"
 
 echo "- Compactando pasta..."
-(cd "$BUILD_DIR/windows" && zip -r "../${APP_NAME}-windows.zip" ".")
+(cd "$BUILD_DIR/.windows" && zip -r "../${APP_NAME}-v${VERSION}-windows.zip" ".")
 
-echo "- Limpando pasta temporária.."
-rm -rf "${BUILD_DIR}/windows"
+echo "- Limpando pasta temporária..."
+rm -rf "${BUILD_DIR}/.windows"
 
 #################################################################################
-# 2. Compilar para WebAssembly (./build/wasm/index.html)
+# 2. Compilar para WebAssembly (./docs/wasm/index.html)
 #################################################################################
-echo "Compilando para WebAssembly..."
+echo "Compilando para WebAssembly (v${VERSION})..."
 
-rlpkg package --os js --name "${APP_NAME}-wasm" --data "${RECURSOS_DIR}" --out "${BUILD_DIR}" .
+rlpkg package --os js --name "${APP_NAME}-wasm" --version "${VERSION}" --data "${RECURSOS_DIR}" --out "${BUILD_DIR}/.wasm" .
+
+echo "- Copiando README e VERSION..."
+cp -v "${README_FILE}" "${BUILD_DIR}/.wasm/${APP_NAME}/"
+cp -v "${TMP_VERSION_FILE}" "${BUILD_DIR}/.wasm/${APP_NAME}/"
 
 echo "- Compactando pasta..."
-(cd "${BUILD_DIR}/${APP_NAME}" && zip -rv "../${APP_NAME}-wasm.zip" ".")
+(cd "${BUILD_DIR}/.wasm/${APP_NAME}" && zip -rv "../../${APP_NAME}-v${VERSION}-wasm.zip" ".")
 
 echo "- Atualizando página do GitHub Pages (${GITHUB_PAGES_DIR}/wasm)..."
 rm -rf "${GITHUB_PAGES_DIR}/wasm"
-mv "${BUILD_DIR}/${APP_NAME}" "${GITHUB_PAGES_DIR}/wasm"
-
-
-
-
-
+mv "${BUILD_DIR}/.wasm/${APP_NAME}" "${GITHUB_PAGES_DIR}/wasm"
+rm -rf "${BUILD_DIR}/.wasm/"
 
 #################################################################################
 # 3. Compilar para Linux e compactar
 #################################################################################
-echo "Compilando para Linux..."
+echo "Compilando para Linux (v${VERSION})..."
 
-rlpkg package --os linux --name "${APP_NAME}-linux" --data "${RECURSOS_DIR}" --out "${BUILD_DIR}/linux" .
+rlpkg package --os linux \
+    --name "${APP_NAME}-linux" \
+    --version "${VERSION}" \
+    --data "${RECURSOS_DIR}" \
+    --data "${README_FILE}" \
+    --data "${TMP_VERSION_FILE}" \
+    --out "${BUILD_DIR}/.linux" .
 
 echo "- Movendo arquivos para ${BUILD_DIR}..."
-mv -v "${BUILD_DIR}/linux/"* "${BUILD_DIR}/"
+mv -v "${BUILD_DIR}/.linux/"* "${BUILD_DIR}/"
 
-echo "- Limpando pasta temporária..."
-rm -rf "${BUILD_DIR}/linux"
+echo "- Limpando pastas temporárias..."
+rm -rf "${BUILD_DIR}/.linux" "${BUILD_DIR}/.tmp"
 
-# Se quiser compactar o binário do Linux em .tar.gz depois, use:
-# (cd "$BUILD_DIR" && tar -czf "${APP_NAME}-linux.tar.gz" "${APP_NAME}-linux" && rm -rf "${APP_NAME}-linux")
+#################################################################################
+# 4. Salvar nova versão na raiz apenas após sucesso de todos os builds
+#################################################################################
+echo "${VERSION}" > "${VERSION_FILE}"
 
-echo "Build concluído com sucesso! Arquivos disponíveis em $BUILD_DIR:"
+echo "Build v${VERSION} concluído com sucesso! Arquivos disponíveis em ${BUILD_DIR}:"
 ls -lha "${BUILD_DIR}"
-
