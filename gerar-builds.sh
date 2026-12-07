@@ -3,6 +3,7 @@ set -e
 
 APP_NAME="raylib-go-catandmouseV2"
 BUILD_DIR="./build"
+GITHUB_PAGES_DIR="./docs"
 RECURSOS_DIR="./recursos"
 
 echo "Limpando builds anteriores..."
@@ -45,6 +46,14 @@ cp -rv "${RECURSOS_DIR}" "${BUILD_DIR}/wasm/"
 
 echo "- Compactando pasta..."
 (cd "$BUILD_DIR/wasm" && zip -rv "../${APP_NAME}-wasm.zip" ".")
+
+echo "- Movendo para pasta do Github Pages.."
+rm -rf ${GITHUB_PAGES_DIR}/wasm
+mv "${BUILD_DIR}"/wasm ${GITHUB_PAGES_DIR}/wasm
+
+
+
+
 
 #################################################################################
 # 3. Compilar para Linux e compactar
