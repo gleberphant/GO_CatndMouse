@@ -8,19 +8,22 @@ RECURSOS_DIR="./recursos"
 VERSION_FILE="./VERSION"
 README_FILE="./README.md"
 
+
 #################################################################################
 # 0. Ler e calcular a próxima versão (MAJOR.MINOR.PATCH)
 #################################################################################
 echo "Carregando versão..."
 
 if [ -f "$VERSION_FILE" ]; then
-    IFS='.' read -r MAJOR MINOR PATCH < "$VERSION_FILE"
+    CLEAN_VERSION=$(tr -d '\r\n ' < "$VERSION_FILE")
+    IFS='.' read -r MAJOR MINOR PATCH <<< "$CLEAN_VERSION"
 else
     MAJOR=0; MINOR=0; PATCH=0
 fi
 
 PATCH=$((PATCH + 1))
 VERSION="${MAJOR}.${MINOR}.${PATCH}"
+LDFLAGS="-X github.com/gleberphant/go-cat-and-mouse/internal/config.Versao=${VERSION}"
 
 echo "Gerando build versão v${VERSION}..."
 
@@ -37,7 +40,11 @@ echo "${VERSION}" > "${TMP_VERSION_FILE}"
 #################################################################################
 echo "Compilando para Windows (v${VERSION})..."
 
-rlpkg package --os windows --name "${APP_NAME}-windows" --version "${VERSION}" --out "${BUILD_DIR}/.windows" .
+rlpkg package --os windows \
+    --name "${APP_NAME}-windows" \
+    --version "${VERSION}" \
+    --ldflags "${LDFLAGS}" \
+    --out "${BUILD_DIR}/.windows" .
 
 echo "- Copiando recursos..."
 cp -rv "${RECURSOS_DIR}" "${BUILD_DIR}/.windows/"
@@ -55,7 +62,14 @@ rm -rf "${BUILD_DIR}/.windows"
 #################################################################################
 echo "Compilando para WebAssembly (v${VERSION})..."
 
-rlpkg package --os js --name "${APP_NAME}-wasm" --version "${VERSION}" --data "${RECURSOS_DIR}" --out "${BUILD_DIR}/.wasm" .
+rlpkg package --os js \
+    --name "${APP_NAME}-wasm" \
+    --version "${VERSION}" \
+    --ldflags "${LDFLAGS}" \
+    --data "${RECURSOS_DIR}" \
+    --data "${README_FILE}" \
+    --data "${TMP_VERSION_FILE}" \
+    --out "${BUILD_DIR}/.wasm" .
 
 echo "- Copiando README e VERSION..."
 cp -v "${README_FILE}" "${BUILD_DIR}/.wasm/${APP_NAME}/"
@@ -77,6 +91,7 @@ echo "Compilando para Linux (v${VERSION})..."
 rlpkg package --os linux \
     --name "${APP_NAME}-linux" \
     --version "${VERSION}" \
+    --ldflags "${LDFLAGS}" \
     --data "${RECURSOS_DIR}" \
     --data "${README_FILE}" \
     --data "${TMP_VERSION_FILE}" \
