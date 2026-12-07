@@ -25,7 +25,7 @@ func NovoJogador(box rl.Rectangle) *Jogador {
 // METODOS PROPRIOS
 func (j *Jogador) Fome() int {
 
-	return int(j.estados[FOME])
+	return int(j.estados[FOME].Tempo)
 
 }
 
@@ -33,13 +33,13 @@ func (j *Jogador) Fome() int {
 func (j *Jogador) GanharPonto() {
 	j.Pontos++
 	j.Velocidade += 10
-	j.estados[FOME] = min(j.estados[FOME]+10, 100)
+	j.estados[FOME].Tempo = min(j.estados[FOME].Tempo+10, 100)
 }
 
 func (j *Jogador) Atualizar() {
 	j.Personagem.Atualizar()
 
-	if j.estados[FOME] < 1 {
+	if j.estados[FOME].Tempo < 1 {
 		j.Morto = true
 		return
 	}

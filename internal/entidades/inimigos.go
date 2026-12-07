@@ -4,29 +4,20 @@ import (
 	"fmt"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
-	"github.com/gleberphant/go-cat-and-mouse/internal/comportamentos"
-	"github.com/gleberphant/go-cat-and-mouse/internal/interfaces"
-)
-
-const (
-	PERSEGUIR int = iota
-	PATRULHAR
-	DESCANSAR
 )
 
 type Inimigo struct {
 	Personagem
 	indiceComportamento int
 
-	listaComportamentos []comportamentos.IComportamentos
+	listaComportamentos []ComportamentoIA
 	tempoComportamento  float32
 }
 
 func NovoInimigo(box rl.Rectangle) *Inimigo {
-
-	listaComportamentos := []comportamentos.IComportamentos{
-		PERSEGUIR: comportamentos.ComportamentoFunc(comportamentos.PerseguirFunc),
-		PATRULHAR: &comportamentos.IAPatrulhar{
+	listaComportamentos := []ComportamentoIA{
+		PERSEGUIR: ComportamentoFunc(PerseguirFunc),
+		PATRULHAR: &IAPatrulhar{
 			Pontos: []rl.Vector2{
 				{X: box.X, Y: box.Y},
 				{X: box.X + 100, Y: box.Y + 100},
@@ -34,7 +25,7 @@ func NovoInimigo(box rl.Rectangle) *Inimigo {
 				{X: box.X, Y: box.Y + 100},
 			},
 		},
-		DESCANSAR: comportamentos.ComportamentoFunc(comportamentos.DescansarFunc),
+		DESCANSAR: ComportamentoFunc(DescansarFunc),
 	}
 
 	return &Inimigo{
@@ -50,19 +41,17 @@ func NovoInimigo(box rl.Rectangle) *Inimigo {
 	}
 }
 
-func (i *Inimigo) ControleIA(alvo interfaces.IPersonagem) {
+func (i *Inimigo) ControleIA(alvo *Jogador) {
 	if i.listaComportamentos[i.indiceComportamento] != nil {
 		comportamento := i.listaComportamentos[i.indiceComportamento]
 		comportamento.Executar(i, alvo.Posicao(), rl.GetFrameTime())
 	}
-
 }
 
-// sobrescreve metodos da interface IOBJETOS
-func (i *Inimigo) Reacao(alvo interfaces.IPersonagem) {
+func (i *Inimigo) Reacao(alvo *Jogador) {
 	// mordeu o jogador, então causa dano e recupera fome
 	alvo.SofrerDano(i.dano)
-	i.estados[FOME] = 100
+	i.estados[FOME].Tempo = 100
 	i.indiceComportamento = DESCANSAR
 }
 
@@ -70,7 +59,7 @@ func (i *Inimigo) Atualizar() {
 	i.Personagem.Atualizar()
 
 	// atualizar tempo do comportamento
-	i.tempoComportamento += 1 * rl.GetFrameTime()
+	i.tempoComportamento += rl.GetFrameTime()
 
 	// depois que passa 5 segundos muda comportamento
 	if i.tempoComportamento > 5 {
@@ -79,10 +68,9 @@ func (i *Inimigo) Atualizar() {
 	}
 
 	// se estiver com fome o comportamento é exclusivo de perseguir
-	if i.estados[FOME] < 70 {
+	if i.estados[FOME].Tempo < 70 {
 		i.indiceComportamento = PERSEGUIR
 	}
-
 }
 
 func (i *Inimigo) Desenhar() {
@@ -90,12 +78,16 @@ func (i *Inimigo) Desenhar() {
 
 	rl.DrawText(
 		fmt.Sprintf("%s :  %02.02f", IndicesComportamento(i.indiceComportamento), i.tempoComportamento),
-		i.Box.ToInt32().X-i.Box.ToInt32().Width, i.Box.ToInt32().Y-i.Box.ToInt32().Height-int32(32),
+		i.Box.ToInt32().X-i.Box.ToInt32().Width, i.Box.ToInt32().Y-i.Box.ToInt32().Height-int32(24),
 		10,
-		rl.Red)
+		rl.Red,
+	)
 
-	rl.DrawRectangle(i.Box.ToInt32().X-(i.Box.ToInt32().Width/2), i.Box.ToInt32().Y-(i.Box.ToInt32().Height/2), i.Box.ToInt32().Width, i.Box.ToInt32().Height, i.cor)
-	//i.objeto.Desenhar()
-	//o.sprite.Draw(o.box)
-
+	rl.DrawRectangle(
+		i.Box.ToInt32().X-(i.Box.ToInt32().Width/2),
+		i.Box.ToInt32().Y-(i.Box.ToInt32().Height/2),
+		i.Box.ToInt32().Width,
+		i.Box.ToInt32().Height,
+		i.cor,
+	)
 }

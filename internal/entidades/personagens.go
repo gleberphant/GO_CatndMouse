@@ -9,7 +9,7 @@ import (
 )
 
 type Personagem struct {
-	objeto
+	base
 	MoverBool bool
 	AcaoTipo  uint8
 
@@ -22,7 +22,7 @@ type Personagem struct {
 
 	Vidas   int
 	dano    int
-	estados []float32
+	estados []Estado
 }
 
 func NovoPersonagem(
@@ -34,37 +34,34 @@ func NovoPersonagem(
 ) *Personagem {
 
 	return &Personagem{
-		objeto:          *NovoObjeto(box, cor, sprite),
+		base:            novaBase(box, cor, sprite),
 		posicaoAnterior: rl.Vector2{X: box.X, Y: box.Y},
 		Vidas:           3,
 		RaioVisao:       raiovisao,
 		Velocidade:      velocidade,
 		dano:            1,
-		estados: []float32{
-			INVENCIVEL: -1,
-			FOME:       100,
-			FRACO:      -1,
-			ARMADURA:   -1,
+		estados: []Estado{
+			INVENCIVEL: {Tempo: -1, Cor: rl.Yellow},
+			FOME:       {Tempo: 100, Cor: rl.Red},
+			FRACO:      {Tempo: -1, Cor: rl.White},
+			ARMADURA:   {Tempo: -1, Cor: rl.Blue},
 		},
 	}
 }
 
 // metodos da interface PERSONAGEM
 func (o *Personagem) SofrerDano(dano int) {
-	if o.estados[INVENCIVEL] > 0 {
+	if o.estados[INVENCIVEL].Tempo > 0 {
 		return
 	}
 	o.Vidas = max(0, o.Vidas-dano)
 
-	o.estados[INVENCIVEL] = 2.0
+	o.estados[INVENCIVEL].Tempo = 2.0
 
 }
 
 func (o *Personagem) AumentarVida() {
 	o.Vidas = min(o.Vidas+1, 10)
-}
-func (o *Personagem) GanharPonto() {
-	o.estados[FOME] = min(o.estados[FOME]+10, 100)
 }
 
 func (o *Personagem) Controle(direcao uint8) {
@@ -92,9 +89,9 @@ func (o *Personagem) Controle(direcao uint8) {
 	}
 }
 
-// sobrescreve metodos da interface IOBJETOS
+// sobrescreve metodos da base
 func (o *Personagem) SetPosicao(posX float32, posY float32) {
-	o.objeto.SetPosicao(posX, posY)
+	o.base.SetPosicao(posX, posY)
 	o.posicaoAnterior.X = o.Box.X
 	o.posicaoAnterior.Y = o.Box.Y
 }
@@ -108,21 +105,21 @@ func (o *Personagem) Atualizar() {
 	// diminuir o coold down de todos estados. e remover quando chegar a zero
 	for t := range o.estados {
 
-		switch EstadoTipo(t) {
+		switch t {
 		// FOME REDUZ POR GASTO CALÓRICO
 		case FOME:
 			var gastoCalorico float32 = 1
 			if o.MoverBool {
 				gastoCalorico += 2.2
 			}
-			o.estados[FOME] = max(
+			o.estados[FOME].Tempo = max(
 				0,
-				o.estados[FOME]-(gastoCalorico*frameTime),
+				o.estados[FOME].Tempo-(gastoCalorico*frameTime),
 			)
 		// DEMAIS ESTADOS REDUZEM POR TEMPO
 		default:
-			if o.estados[t] > 0 {
-				o.estados[t] -= 1 * frameTime
+			if o.estados[t].Tempo > 0 {
+				o.estados[t].Tempo -= 1 * frameTime
 			}
 		}
 	}
@@ -138,8 +135,8 @@ func (o *Personagem) Atualizar() {
 
 		velocidade := o.Velocidade
 
-		if o.estados[FOME] < 80 {
-			velocidade += 100 - o.estados[FOME] + 1
+		if o.estados[FOME].Tempo < 80 {
+			velocidade += 100 - o.estados[FOME].Tempo + 1
 		}
 
 		o.Box.X += velocidade * float32(math.Sin(o.AnguloDirecao)) * frameTime
@@ -153,31 +150,36 @@ func (o *Personagem) Atualizar() {
 }
 
 func (o *Personagem) Desenhar() {
+	o.desenhaEfeitosVisuaisEstados()
+}
+
+// / desenha efeitos de status
+func (o *Personagem) desenhaEfeitosVisuaisEstados() {
 	var ordem uint8 = 1
 
-	/// desenha efeitos de status
-	for index, tempo := range o.estados {
+	for index, estado := range o.estados {
 
-		if tempo < 0 {
+		if estado.Tempo < 0 {
 			continue
 		}
 
-		if EstadoTipo(index) == FOME && tempo > 80 {
+		if index == FOME && estado.Tempo > 80 {
 			continue
-
 		}
 
+		// texto com nome do estado
 		rl.DrawText(
-			fmt.Sprintf("%s %02.02f", EstadoTipo(index), tempo),
+			fmt.Sprintf("%s %02.02f", EstadoTipo(index), estado.Tempo),
 			o.Box.ToInt32().X-o.Box.ToInt32().Width, o.Box.ToInt32().Y-o.Box.ToInt32().Height-int32(ordem*16),
 			10,
-			CorEstados[index])
+			estado.Cor)
 
+		// aura com cor  do estado
 		rl.DrawCircleLines(
 			o.Box.ToInt32().X,
 			o.Box.ToInt32().Y,
 			o.Box.Width+(float32(ordem)*2),
-			CorEstados[index])
+			estado.Cor)
 
 		ordem++
 	}

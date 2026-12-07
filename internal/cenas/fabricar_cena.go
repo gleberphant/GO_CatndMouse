@@ -9,6 +9,7 @@ import (
 type IConstrutorCena interface {
 	Executar(*config.GameConfig, *DadosTransicao, *config.ProgressoJogo) ICena
 }
+
 type ConstrutorCenaFunc func(*config.GameConfig, *DadosTransicao, *config.ProgressoJogo) ICena
 
 func (f ConstrutorCenaFunc) Executar(gc *config.GameConfig, dt *DadosTransicao, save *config.ProgressoJogo) ICena {
@@ -40,27 +41,10 @@ func FabricarCena(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 
 }
 
-// checar se as interfaces estao implementadas
+// checa se as interfaces estao implementadas
 var (
 	_ ICena = (*cenaIntro)(nil)
-
 	_ ICena = (*cenaMenu)(nil)
-
 	_ ICena = (*cenaJogo)(nil)
 	_ ICena = (*cenaGameOver)(nil)
 )
-
-// var mapaCenas = map[CenaTipo]construtorCenaFunc{
-// 	INTRO:    novaCenaIntro,
-// 	MENU:     novaCenaMenu,
-// 	JOGO:     novaCenaJogo,
-// 	GAMEOVER: novaCenaGameOver,
-// }
-
-// func FabricarCena(tipo CenaTipo, gc *config.GameConfig) (ICena, error) {
-// 	construtor, ok := mapaCenas[tipo]
-// 	if !ok {
-// 		return nil, fmt.Errorf("tipo de cena desconhecido: %s", tipo)
-// 	}
-// 	return construtor(gc), nil
-// }

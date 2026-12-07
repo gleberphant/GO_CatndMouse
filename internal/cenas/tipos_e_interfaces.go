@@ -1,5 +1,18 @@
 package cenas
 
+type ICena interface {
+	//metodos públicos
+	Carregar() error
+	Descarregar() error
+	DeveSairDaCena() bool
+	ProximaCenaTipo() CenaTipo
+
+	// metodo de execução da cena
+	ControleEntradas()
+	AtualizacaoCena()
+	DesenhoCena()
+}
+
 // tipos comandos
 const (
 	CIMA uint8 = iota
@@ -29,6 +42,15 @@ func NovoDadosTransicao(tipo CenaTipo, vitoria bool) *DadosTransicao {
 	}
 }
 
+const (
+	VAZIO    CenaTipo = iota // 0
+	INTRO                    // 1
+	MENU                     // 2
+	JOGO                     // 3
+	GAMEOVER                 // 4
+	SAIR                     // 5
+)
+
 type CenaTipo uint8
 
 func (s CenaTipo) String() string {
@@ -47,16 +69,3 @@ func (s CenaTipo) String() string {
 		return "DESCONHECIDA"
 	}
 }
-
-// func (s CenaTipo) String() string {
-// 	return [...]string{"VAZIO", "INTRO", "MENU", "JOGO", "GAMEOVER", "SAIR"}[s]
-// }
-
-const (
-	VAZIO    CenaTipo = iota // 0
-	INTRO                    // 1
-	MENU                     // 2
-	JOGO                     // 3
-	GAMEOVER                 // 4
-	SAIR                     // 5
-)
