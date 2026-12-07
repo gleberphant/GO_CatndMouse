@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Go Cat and Mouse</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #181818;
+      color: #f4f4f4;
+    }
+    main {
+      text-align: center;
+      padding: 2rem;
+    }
+    h1 {
+      margin-bottom: 0.5rem;
+    }
+    p {
+      color: #bdbdbd;
+      margin-bottom: 2rem;
+    }
+    a.btn-play {
+      display: inline-block;
+      padding: 0.9rem 2rem;
+      background: #4caf50;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    a.btn-play:hover {
+      background: #43a047;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Go Cat and Mouse</h1>
+    <p>Jogue diretamente no navegador via WebAssembly.</p>
+    <a class="btn-play" href="./build/webassembly/index.html">JOGAR NO NAVEGADOR</a>
+  </main>
+</body>
+</html>
