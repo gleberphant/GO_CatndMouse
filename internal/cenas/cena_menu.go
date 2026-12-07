@@ -2,7 +2,6 @@ package cenas
 
 import (
 	"fmt"
-	"runtime/debug"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/gleberphant/go-cat-and-mouse/internal/config"
@@ -46,7 +45,7 @@ func novaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 func (c *cenaMenu) Carregar() error {
 	err := c.base.Carregar()
 
-	c.versao = getGitCommit()
+	c.versao = config.PegarVersao()
 
 	if err != nil {
 		return err
@@ -143,15 +142,4 @@ func (c *cenaMenu) DesenhoCena() {
 
 	rl.EndDrawing()
 
-}
-
-func getGitCommit() string {
-	if info, ok := debug.ReadBuildInfo(); ok {
-		for _, setting := range info.Settings {
-			if setting.Key == "vcs.revision" {
-				return setting.Value
-			}
-		}
-	}
-	return "desconhecido"
 }

@@ -2,13 +2,23 @@
 package main
 
 import (
+	_ "embed"
+	"strings"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/gleberphant/go-cat-and-mouse/internal/cenas"
 	"github.com/gleberphant/go-cat-and-mouse/internal/config"
 )
 
+//go:embed VERSION
+var versaoArquivo string
+
 // função principal que executa a aplicação
 func main() {
+
+	if config.Versao == "" {
+		config.Versao = strings.TrimSpace(versaoArquivo) + "-dev"
+	}
 
 	//configurar RAYLIB
 	var gc = config.GameConfig{
