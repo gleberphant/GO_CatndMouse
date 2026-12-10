@@ -28,9 +28,9 @@ func FabricarCena(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 	case INTRO:
 		construtor = novaCenaIntro
 	case MENU:
-		construtor = novaCenaMenu
+		construtor = NovaCenaMenu
 	case JOGO:
-		construtor = novaCenaJogo
+		construtor = NovaCenaJogo
 	case GAMEOVER:
 		construtor = novaCenaGameOver
 	default:

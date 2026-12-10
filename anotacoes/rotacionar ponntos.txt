@@ -1,0 +1,9 @@
+	//Novas coordenadas:
+	// (x' = x\cos\theta - y\sin\theta\) e
+	// (y' = x\sin\theta + y\cos\theta\).
+
+	//cos := float32(math.Abs(math.Cos(j.AnguloDirecao)))
+	//sin := float32(math.Abs(math.Sin(j.AnguloDirecao)))
+
+	//j.Box.Width = (frame.Frame.W * cos) + (frame.Frame.H * sin)
+	//j.Box.Height = (frame.Frame.W * sin) + (frame.Frame.H * cos)

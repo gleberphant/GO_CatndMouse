@@ -57,7 +57,7 @@ func main() {
 	}
 
 	// execute o loop enquanto a proxima cena não for SAIR ou nil
-	rl.TraceLog(rl.LogDebug, "main(): EXECUTAR MOTOR DE CENAS \n")
+	rl.TraceLog(rl.LogDebug, "main(): EXECUTAR LOOP MOTOR DE CENAS \n")
 	for dt.ProximoTipo != cenas.SAIR {
 
 		// fabricar a cena
