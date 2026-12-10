@@ -3,6 +3,7 @@ package fases
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/gleberphant/go-cat-and-mouse/internal/entidades"
+	"github.com/gleberphant/go-cat-and-mouse/internal/sprites"
 )
 
 type Fase struct {
@@ -11,6 +12,7 @@ type Fase struct {
 	itens       []*entidades.Item
 	NumInimigos int
 	NumItens    int
+	atlas       *sprites.Atlas
 }
 
 func NovaFase() *Fase {
@@ -22,8 +24,9 @@ func NovaFase() *Fase {
 	}
 }
 
-func (f *Fase) Carregar(nivel int) error {
+func (f *Fase) Carregar(nivel int, atlas *sprites.Atlas) error {
 
+	f.atlas = atlas
 	//var posicoes [][]rl.Vector2
 	var listaPosicoesInimigos, listaPosicoesItens []rl.Vector2
 
@@ -167,7 +170,7 @@ func (f *Fase) Desenhar(camera rl.Camera2D, raioVisao float32) {
 		}
 
 		// se dentro da camera  e do campo visão do jogador desenha normel e continua loop
-		f.inimigos[i].Desenhar()
+		f.inimigos[i].Desenhar(f.atlas)
 
 	}
 
@@ -188,7 +191,7 @@ func (f *Fase) Desenhar(camera rl.Camera2D, raioVisao float32) {
 
 		}
 		// se dentro da camera  e do campo visão do jogador desenha normel e continua loop
-		f.itens[i].Desenhar()
+		f.itens[i].Desenhar(f.atlas)
 	}
 
 	f.mapa.Desenhar()

@@ -9,6 +9,7 @@ import (
 	"github.com/gleberphant/go-cat-and-mouse/internal/config"
 	"github.com/gleberphant/go-cat-and-mouse/internal/entidades"
 	"github.com/gleberphant/go-cat-and-mouse/internal/fases"
+	"github.com/gleberphant/go-cat-and-mouse/internal/sprites"
 )
 
 //type telaFunc func()
@@ -26,9 +27,11 @@ type cenaJogo struct {
 	//mapaComandos map[uint8]comando
 	//mapaTeclas   map[int32]uint8
 	mapaComandos []Comando
+	atlas        *sprites.Atlas
 }
 
-func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
+func NovaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
+
 	dt.ProximoTipo = GAMEOVER
 	return &cenaJogo{
 		base: base{
@@ -45,6 +48,7 @@ func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 			Rotation: 0.0,
 			Zoom:     1.0,
 		},
+		atlas: sprites.NovoAtlas("./recursos/", "sprite-atlas.json"),
 		//comandos: make([]comando, 0, 10),
 	}
 }
@@ -52,6 +56,7 @@ func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 func (c *cenaJogo) Carregar() error {
 	_ = c.base.Carregar()
 	rl.TraceLog(rl.LogDebug, "Carregar Fase Nivel: %d ", c.progresso.NivelAtual)
+
 	c.jogador.SetPosicao(
 		float32(rl.GetRandomValue(0, 800)),
 		float32(rl.GetRandomValue(0, 800)),
@@ -63,7 +68,7 @@ func (c *cenaJogo) Carregar() error {
 	c.dt.Vitoria = false
 
 	c.fase = fases.NovaFase()
-	_ = c.fase.Carregar(c.progresso.NivelAtual)
+	_ = c.fase.Carregar(c.progresso.NivelAtual, c.atlas)
 
 	// todo: implementar mapeamento de teclas de arquivo de configuração
 	mapaTeclas := map[uint8][]int32{
@@ -140,6 +145,9 @@ func (c *cenaJogo) ControleEntradas() {
 		}
 		if rl.IsKeyPressed(rl.KeyThree) {
 			c.jogador.Vidas++
+		}
+		if rl.IsKeyPressed(rl.KeyFour) {
+			c.jogador.Estados[entidades.FOME].Tempo -= 10
 		}
 	}
 
@@ -237,7 +245,8 @@ func (c *cenaJogo) telaJogo() {
 
 	rl.BeginMode2D(c.camera)
 	c.camera.Target = c.jogador.Posicao()
-	c.jogador.Desenhar()
+
+	c.jogador.Desenhar(c.atlas)
 
 	// desenhar a fase e os inimigos
 	c.fase.Desenhar(c.camera, c.jogador.RaioVisao)

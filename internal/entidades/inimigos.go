@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/gleberphant/go-cat-and-mouse/internal/sprites"
 )
 
 type Inimigo struct {
@@ -34,7 +35,7 @@ func NovoInimigo(box rl.Rectangle) *Inimigo {
 			140,
 			200,
 			rl.Red,
-			nil,
+			"gato/",
 		),
 		indiceComportamento: int(rl.GetRandomValue(0, int32(len(listaComportamentos)-1))),
 		listaComportamentos: listaComportamentos,
@@ -51,7 +52,7 @@ func (i *Inimigo) ControleIA(alvo *Jogador) {
 func (i *Inimigo) Reacao(alvo *Jogador) {
 	// mordeu o jogador, então causa dano e recupera fome
 	alvo.SofrerDano(i.dano)
-	i.estados[FOME].Tempo = 100
+	i.Estados[FOME].Tempo = 100
 	i.indiceComportamento = DESCANSAR
 }
 
@@ -68,26 +69,19 @@ func (i *Inimigo) Atualizar() {
 	}
 
 	// se estiver com fome o comportamento é exclusivo de perseguir
-	if i.estados[FOME].Tempo < 70 {
+	if i.Estados[FOME].Tempo < 70 {
 		i.indiceComportamento = PERSEGUIR
 	}
+
 }
 
-func (i *Inimigo) Desenhar() {
-	i.Personagem.Desenhar()
+func (i *Inimigo) Desenhar(atlas *sprites.Atlas) {
+	i.Personagem.Desenhar(atlas)
 
 	rl.DrawText(
 		fmt.Sprintf("%s :  %02.02f", IndicesComportamento(i.indiceComportamento), i.tempoComportamento),
-		i.Box.ToInt32().X-i.Box.ToInt32().Width, i.Box.ToInt32().Y-i.Box.ToInt32().Height-int32(24),
+		i.Box.ToInt32().X, i.Box.ToInt32().Y-int32(14),
 		10,
 		rl.Red,
-	)
-
-	rl.DrawRectangle(
-		i.Box.ToInt32().X-(i.Box.ToInt32().Width/2),
-		i.Box.ToInt32().Y-(i.Box.ToInt32().Height/2),
-		i.Box.ToInt32().Width,
-		i.Box.ToInt32().Height,
-		i.cor,
 	)
 }

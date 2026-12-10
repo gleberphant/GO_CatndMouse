@@ -34,11 +34,9 @@ func (b *base) AreaColisao() rl.Rectangle {
 }
 
 func (b *base) ChecarColisao(alvo Colidivel) bool {
-	return rl.CheckCollisionCircles(
-		alvo.Posicao(),
-		alvo.AreaColisao().Width,
-		b.Posicao(),
-		b.AreaColisao().Width,
+	return rl.CheckCollisionRecs(
+		alvo.AreaColisao(),
+		b.AreaColisao(),
 	)
 }
 

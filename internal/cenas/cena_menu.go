@@ -27,7 +27,7 @@ type cenaMenu struct {
 	versao     string
 }
 
-func novaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
+func NovaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
 	dt.ProximoTipo = JOGO
 	return &cenaMenu{
 		base: base{
@@ -46,7 +46,7 @@ func (c *cenaMenu) Carregar() error {
 	err := c.base.Carregar()
 
 	c.versao = config.PegarVersao()
-
+	rl.TraceLog(rl.LogDebug, "Versão: %s", c.versao)
 	if err != nil {
 		return err
 	}

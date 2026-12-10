@@ -2,6 +2,7 @@ package entidades
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/gleberphant/go-cat-and-mouse/internal/sprites"
 )
 
 type Jogador struct {
@@ -16,7 +17,7 @@ func NovoJogador(box rl.Rectangle) *Jogador {
 			220,
 			340,
 			rl.Blue,
-			nil,
+			"rato/",
 		),
 		Pontos: 0,
 	}
@@ -25,7 +26,7 @@ func NovoJogador(box rl.Rectangle) *Jogador {
 // METODOS PROPRIOS
 func (j *Jogador) Fome() int {
 
-	return int(j.estados[FOME].Tempo)
+	return int(j.Estados[FOME].Tempo)
 
 }
 
@@ -33,23 +34,21 @@ func (j *Jogador) Fome() int {
 func (j *Jogador) GanharPonto() {
 	j.Pontos++
 	j.Velocidade += 10
-	j.estados[FOME].Tempo = min(j.estados[FOME].Tempo+10, 100)
+	j.Estados[FOME].Tempo = min(j.Estados[FOME].Tempo+10, 100)
 }
 
 func (j *Jogador) Atualizar() {
+
 	j.Personagem.Atualizar()
 
-	if j.estados[FOME].Tempo < 1 {
+	if j.Estados[FOME].Tempo < 1 {
 		j.Morto = true
 		return
 	}
 
 }
 
-func (j *Jogador) Desenhar() {
-	j.Personagem.Desenhar()
-	rl.DrawCircle(j.Box.ToInt32().X, j.Box.ToInt32().Y, j.Box.Width, j.cor)
-	// j.objeto.Desenhar()
-	//o.sprite.Draw(o.box)
+func (j *Jogador) Desenhar(atlas *sprites.Atlas) {
+	j.Personagem.Desenhar(atlas)
 
 }
