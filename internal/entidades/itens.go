@@ -6,24 +6,16 @@ import (
 )
 
 type Item struct {
-	entidade
+	Objeto
 }
 
 func NovoItem(box rl.Rectangle, atlas *sprites.Atlas) *Item {
 	return &Item{
-		entidade: novaEntidade(box, rl.Green, atlas),
+		Objeto: NovoObjeto(box, rl.Green, "itens/queijo/0", atlas),
 	}
 }
 
-func (i *Item) Matar() {
-	i.Morto = true
-}
-
-func (i *Item) EstaMorto() bool {
-	return i.Morto
-}
-
-func (i *Item) Reacao(alvo *Jogador) {
+func (i *Item) Reacao(alvo *Personagem) {
 	i.Matar()
 	alvo.GanharPonto()
 }
@@ -39,7 +31,7 @@ func (i *Item) Desenhar() {
 		rl.Gray,
 	)
 
-	chave := "itens/queijo/0"
+	chave := i.sprite
 
 	frame := atlas.AtlasDados.Frames[chave]
 
@@ -62,7 +54,7 @@ func (i *Item) Desenhar() {
 		rl.Rectangle{X: frame.Frame.X, Y: frame.Frame.Y, Width: frame.Frame.W, Height: frame.Frame.H}, //source,
 		dest,     //dest
 		origin,   //origin
-		0,        //-float32(i.AnguloDirecao*rl.Rad2deg)-180, //rotatior float
+		0,        //rotacao
 		rl.White, //tint
 	)
 

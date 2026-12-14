@@ -13,17 +13,17 @@ type Animacao struct {
 func NovaAnimacao(sprite string) Animacao {
 	return Animacao{
 		Sprite:       sprite,
-		Acao:         "parado/",
+		Acao:         "parado",
 		FrameNum:     0,
 		duracaoFrame: 0.1,
 	}
 }
 
 func (a *Animacao) ChaveAtlas() string {
-	return a.Sprite + a.Acao + strconv.Itoa(a.FrameNum)
+	return a.Sprite + "/" + a.Acao + "/" + strconv.Itoa(a.FrameNum)
 }
 
-func (a *Animacao) PassarTempo(dt float32) {
+func (a *Animacao) AtualizarFrame(dt float32) {
 
 	a.TempoFrame += dt
 
@@ -32,4 +32,13 @@ func (a *Animacao) PassarTempo(dt float32) {
 		a.FrameNum++
 	}
 
+}
+
+func (a *Animacao) DefinirAcao(acao string) {
+
+	if a.Acao != acao {
+		a.Acao = acao
+		a.FrameNum = 0
+		a.TempoFrame = 0
+	}
 }

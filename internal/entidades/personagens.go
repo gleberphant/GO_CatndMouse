@@ -9,20 +9,16 @@ import (
 )
 
 type Personagem struct {
-	entidade
-	MoverBool bool
-	AcaoTipo  uint8
-
+	Objeto
+	acao            AcaoTipo
 	RaioVisao       float32
 	Direcao         rl.Vector2
 	AnguloDirecao   float64
 	Velocidade      float32
 	posicaoAnterior rl.Vector2
-	//posicaoProxima  rl.Vector2
 
 	Vidas int
 	dano  int
-	acao  string
 
 	Efeitos  []Efeitos
 	animacao sprites.Animacao
@@ -37,12 +33,8 @@ func NovoPersonagem(
 	atlas *sprites.Atlas,
 ) Personagem {
 
-	//frame := atlas.AtlasDados.Frames[sprite]
-	//box.Width = frame.Frame.W / 2
-	//box.Height = frame.Frame.H / 2
-
 	return Personagem{
-		entidade:        novaEntidade(box, cor, atlas),
+		Objeto:          NovoObjeto(box, cor, sprite, atlas),
 		posicaoAnterior: rl.Vector2{X: box.X, Y: box.Y},
 		Vidas:           3,
 		RaioVisao:       raiovisao,
@@ -71,18 +63,19 @@ func (o *Personagem) SofrerDano(dano int) {
 }
 
 func (o *Personagem) Comer(calorias float32) {
-	o.Efeitos[FOME].Tempo = min(o.Efeitos[FOME].Tempo+calorias, 100)
+
+	o.Efeitos[FOME].Tempo = max(0, min(o.Efeitos[FOME].Tempo+calorias, 100))
 
 }
 
 func (o *Personagem) GanharVida() {
 	o.Vidas = min(o.Vidas+1, 10)
 }
+func (o *Personagem) GanharPonto() {}
 
-func (o *Personagem) Reacao(alvo *Jogador) {}
+func (o *Personagem) Reacao(alvo *Personagem) {}
 func (o *Personagem) Controle(direcao Direcao) {
 
-	//	o.movimentos[direcao](o)
 	switch direcao {
 	case CIMA:
 		o.Direcao.Y -= 1
@@ -97,17 +90,17 @@ func (o *Personagem) Controle(direcao Direcao) {
 		o.Direcao.X += 1
 
 	default:
-
+		o.acao = PARADO
 	}
 
 	if o.Direcao.X != 0 || o.Direcao.Y != 0 {
-		o.MoverBool = true
+		o.acao = ANDAR
 	}
 }
 
 // sobrescreve metodos da base
 func (o *Personagem) SetPosicao(posX float32, posY float32) {
-	o.entidade.SetPosicao(posX, posY)
+	o.Objeto.SetPosicao(posX, posY)
 	o.posicaoAnterior.X = o.Box.X
 	o.posicaoAnterior.Y = o.Box.Y
 }
@@ -125,7 +118,7 @@ func (o *Personagem) Atualizar(frameTime float32) {
 		// FOME REDUZ POR GASTO CALÓRICO
 		case FOME:
 			var gastoCalorico float32 = 1
-			if o.MoverBool {
+			if o.acao == ANDAR || o.acao == CORRER {
 				gastoCalorico += 2.2
 			}
 			o.Efeitos[FOME].Tempo = max(
@@ -140,13 +133,11 @@ func (o *Personagem) Atualizar(frameTime float32) {
 		}
 	}
 
-	// controlar o fram das animacoes
-	o.acao = "parado/"
-
 	// movimentar
-	if o.MoverBool {
-		o.acao = "correr/"
+	if (o.acao == ANDAR || o.acao == CORRER) && (o.Direcao.X != 0 || o.Direcao.Y != 0) {
+
 		o.AnguloDirecao = math.Atan2(float64(o.Direcao.X), float64(o.Direcao.Y))
+
 		// calcula angulo direção
 		o.posicaoAnterior.X = o.Box.X
 		o.posicaoAnterior.Y = o.Box.Y
@@ -163,10 +154,12 @@ func (o *Personagem) Atualizar(frameTime float32) {
 
 		o.Direcao.X = 0
 		o.Direcao.Y = 0
-		o.MoverBool = false
 
 	}
-	o.animacao.PassarTempo(frameTime)
+
+	o.animacao.DefinirAcao(o.acao.String())
+	o.animacao.AtualizarFrame(frameTime)
+	o.acao = PARADO
 
 }
 
@@ -180,10 +173,7 @@ func (o *Personagem) Desenhar() {
 		rl.Gray,
 	)
 
-	o.desenhaEfeitosVisuaisEstados()
-
 	atlas := o.atlas
-	o.animacao.Acao = o.acao
 
 	frame, ok := atlas.AtlasDados.Frames[o.animacao.ChaveAtlas()]
 
@@ -204,6 +194,9 @@ func (o *Personagem) Desenhar() {
 		Height: frame.Frame.H,
 	}
 
+	o.Box.Width = frame.Frame.W / 2
+	o.Box.Height = frame.Frame.H / 2
+
 	rl.DrawTexturePro(
 		*atlas.AtlasTextura,
 		rl.Rectangle{X: frame.Frame.X, Y: frame.Frame.Y, Width: frame.Frame.W, Height: frame.Frame.H}, //source,
@@ -213,10 +206,12 @@ func (o *Personagem) Desenhar() {
 		rl.White, //tint
 	)
 
+	o.desenhaEfeitos()
+
 }
 
 // / desenha efeitos de status
-func (o *Personagem) desenhaEfeitosVisuaisEstados() {
+func (o *Personagem) desenhaEfeitos() {
 
 	var ordem int32 = 0
 
@@ -233,7 +228,8 @@ func (o *Personagem) desenhaEfeitosVisuaisEstados() {
 		// texto com nome do estado
 		rl.DrawText(
 			fmt.Sprintf("%s %02.02f", EstadoTipo(index), estado.Tempo),
-			o.Box.ToInt32().X, o.Box.ToInt32().Y-o.Box.ToInt32().Height-(ordem*16),
+			o.Box.ToInt32().X,
+			o.Box.ToInt32().Y-64-(ordem*16),
 			10,
 			estado.Cor)
 
@@ -244,7 +240,7 @@ func (o *Personagem) desenhaEfeitosVisuaisEstados() {
 		rl.DrawCircleLines(
 			o.Box.ToInt32().X,
 			o.Box.ToInt32().Y,
-			o.Box.Width+float32(4*ordem),
+			o.Box.Width+float32(6*ordem),
 			estado.Cor)
 
 		ordem++

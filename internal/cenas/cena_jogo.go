@@ -122,11 +122,16 @@ func (c *cenaJogo) Descarregar() error {
 	err := c.cenaBase.Descarregar()
 
 	rl.TraceLog(rl.LogDebug, "[Descarregar fase]")
-	c.fase.DescarregarFase()
-	c.fase = nil
 
-	rl.UnloadTexture(*c.atlas.AtlasTextura)
-	c.atlas = nil
+	if c.fase != nil {
+		c.fase.DescarregarFase()
+		c.fase = nil
+	}
+
+	if c.atlas != nil && c.atlas.AtlasTextura != nil {
+		rl.UnloadTexture(*c.atlas.AtlasTextura)
+		c.atlas = nil
+	}
 
 	return err
 }

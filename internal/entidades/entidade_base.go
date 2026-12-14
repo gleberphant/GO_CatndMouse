@@ -5,55 +5,60 @@ import (
 	"github.com/gleberphant/go-cat-and-mouse/internal/sprites"
 )
 
-type entidade struct {
-	Box   rl.Rectangle
-	Morto bool
-
-	cor   rl.Color
-	atlas *sprites.Atlas
+type Objeto struct {
+	Box    rl.Rectangle
+	Morto  bool
+	cor    rl.Color
+	atlas  *sprites.Atlas
+	sprite string
 }
 
-func novaEntidade(box rl.Rectangle, cor rl.Color, atlas *sprites.Atlas) entidade {
-	return entidade{
-		Box:   box,
-		cor:   cor,
-		atlas: atlas,
+func NovoObjeto(box rl.Rectangle,
+	cor rl.Color,
+	sprite string,
+	atlas *sprites.Atlas,
+) Objeto {
+	return Objeto{
+		Box:    box,
+		cor:    cor,
+		sprite: sprite,
+		atlas:  atlas,
 	}
 }
 
-func (b *entidade) Carregar(atlas *sprites.Atlas) {
+func (b *Objeto) Carregar(atlas *sprites.Atlas) {
 	b.atlas = atlas
 
 }
-func (b *entidade) EstaMorto() bool {
+func (b *Objeto) EstaMorto() bool {
 	return b.Morto
 }
 
-func (b *entidade) Matar() {
+func (b *Objeto) Matar() {
 	b.Morto = true
 }
 
-func (b *entidade) Posicao() rl.Vector2 {
+func (b *Objeto) Posicao() rl.Vector2 {
 	return rl.Vector2{X: b.Box.X, Y: b.Box.Y}
 }
 
-func (b *entidade) SetPosicao(posX, posY float32) {
+func (b *Objeto) SetPosicao(posX, posY float32) {
 	b.Box.X = posX
 	b.Box.Y = posY
 }
 
-func (b *entidade) AreaColisao() rl.Rectangle {
+func (b *Objeto) AreaColisao() rl.Rectangle {
 	return b.Box
 }
 
-func (b *entidade) ChecarColisao(alvo *Jogador) bool {
+func (b *Objeto) ChecarColisao(alvo IColidivel) bool {
 	return rl.CheckCollisionRecs(
 		alvo.AreaColisao(),
 		b.AreaColisao(),
 	)
 }
 
-func (b *entidade) Sombra() {
+func (b *Objeto) Sombra() {
 	rl.DrawCircleLines(
 		int32(b.Box.X),
 		int32(b.Box.Y),

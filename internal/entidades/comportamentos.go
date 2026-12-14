@@ -26,9 +26,9 @@ func (c ComportamentoTipo) String() string {
 type ComportamentoFactory func(inimigo *Inimigo, pontoAlvo rl.Vector2) ComportamentoFunc
 
 var FabricaComportamentos = [...]ComportamentoFactory{
-	PerseguirFactory,
-	PatrulharFactory,
-	DescansarFactory,
+	PERSEGUIR: PerseguirFactory,
+	PATRULHAR: PatrulharFactory,
+	DESCANSAR: DescansarFactory,
 }
 
 type ComportamentoFunc func(inimigo *Inimigo, pontoAlvo rl.Vector2)
@@ -66,13 +66,16 @@ func PatrulharFactory(inimigo *Inimigo, pontoAlvo rl.Vector2) ComportamentoFunc 
 		}
 
 		comportamento(inimigo, destino)
+		inimigo.acao = ANDAR
 	}
 
 }
 
 func DescansarFactory(inimigo *Inimigo, pontoAlvo rl.Vector2) ComportamentoFunc {
 	// não se move
-	return func(inimigo *Inimigo, pontoAlvo rl.Vector2) {}
+	return func(inimigo *Inimigo, pontoAlvo rl.Vector2) {
+		inimigo.acao = DORMIR
+	}
 }
 
 func PerseguirFactory(inimigo *Inimigo, pontoAlvo rl.Vector2) ComportamentoFunc {
@@ -91,5 +94,6 @@ func PerseguirFactory(inimigo *Inimigo, pontoAlvo rl.Vector2) ComportamentoFunc 
 		if inimigoPos.Y > pontoAlvo.Y+5 {
 			inimigo.Controle(CIMA)
 		}
+		inimigo.acao = CORRER
 	}
 }

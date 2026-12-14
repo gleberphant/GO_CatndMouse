@@ -23,7 +23,7 @@ func NovoInimigo(box rl.Rectangle, atlas *sprites.Atlas) *Inimigo {
 			140,
 			200,
 			rl.Red,
-			"gato/",
+			"gato",
 			atlas,
 		),
 		tipoComportamento:  0, //int(rl.GetRandomValue(0, int32(len(listaComportamentos)-1))),
@@ -47,12 +47,13 @@ func (i *Inimigo) ControleIA(alvo *Jogador) {
 		i.tipoComportamento = novoTipoComportamento
 		i.tempoComportamento = 0
 		i.comportamento = FabricaComportamentos[i.tipoComportamento](i, alvo.Posicao())
+
 	}
 
 	i.comportamento(i, alvo.Posicao())
 }
 
-func (i *Inimigo) Reacao(alvo *Jogador) {
+func (i *Inimigo) Reacao(alvo *Personagem) {
 	// mordeu o jogador, então causa dano e recupera fome
 	alvo.SofrerDano(i.dano)
 	i.Efeitos[FOME].Tempo = 100
@@ -62,19 +63,8 @@ func (i *Inimigo) Reacao(alvo *Jogador) {
 func (i *Inimigo) Atualizar(dt float32) {
 	i.Personagem.Atualizar(dt)
 
-	switch i.tipoComportamento {
-	case DESCANSAR:
-		i.acao = "dormir/"
-	case PERSEGUIR:
-		i.acao = "correr/"
-	default:
-		i.acao = "andar/"
-	}
-
 	// atualizar tempo do comportamento
 	i.tempoComportamento += dt
-
-	// se estiver com fome o comportamento é exclusivo de perseguir
 
 }
 

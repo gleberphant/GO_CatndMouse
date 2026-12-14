@@ -17,7 +17,7 @@ func NovoJogador(box rl.Rectangle, atlas *sprites.Atlas) *Jogador {
 			220,
 			340,
 			rl.Blue,
-			"rato/",
+			"rato",
 			atlas,
 		),
 		Pontos: 0,
