@@ -31,14 +31,14 @@ type Comando struct {
 
 // type comando func()
 type DadosTransicao struct {
-	ProximoTipo CenaTipo
-	Vitoria     bool
+	ProximaCenaTipo CenaTipo
+	Vitoria         bool
 }
 
 func NovoDadosTransicao(tipo CenaTipo, vitoria bool) *DadosTransicao {
 	return &DadosTransicao{
-		ProximoTipo: tipo,
-		Vitoria:     vitoria,
+		ProximaCenaTipo: tipo,
+		Vitoria:         vitoria,
 	}
 }
 

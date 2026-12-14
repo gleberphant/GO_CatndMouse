@@ -6,22 +6,32 @@ import (
 )
 
 type Item struct {
-	base
+	entidade
 }
 
-func NovoItem(box rl.Rectangle) *Item {
+func NovoItem(box rl.Rectangle, atlas *sprites.Atlas) *Item {
 	return &Item{
-		base: novaBase(box, rl.Green, nil),
+		entidade: novaEntidade(box, rl.Green, atlas),
 	}
 }
 
-func (i *Item) Reacao(alvo *Jogador) {
+func (i *Item) Matar() {
 	i.Morto = true
+}
+
+func (i *Item) EstaMorto() bool {
+	return i.Morto
+}
+
+func (i *Item) Reacao(alvo *Jogador) {
+	i.Matar()
 	alvo.GanharPonto()
 }
 
-func (i *Item) Desenhar(atlas *sprites.Atlas) {
+func (i *Item) Atualizar(dt float32) {}
+func (i *Item) Desenhar() {
 
+	atlas := i.atlas
 	rl.DrawCircleLines(
 		i.Box.ToInt32().X,
 		i.Box.ToInt32().Y,
@@ -33,8 +43,8 @@ func (i *Item) Desenhar(atlas *sprites.Atlas) {
 
 	frame := atlas.AtlasDados.Frames[chave]
 
-	i.Box.Width = frame.Frame.W / 2
-	i.Box.Height = frame.Frame.H / 2
+	//i.Box.Width = frame.Frame.W / 2
+	//i.Box.Height = frame.Frame.H / 2
 
 	var origin = rl.Vector2{
 		X: frame.Frame.W / 4,

@@ -10,7 +10,7 @@ func PegarVersao() string {
 	if info, ok := debug.ReadBuildInfo(); ok {
 		for _, setting := range info.Settings {
 			if setting.Key == "vcs.revision" {
-				gitcommit = setting.Value[:7]
+				gitcommit = setting.Value
 
 			}
 		}

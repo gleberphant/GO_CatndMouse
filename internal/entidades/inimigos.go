@@ -9,78 +9,100 @@ import (
 
 type Inimigo struct {
 	Personagem
-	indiceComportamento int
-
-	listaComportamentos []ComportamentoIA
-	tempoComportamento  float32
+	tipoComportamento  ComportamentoTipo
+	tempoComportamento float32
+	comportamento      ComportamentoFunc
+	pontosPatrulha     []rl.Vector2
 }
 
-func NovoInimigo(box rl.Rectangle) *Inimigo {
-	listaComportamentos := []ComportamentoIA{
-		PERSEGUIR: ComportamentoFunc(PerseguirFunc),
-		PATRULHAR: &IAPatrulhar{
-			Pontos: []rl.Vector2{
-				{X: box.X, Y: box.Y},
-				{X: box.X + 100, Y: box.Y + 100},
-				{X: box.X + 100, Y: box.Y},
-				{X: box.X, Y: box.Y + 100},
-			},
-		},
-		DESCANSAR: ComportamentoFunc(DescansarFunc),
-	}
+func NovoInimigo(box rl.Rectangle, atlas *sprites.Atlas) *Inimigo {
 
 	return &Inimigo{
-		Personagem: *NovoPersonagem(
+		Personagem: NovoPersonagem(
 			box,
 			140,
 			200,
 			rl.Red,
 			"gato/",
+			atlas,
 		),
-		indiceComportamento: int(rl.GetRandomValue(0, int32(len(listaComportamentos)-1))),
-		listaComportamentos: listaComportamentos,
+		tipoComportamento:  0, //int(rl.GetRandomValue(0, int32(len(listaComportamentos)-1))),
+		tempoComportamento: 0,
 	}
 }
 
 func (i *Inimigo) ControleIA(alvo *Jogador) {
-	if i.listaComportamentos[i.indiceComportamento] != nil {
-		comportamento := i.listaComportamentos[i.indiceComportamento]
-		comportamento.Executar(i, alvo.Posicao(), rl.GetFrameTime())
+
+	var novoTipoComportamento ComportamentoTipo = PATRULHAR
+
+	if i.Efeitos[FOME].Tempo > 96 {
+		novoTipoComportamento = DESCANSAR
+	} else if i.Efeitos[FOME].Tempo < 40 {
+		novoTipoComportamento = PERSEGUIR
 	}
+
+	// renova comportamento se mudar ou passar 8 segundos patrulhando ou o comportamento estiver vazio
+	if i.tipoComportamento != novoTipoComportamento || (i.tipoComportamento == PATRULHAR && i.tempoComportamento > 8) || i.comportamento == nil {
+		i.pontosPatrulha = nil
+		i.tipoComportamento = novoTipoComportamento
+		i.tempoComportamento = 0
+		i.comportamento = FabricaComportamentos[i.tipoComportamento](i, alvo.Posicao())
+	}
+
+	i.comportamento(i, alvo.Posicao())
 }
 
 func (i *Inimigo) Reacao(alvo *Jogador) {
 	// mordeu o jogador, então causa dano e recupera fome
 	alvo.SofrerDano(i.dano)
-	i.Estados[FOME].Tempo = 100
-	i.indiceComportamento = DESCANSAR
+	i.Efeitos[FOME].Tempo = 100
+
 }
 
-func (i *Inimigo) Atualizar() {
-	i.Personagem.Atualizar()
+func (i *Inimigo) Atualizar(dt float32) {
+	i.Personagem.Atualizar(dt)
+
+	switch i.tipoComportamento {
+	case DESCANSAR:
+		i.acao = "dormir/"
+	case PERSEGUIR:
+		i.acao = "correr/"
+	default:
+		i.acao = "andar/"
+	}
 
 	// atualizar tempo do comportamento
-	i.tempoComportamento += rl.GetFrameTime()
-
-	// depois que passa 5 segundos muda comportamento
-	if i.tempoComportamento > 5 {
-		i.indiceComportamento = (i.indiceComportamento + 1) % len(i.listaComportamentos)
-		i.tempoComportamento = 0
-	}
+	i.tempoComportamento += dt
 
 	// se estiver com fome o comportamento é exclusivo de perseguir
-	if i.Estados[FOME].Tempo < 70 {
-		i.indiceComportamento = PERSEGUIR
-	}
 
 }
 
-func (i *Inimigo) Desenhar(atlas *sprites.Atlas) {
-	i.Personagem.Desenhar(atlas)
+func (i *Inimigo) Desenhar() {
+	i.Personagem.Desenhar()
 
+	// desenha linhas da patrulha para debug
+	for index := range i.pontosPatrulha {
+
+		ponto := i.pontosPatrulha[index]
+		pontoAnterior := i.pontosPatrulha[len(i.pontosPatrulha)-1]
+
+		if index > 0 {
+			pontoAnterior = i.pontosPatrulha[index-1]
+		}
+
+		rl.DrawLine(
+			int32(pontoAnterior.X), int32(pontoAnterior.Y), //start
+			int32(ponto.X), int32(ponto.Y), //end
+			rl.Red, //color
+		)
+		rl.DrawCircle(int32(ponto.X), int32(ponto.Y), 3, rl.Green)
+	}
+
+	// desenha o comportamento atual para debug
 	rl.DrawText(
-		fmt.Sprintf("%s :  %02.02f", IndicesComportamento(i.indiceComportamento), i.tempoComportamento),
-		i.Box.ToInt32().X, i.Box.ToInt32().Y-int32(14),
+		fmt.Sprintf("%s :  %02.02f", i.tipoComportamento, i.tempoComportamento),
+		i.Box.ToInt32().X, i.Box.ToInt32().Y+i.Box.ToInt32().Height+24,
 		10,
 		rl.Red,
 	)

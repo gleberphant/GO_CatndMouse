@@ -48,20 +48,21 @@ func main() {
 	rl.TraceLog(rl.LogDebug, "main(): CARREGAR MOTOR DE CENAS \n")
 
 	var dt = cenas.DadosTransicao{
-		ProximoTipo: cenas.INTRO,
-		Vitoria:     true,
+		ProximaCenaTipo: cenas.INTRO,
+		Vitoria:         true,
 	}
 
 	if gc.Debug {
-		dt.ProximoTipo = cenas.MENU
+		dt.ProximaCenaTipo = cenas.MENU
 	}
 
 	// execute o loop enquanto a proxima cena não for SAIR ou nil
 	rl.TraceLog(rl.LogDebug, "main(): EXECUTAR LOOP MOTOR DE CENAS \n")
-	for dt.ProximoTipo != cenas.SAIR {
+
+	for dt.ProximaCenaTipo != cenas.SAIR {
 
 		// fabricar a cena
-		rl.TraceLog(rl.LogDebug, "main()for(): - Fabricando Cena : [%s]", dt.ProximoTipo)
+		rl.TraceLog(rl.LogDebug, "main()for(): - Fabricando Cena : [%s]", dt.ProximaCenaTipo)
 		cenaAtual, err := cenas.FabricarCena(&gc, &dt, &progresso)
 		if err != nil {
 			rl.TraceLog(rl.LogError, "Erro Fabricar ao Cena: [%s]", err.Error())
@@ -69,7 +70,7 @@ func main() {
 		}
 
 		// executar a centa
-		dt.ProximoTipo, err = func(cena cenas.ICena) (cenas.CenaTipo, error) {
+		dt.ProximaCenaTipo, err = func(cena cenas.ICena) (cenas.CenaTipo, error) {
 
 			rl.TraceLog(rl.LogDebug, "main()for()func(): - Carregar Cena %T", cena)
 			err = cena.Carregar()

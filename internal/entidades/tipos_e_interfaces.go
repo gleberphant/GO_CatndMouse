@@ -1,68 +1,42 @@
 package entidades
 
-import rl "github.com/gen2brain/raylib-go/raylib"
-
-type Colidivel interface {
-	Posicao() rl.Vector2
-	AreaColisao() rl.Rectangle
-}
-
-type ComportamentoIA interface {
-	Executar(inimigo *Inimigo, pontoAlvo rl.Vector2, dt float32)
-}
-
-type ComportamentoFunc func(inimigo *Inimigo, pontoAlvo rl.Vector2, dt float32)
-
-func (f ComportamentoFunc) Executar(inimigo *Inimigo, pontoAlvo rl.Vector2, dt float32) {
-	f(inimigo, pontoAlvo, dt)
-}
-
-const (
-	PERSEGUIR int = iota
-	PATRULHAR
-	DESCANSAR
+import (
+	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-type IndicesComportamento int
-
-func (t IndicesComportamento) String() string {
-	switch int(t) {
-	case PERSEGUIR:
-		return "PERSEGUIR"
-	case PATRULHAR:
-		return "PATRULHAR"
-	case DESCANSAR:
-		return "DESCANSAR"
-	default:
-		return "DESCONHECIDO"
-	}
+type Colidivel interface {
+	ChecarColisao(*Jogador) bool
+	Reacao(*Jogador)
+	Atualizar(float32)
+	EstaMorto() bool
 }
 
 // TIPOS DE COMANDOS DAS ENTIDADES
+type Direcao uint8
+
 const (
-	CIMA uint8 = iota
+	CIMA Direcao = iota
 	BAIXO
 	ESQUERDA
 	DIREITA
 	ACAO
 )
 
-type Estado struct {
+type Efeitos struct {
 	Tempo float32
 	Cor   rl.Color
 }
+type EstadoTipo int
 
 const (
-	INVENCIVEL int = iota
+	INVENCIVEL EstadoTipo = iota
 	FOME
 	FRACO
 	ARMADURA
 )
 
-type EstadoTipo int
-
 func (e EstadoTipo) String() string {
-	switch int(e) {
+	switch e {
 	case INVENCIVEL:
 		return "INVENCIVEL"
 	case FOME:

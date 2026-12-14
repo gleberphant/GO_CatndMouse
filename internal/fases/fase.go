@@ -7,12 +7,11 @@ import (
 )
 
 type Fase struct {
-	mapa        *Mapa
-	inimigos    []*entidades.Inimigo
-	itens       []*entidades.Item
-	NumInimigos int
-	NumItens    int
-	atlas       *sprites.Atlas
+	mapa     *Mapa
+	inimigos []*entidades.Inimigo
+	itens    []*entidades.Item
+
+	atlas *sprites.Atlas
 }
 
 func NovaFase() *Fase {
@@ -27,24 +26,24 @@ func NovaFase() *Fase {
 func (f *Fase) Carregar(nivel int, atlas *sprites.Atlas) error {
 
 	f.atlas = atlas
-	//var posicoes [][]rl.Vector2
-	var listaPosicoesInimigos, listaPosicoesItens []rl.Vector2
 
-	listaPosicoesInimigos, listaPosicoesItens = gerarDadosFase(nivel)
+	listaPosicoes := carregarDadosFase(nivel)
 
-	for _, posicao := range listaPosicoesInimigos {
+	for _, posicao := range listaPosicoes.Inimigos {
 
 		f.AdicionarInimigo(
 			entidades.NovoInimigo(
-				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 16, Height: 16},
+				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 32, Height: 32},
+				f.atlas,
 			),
 		)
 	}
 
-	for _, posicao := range listaPosicoesItens {
+	for _, posicao := range listaPosicoes.Itens {
 		f.AdicionarItem(
 			entidades.NovoItem(
-				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 16, Height: 16},
+				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 32, Height: 32},
+				f.atlas,
 			),
 		)
 	}
@@ -60,37 +59,36 @@ func (f *Fase) DescarregarFase() {
 
 }
 
+func (f *Fase) NumInimigos() int {
+	return len(f.inimigos)
+}
+
+func (f *Fase) NumItens() int {
+	return len(f.itens)
+}
 func (f *Fase) AdicionarInimigo(inimigo *entidades.Inimigo) {
 	f.inimigos = append(f.inimigos, inimigo)
-	f.NumInimigos = len(f.inimigos)
 
 }
 
 func (f *Fase) AdicionarItem(item *entidades.Item) {
 	f.itens = append(f.itens, item)
-	f.NumItens = len(f.itens)
 
 }
 
+func (f *Fase) checarColisoesEntidades[T entidades.Colidivel](lista []T, ator *entidades.Jogador) {
+	for i := range lista {
+
+		if lista[i].ChecarColisao(ator) {
+			lista[i].Reacao(ator)
+		}
+
+	}
+}
+
 func (f *Fase) ChecarColisoes(ator *entidades.Jogador) {
-	for i := range f.inimigos {
-		inimigo := f.inimigos[i]
-
-		if inimigo.ChecarColisao(ator) {
-			inimigo.Reacao(ator)
-		}
-
-	}
-
-	for i := range f.itens {
-		item := f.itens[i]
-
-		if item.ChecarColisao(ator) {
-			item.Reacao(ator)
-		}
-
-	}
-
+	f.checarColisoesEntidades(f.inimigos, ator)
+	f.checarColisoesEntidades(f.itens, ator)
 }
 
 func (f *Fase) Controle(alvo *entidades.Jogador) {
@@ -102,39 +100,27 @@ func (f *Fase) Controle(alvo *entidades.Jogador) {
 
 }
 
-func (f *Fase) Atualizar() {
+func (f *Fase) atualizarEntidades[T entidades.Colidivel](lista []T, dt float32) {
 
-	for i := len(f.inimigos) - 1; i >= 0; i-- {
+	for i := len(lista) - 1; i >= 0; i-- {
 
-		f.inimigos[i].Atualizar()
+		lista[i].Atualizar(dt)
 
-		if f.inimigos[i].Morto {
-			ultimo := len(f.inimigos) - 1
-			f.inimigos[i] = f.inimigos[ultimo]
-			f.inimigos[ultimo] = nil
-			f.inimigos = f.inimigos[:ultimo]
-			f.NumInimigos = len(f.inimigos)
-			continue
+		if lista[i].EstaMorto() {
+			ultimo := len(lista) - 1
+			lista[i] = lista[ultimo]
+			var zero T
+			lista[ultimo] = zero
+			lista = lista[:ultimo]
 		}
-
 	}
 
-	for i := len(f.itens) - 1; i >= 0; i-- {
+	//return lista
+}
+func (f *Fase) Atualizar(dt float32) {
 
-		item := f.itens[i]
-
-		item.Atualizar()
-
-		if item.Morto {
-			ultimo := len(f.itens) - 1
-			f.itens[i] = f.itens[ultimo]
-			f.itens[ultimo] = nil
-			f.itens = f.itens[:ultimo]
-			f.NumItens = len(f.itens)
-			continue
-		}
-
-	}
+	f.atualizarEntidades(f.inimigos, dt)
+	f.atualizarEntidades(f.itens, dt)
 
 }
 
@@ -170,7 +156,7 @@ func (f *Fase) Desenhar(camera rl.Camera2D, raioVisao float32) {
 		}
 
 		// se dentro da camera  e do campo visão do jogador desenha normel e continua loop
-		f.inimigos[i].Desenhar(f.atlas)
+		f.inimigos[i].Desenhar()
 
 	}
 
@@ -191,7 +177,7 @@ func (f *Fase) Desenhar(camera rl.Camera2D, raioVisao float32) {
 
 		}
 		// se dentro da camera  e do campo visão do jogador desenha normel e continua loop
-		f.itens[i].Desenhar(f.atlas)
+		f.itens[i].Desenhar()
 	}
 
 	f.mapa.Desenhar()
