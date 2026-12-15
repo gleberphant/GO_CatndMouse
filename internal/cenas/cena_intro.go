@@ -6,24 +6,24 @@ import (
 )
 
 type cenaIntro struct {
-	base
+	cenaBase
 }
 
-func novaCenaIntro(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
-	dt.ProximoTipo = MENU
+func novaCenaIntro(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) (*cenaIntro, error) {
+	dt.ProximaCenaTipo = MENU
 
 	return &cenaIntro{
-		base: base{
+		cenaBase: cenaBase{
 			cenaTipo:  INTRO,
 			corFundo:  rl.Gray,
 			gc:        gc,
 			dt:        dt,
 			progresso: progresso,
 		},
-	}
+	}, nil
 }
 func (c *cenaIntro) ControleEntradas() {
-	c.base.ControleEntradas()
+	c.cenaBase.ControleEntradas()
 
 	if rl.IsKeyPressed(rl.KeyEnter) {
 		c.sairDaCena = true

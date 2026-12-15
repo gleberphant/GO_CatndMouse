@@ -2,11 +2,16 @@ package fases
 
 import rl "github.com/gen2brain/raylib-go/raylib"
 
+type DadosNivel struct {
+	Inimigos []rl.Vector2
+	Itens    []rl.Vector2
+}
+
 func gerarListaPosicoesAleatorias(quantidade int) []rl.Vector2 {
 
 	var listaPosicoes []rl.Vector2
 
-	for i := 0; i < quantidade; i++ {
+	for range quantidade {
 		listaPosicoes = append(
 			listaPosicoes,
 			rl.Vector2{
@@ -19,82 +24,17 @@ func gerarListaPosicoesAleatorias(quantidade int) []rl.Vector2 {
 	return listaPosicoes
 }
 
-const (
-	IndexInimigos int = iota
-	IndexItens
-)
-
-func gerarDadosFase(nivel int) ([]rl.Vector2, []rl.Vector2) {
-	var listaPosicoesInimigos, listaPosicoesItens []rl.Vector2
-
-	posicoes, ok := dadosFase[nivel]
-
-	if ok {
-		listaPosicoesInimigos = posicoes[IndexInimigos]
-		listaPosicoesItens = posicoes[IndexItens]
-	} else {
-
-		listaPosicoesInimigos = gerarListaPosicoesAleatorias(nivel)
-		listaPosicoesItens = gerarListaPosicoesAleatorias(nivel)
+func carregarDadosFase(nivel int) DadosNivel {
+	if nivel == 0 {
+		return DadosNivel{
+			Inimigos: []rl.Vector2{{X: 100, Y: 200}, {X: 200, Y: 520}},
+			Itens:    []rl.Vector2{{X: 520, Y: 200}, {X: 200, Y: 100}},
+		}
+	}
+	// Níveis >= 1: gera aleatoriamente a cada partida
+	return DadosNivel{
+		Inimigos: gerarListaPosicoesAleatorias(nivel*2 + 1),
+		Itens:    gerarListaPosicoesAleatorias(nivel + 2),
 	}
 
-	return listaPosicoesInimigos, listaPosicoesItens
-
-}
-
-var dadosFase = map[int][][]rl.Vector2{
-	0: {
-		IndexInimigos: {
-			rl.Vector2{X: 100, Y: 200}, //inimigos
-			rl.Vector2{X: 200, Y: 520},
-		},
-		IndexItens: {
-			rl.Vector2{X: 520, Y: 200},
-			rl.Vector2{X: 200, Y: 100},
-		},
-	},
-	1: {
-		IndexInimigos: {
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))},
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))},
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))},
-		},
-		IndexItens: {
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))}, //itens
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))}, //itens
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))}, //itens
-		},
-	},
-	2: {
-		IndexInimigos: {
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))},
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))},
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))},
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))},
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))}},
-		IndexItens: {
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))}, //itens
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))}, //itens
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))}, //itens
-		},
-	},
-	3: {
-		IndexInimigos: {
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))},
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))},
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))},
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))},
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))},
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))},
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))},
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))},
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))}},
-		IndexItens: {
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))}, //itens
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))}, //itens
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))}, //itens
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))}, //itens
-			rl.Vector2{X: float32(rl.GetRandomValue(0, 800)), Y: float32(rl.GetRandomValue(0, 800))}, //itens
-		},
-	},
 }

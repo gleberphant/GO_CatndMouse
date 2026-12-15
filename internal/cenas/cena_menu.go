@@ -20,17 +20,17 @@ type opcaoMenu struct {
 }
 
 type cenaMenu struct {
-	base
+	cenaBase
 	opcoes     []opcaoMenu
 	indexOpcao int
 	executar   func()
 	versao     string
 }
 
-func NovaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
-	dt.ProximoTipo = JOGO
+func novaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) (*cenaMenu, error) {
+	dt.ProximaCenaTipo = JOGO
 	return &cenaMenu{
-		base: base{
+		cenaBase: cenaBase{
 			cenaTipo:  MENU,
 			corFundo:  rl.Blue,
 			gc:        gc,
@@ -39,11 +39,11 @@ func NovaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 		},
 		executar:   nil,
 		indexOpcao: 0,
-	}
+	}, nil
 }
 
 func (c *cenaMenu) Carregar() error {
-	err := c.base.Carregar()
+	err := c.cenaBase.Carregar()
 
 	c.versao = config.PegarVersao()
 	rl.TraceLog(rl.LogDebug, "Versão: %s", c.versao)
@@ -57,21 +57,21 @@ func (c *cenaMenu) Carregar() error {
 			valido: true,
 			funcao: func() {
 				c.sairDaCena = true
-				c.dt.ProximoTipo = JOGO
+				c.dt.ProximaCenaTipo = JOGO
 			}},
 		opcaoSalvar: {
 			texto:  "SALVAR",
 			valido: false,
 			funcao: func() {
 				c.sairDaCena = true
-				c.dt.ProximoTipo = MENU
+				c.dt.ProximaCenaTipo = MENU
 			}},
 		opcaoSair: {
 			texto:  "SAIR",
 			valido: true,
 			funcao: func() {
 				c.sairDaCena = true
-				c.dt.ProximoTipo = SAIR
+				c.dt.ProximaCenaTipo = SAIR
 			}}}
 
 	return nil

@@ -15,7 +15,7 @@ import (
 //type telaFunc func()
 
 type cenaJogo struct {
-	base
+	cenaBase
 	jogador *entidades.Jogador
 	fase    *fases.Fase
 	vitoria bool
@@ -30,33 +30,36 @@ type cenaJogo struct {
 	atlas        *sprites.Atlas
 }
 
-func NovaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
+func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) (*cenaJogo, error) {
 
-	dt.ProximoTipo = GAMEOVER
+	dt.ProximaCenaTipo = GAMEOVER
 	return &cenaJogo{
-		base: base{
+		cenaBase: cenaBase{
 			cenaTipo:  JOGO,
 			corFundo:  rl.Green,
 			gc:        gc,
 			dt:        dt,
 			progresso: progresso,
 		},
-		jogador: entidades.NovoJogador(rl.NewRectangle(0, 0, 16, 16)),
+		jogador: entidades.NovoJogador(rl.NewRectangle(0, 0, 24, 24), nil),
 		fase:    nil,
 		camera: rl.Camera2D{
 			Offset:   rl.Vector2{X: float32(gc.LarguraTela / 2), Y: float32(gc.AlturaTela / 2)},
 			Rotation: 0.0,
 			Zoom:     1.0,
 		},
-		atlas: sprites.NovoAtlas("./recursos/", "sprite-atlas.json"),
-		//comandos: make([]comando, 0, 10),
-	}
+		atlas:        nil,
+		mapaComandos: nil, //make([]Comando, 0, 10),
+	}, nil
 }
 
 func (c *cenaJogo) Carregar() error {
-	_ = c.base.Carregar()
+	_ = c.cenaBase.Carregar()
 	rl.TraceLog(rl.LogDebug, "Carregar Fase Nivel: %d ", c.progresso.NivelAtual)
 
+	c.atlas = sprites.NovoAtlas("./recursos/", "sprite-atlas.json")
+
+	c.jogador.Carregar(c.atlas)
 	c.jogador.SetPosicao(
 		float32(rl.GetRandomValue(0, 800)),
 		float32(rl.GetRandomValue(0, 800)),
@@ -116,18 +119,26 @@ func (c *cenaJogo) Carregar() error {
 }
 
 func (c *cenaJogo) Descarregar() error {
-	err := c.base.Descarregar()
+	err := c.cenaBase.Descarregar()
 
 	rl.TraceLog(rl.LogDebug, "[Descarregar fase]")
-	c.fase.DescarregarFase()
-	c.fase = nil
+
+	if c.fase != nil {
+		c.fase.DescarregarFase()
+		c.fase = nil
+	}
+
+	if c.atlas != nil && c.atlas.AtlasTextura != nil {
+		rl.UnloadTexture(*c.atlas.AtlasTextura)
+		c.atlas = nil
+	}
 
 	return err
 }
 
 func (c *cenaJogo) ControleEntradas() {
 
-	c.base.ControleEntradas()
+	c.cenaBase.ControleEntradas()
 
 	// simula vitoria para debug
 	if c.gc.Debug {
@@ -147,7 +158,8 @@ func (c *cenaJogo) ControleEntradas() {
 			c.jogador.Vidas++
 		}
 		if rl.IsKeyPressed(rl.KeyFour) {
-			c.jogador.Estados[entidades.FOME].Tempo -= 10
+			c.jogador.Comer(-10)
+
 		}
 	}
 
@@ -176,6 +188,7 @@ func (c *cenaJogo) ControleEntradas() {
 }
 func (c *cenaJogo) AtualizacaoCena() {
 
+	dt := rl.GetFrameTime()
 	if c.pause {
 		return
 	}
@@ -192,21 +205,21 @@ func (c *cenaJogo) AtualizacaoCena() {
 	c.comandos = c.comandos[:0]
 
 	// atualizar jogador
-	c.jogador.Atualizar()
+	c.jogador.Atualizar(dt)
 	c.fase.ChecarColisoes(c.jogador)
 
 	// atualizar
-	c.fase.Atualizar()
+	c.fase.Atualizar(dt)
 
 }
 
 func (c *cenaJogo) verificarVitoriaOuDerrota() bool {
 
 	//condicoes vitoria
-	if c.fase.NumItens < 1 || c.vitoria {
+	if c.fase.NumItens() < 1 || c.vitoria {
 		c.vitoria = true
 		c.dt.Vitoria = true
-		c.dt.ProximoTipo = GAMEOVER
+		c.dt.ProximaCenaTipo = GAMEOVER
 		c.progresso.Pontuacao = c.jogador.Pontos
 		c.progresso.NivelAtual++
 		c.sairDaCena = true
@@ -217,7 +230,7 @@ func (c *cenaJogo) verificarVitoriaOuDerrota() bool {
 	if c.jogador.Morto || c.derrota {
 		c.derrota = true
 		c.dt.Vitoria = false
-		c.dt.ProximoTipo = GAMEOVER
+		c.dt.ProximaCenaTipo = GAMEOVER
 		c.progresso.NivelAtual = 0
 		c.progresso.Pontuacao = 0
 		c.sairDaCena = true
@@ -244,12 +257,15 @@ func (c *cenaJogo) telaJogo() {
 	rl.ClearBackground(rl.Black)
 
 	rl.BeginMode2D(c.camera)
+
 	c.camera.Target = c.jogador.Posicao()
 
-	c.jogador.Desenhar(c.atlas)
+	c.fase.Desenhar(c.camera, c.jogador.RaioVisao)
+
+	c.jogador.Desenhar()
 
 	// desenhar a fase e os inimigos
-	c.fase.Desenhar(c.camera, c.jogador.RaioVisao)
+
 	// debug
 	if c.gc.Debug {
 		c.debugCameraEVisao(&c.camera, c.jogador.RaioVisao)
@@ -266,7 +282,7 @@ func (c *cenaJogo) desenhaInterfaceHUD() {
 	// parte da interface hud
 
 	rl.DrawText(fmt.Sprintf("Nivel: %02d", c.progresso.NivelAtual), 20, 20, 20, rl.White)
-	rl.DrawText(fmt.Sprintf("Pontuação: %02d  Itens restantes:  %02d", c.jogador.Pontos, c.fase.NumItens), 20, 40, 20, rl.White)
+	rl.DrawText(fmt.Sprintf("Pontuação: %02d  Itens restantes:  %02d", c.jogador.Pontos, c.fase.NumItens()), 20, 40, 20, rl.White)
 	rl.DrawText(fmt.Sprintf("| Vidas: %-12s | Fome: %02d |", strings.Repeat("[*]", max(0, c.jogador.Vidas)), c.jogador.Fome()), 20, 80, 20, rl.White)
 
 }

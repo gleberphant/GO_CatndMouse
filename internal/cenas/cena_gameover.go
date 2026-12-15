@@ -6,25 +6,25 @@ import (
 )
 
 type cenaGameOver struct {
-	base
+	cenaBase
 }
 
-func novaCenaGameOver(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) ICena {
+func novaCenaGameOver(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) (*cenaGameOver, error) {
 	var cor rl.Color
 
 	switch dt.Vitoria {
 	case true:
 		cor = rl.DarkGreen
-		dt.ProximoTipo = JOGO
+		dt.ProximaCenaTipo = JOGO
 
 	case false:
 		cor = rl.Red
-		dt.ProximoTipo = MENU
+		dt.ProximaCenaTipo = MENU
 		progresso.NivelAtual = 0
 	}
 
 	return &cenaGameOver{
-		base: base{
+		cenaBase: cenaBase{
 			cenaTipo:   GAMEOVER,
 			corFundo:   cor,
 			gc:         gc,
@@ -32,21 +32,21 @@ func novaCenaGameOver(gc *config.GameConfig, dt *DadosTransicao, progresso *conf
 			progresso:  progresso,
 			sairDaCena: false,
 		},
-	}
+	}, nil
 }
 
 func (c *cenaGameOver) ControleEntradas() {
 
 	if rl.WindowShouldClose() || rl.IsKeyPressed(rl.KeyEscape) {
 		c.sairDaCena = true
-		c.dt.ProximoTipo = SAIR
+		c.dt.ProximaCenaTipo = SAIR
 	}
 
 	//debug proxima cena
 	if rl.IsKeyPressed(rl.KeyEnter) {
 
 		c.sairDaCena = true
-		rl.TraceLog(rl.LogDebug, "Proxima Cena %s: ", c.dt.ProximoTipo.String())
+		rl.TraceLog(rl.LogDebug, "Proxima Cena %s: ", c.dt.ProximaCenaTipo.String())
 
 	}
 }

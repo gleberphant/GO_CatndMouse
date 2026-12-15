@@ -5,7 +5,7 @@ import (
 	"github.com/gleberphant/go-cat-and-mouse/internal/config"
 )
 
-type base struct {
+type cenaBase struct {
 	pause      bool
 	sairDaCena bool
 
@@ -18,7 +18,7 @@ type base struct {
 	fonte     rl.Font
 }
 
-func (c *base) Carregar() error {
+func (c *cenaBase) Carregar() error {
 	c.pause = false
 	c.sairDaCena = false
 	c.fonte = rl.GetFontDefault()
@@ -26,7 +26,7 @@ func (c *base) Carregar() error {
 	return nil
 }
 
-func (c *base) Descarregar() error {
+func (c *cenaBase) Descarregar() error {
 	for rl.GetKeyPressed() != 0 {
 	}
 	for rl.GetCharPressed() != 0 {
@@ -35,19 +35,19 @@ func (c *base) Descarregar() error {
 	return nil
 }
 
-func (c *base) DeveSairDaCena() bool {
+func (c *cenaBase) DeveSairDaCena() bool {
 	return c.sairDaCena
 }
 
-func (c *base) ProximaCenaTipo() CenaTipo {
-	return c.dt.ProximoTipo
+func (c *cenaBase) ProximaCenaTipo() CenaTipo {
+	return c.dt.ProximaCenaTipo
 }
 
-func (c *base) ControleEntradas() {
+func (c *cenaBase) ControleEntradas() {
 
 	if rl.WindowShouldClose() || rl.IsKeyPressed(rl.KeyEscape) {
 		c.sairDaCena = true
-		c.dt.ProximoTipo = SAIR
+		c.dt.ProximaCenaTipo = SAIR
 	}
 
 	//debug proxima cena
@@ -56,15 +56,15 @@ func (c *base) ControleEntradas() {
 
 	}
 
-	if rl.IsKeyPressed(rl.KeyP) {
-		c.pause = !c.pause
-	}
+	// if rl.IsKeyPressed(rl.KeyP) {
+	// 	c.pause = !c.pause
+	// }
 }
 
-func (c *base) AtualizacaoCena() {
+func (c *cenaBase) AtualizacaoCena() {
 
 }
 
-func (c *base) DesenhoCena() {
+func (c *cenaBase) DesenhoCena() {
 
 }

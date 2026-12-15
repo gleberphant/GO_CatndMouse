@@ -1,68 +1,86 @@
 package entidades
 
-import rl "github.com/gen2brain/raylib-go/raylib"
-
-type Colidivel interface {
-	Posicao() rl.Vector2
-	AreaColisao() rl.Rectangle
-}
-
-type ComportamentoIA interface {
-	Executar(inimigo *Inimigo, pontoAlvo rl.Vector2, dt float32)
-}
-
-type ComportamentoFunc func(inimigo *Inimigo, pontoAlvo rl.Vector2, dt float32)
-
-func (f ComportamentoFunc) Executar(inimigo *Inimigo, pontoAlvo rl.Vector2, dt float32) {
-	f(inimigo, pontoAlvo, dt)
-}
-
-const (
-	PERSEGUIR int = iota
-	PATRULHAR
-	DESCANSAR
+import (
+	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-type IndicesComportamento int
+type AcaoTipo uint8
 
-func (t IndicesComportamento) String() string {
-	switch int(t) {
-	case PERSEGUIR:
-		return "PERSEGUIR"
-	case PATRULHAR:
-		return "PATRULHAR"
-	case DESCANSAR:
-		return "DESCANSAR"
-	default:
-		return "DESCONHECIDO"
-	}
+const (
+	PARADO AcaoTipo = iota
+	ANDAR
+	CORRER
+	DORMIR
+	ATAQUE
+)
+
+func (a AcaoTipo) String() string {
+
+	return [...]string{
+		PARADO: "parado",
+		ANDAR:  "andar",
+		CORRER: "correr",
+		DORMIR: "dormir",
+		ATAQUE: "ataque",
+	}[a]
+
+	// switch a {
+	// case ANDAR: return "andar"
+	// case CORRER:return "correr"
+	// case PARADO:
+	// 	return "parado"
+	// case DORMIR:
+	// 	return "dormir"
+	// case ATAQUE:
+	// 	return "ataque"
+	// default:
+	// 	return ""
+	// }
+}
+
+type IDesenho interface {
+	Posicao() rl.Vector2
+	Sombra()
+	Desenhar()
+}
+
+type IColidivel interface {
+	AreaColisao() rl.Rectangle
+	ChecarColisao(IColidivel) bool
+	Reacao(*Personagem)
+}
+
+type IAtualizavel interface {
+	Atualizar(float32)
+	EstaMorto() bool
 }
 
 // TIPOS DE COMANDOS DAS ENTIDADES
+type Direcao uint8
+
 const (
-	CIMA uint8 = iota
+	CIMA Direcao = iota
 	BAIXO
 	ESQUERDA
 	DIREITA
 	ACAO
 )
 
-type Estado struct {
+type Efeitos struct {
 	Tempo float32
 	Cor   rl.Color
 }
+type EstadoTipo int
 
 const (
-	INVENCIVEL int = iota
+	INVENCIVEL EstadoTipo = iota
 	FOME
 	FRACO
 	ARMADURA
 )
 
-type EstadoTipo int
-
 func (e EstadoTipo) String() string {
-	switch int(e) {
+	switch e {
 	case INVENCIVEL:
 		return "INVENCIVEL"
 	case FOME:
@@ -77,7 +95,7 @@ func (e EstadoTipo) String() string {
 }
 
 var (
-	_ Colidivel = (*Jogador)(nil)
-	_ Colidivel = (*Inimigo)(nil)
-	_ Colidivel = (*Item)(nil)
+	_ IColidivel = (*Jogador)(nil)
+	_ IColidivel = (*Inimigo)(nil)
+	_ IColidivel = (*Item)(nil)
 )

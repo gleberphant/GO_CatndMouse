@@ -10,14 +10,15 @@ type Jogador struct {
 	Pontos int
 }
 
-func NovoJogador(box rl.Rectangle) *Jogador {
+func NovoJogador(box rl.Rectangle, atlas *sprites.Atlas) *Jogador {
 	return &Jogador{
-		Personagem: *NovoPersonagem(
+		Personagem: NovoPersonagem(
 			box,
 			220,
 			340,
 			rl.Blue,
-			"rato/",
+			"rato",
+			atlas,
 		),
 		Pontos: 0,
 	}
@@ -26,7 +27,7 @@ func NovoJogador(box rl.Rectangle) *Jogador {
 // METODOS PROPRIOS
 func (j *Jogador) Fome() int {
 
-	return int(j.Estados[FOME].Tempo)
+	return int(j.Efeitos[FOME].Tempo)
 
 }
 
@@ -34,21 +35,22 @@ func (j *Jogador) Fome() int {
 func (j *Jogador) GanharPonto() {
 	j.Pontos++
 	j.Velocidade += 10
-	j.Estados[FOME].Tempo = min(j.Estados[FOME].Tempo+10, 100)
+	j.Comer(10)
 }
 
-func (j *Jogador) Atualizar() {
+func (j *Jogador) Atualizar(dt float32) {
 
-	j.Personagem.Atualizar()
+	j.Personagem.Atualizar(dt)
 
-	if j.Estados[FOME].Tempo < 1 {
+	if j.Efeitos[FOME].Tempo < 1 {
 		j.Morto = true
 		return
 	}
 
 }
 
-func (j *Jogador) Desenhar(atlas *sprites.Atlas) {
-	j.Personagem.Desenhar(atlas)
+func (j *Jogador) Desenhar() {
+
+	j.Personagem.Desenhar()
 
 }

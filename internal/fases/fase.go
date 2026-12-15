@@ -3,22 +3,22 @@ package fases
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/gleberphant/go-cat-and-mouse/internal/entidades"
+	"github.com/gleberphant/go-cat-and-mouse/internal/mapas"
 	"github.com/gleberphant/go-cat-and-mouse/internal/sprites"
 )
 
 type Fase struct {
-	mapa        *Mapa
-	inimigos    []*entidades.Inimigo
-	itens       []*entidades.Item
-	NumInimigos int
-	NumItens    int
-	atlas       *sprites.Atlas
+	mapa     mapas.Mapa
+	inimigos []*entidades.Inimigo
+	itens    []*entidades.Item
+	atlas    *sprites.Atlas
+	//mapset   *rl.Texture2D
 }
 
 func NovaFase() *Fase {
 
 	return &Fase{
-		mapa:     &Mapa{},
+		mapa:     mapas.Mapa{},
 		inimigos: make([]*entidades.Inimigo, 0, 10),
 		itens:    make([]*entidades.Item, 0, 10),
 	}
@@ -27,24 +27,29 @@ func NovaFase() *Fase {
 func (f *Fase) Carregar(nivel int, atlas *sprites.Atlas) error {
 
 	f.atlas = atlas
-	//var posicoes [][]rl.Vector2
-	var listaPosicoesInimigos, listaPosicoesItens []rl.Vector2
+	// carregar maptile
 
-	listaPosicoesInimigos, listaPosicoesItens = gerarDadosFase(nivel)
+	f.mapa.Descarregar()
+	f.mapa.Carregar("./recursos/mapas/map02.tmj")
 
-	for _, posicao := range listaPosicoesInimigos {
+	// carregar itens e inimigos
+	listaPosicoes := carregarDadosFase(nivel)
+
+	for _, posicao := range listaPosicoes.Inimigos {
 
 		f.AdicionarInimigo(
 			entidades.NovoInimigo(
-				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 16, Height: 16},
+				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 32, Height: 32},
+				f.atlas,
 			),
 		)
 	}
 
-	for _, posicao := range listaPosicoesItens {
+	for _, posicao := range listaPosicoes.Itens {
 		f.AdicionarItem(
 			entidades.NovoItem(
-				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 16, Height: 16},
+				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 32, Height: 32},
+				f.atlas,
 			),
 		)
 	}
@@ -53,6 +58,8 @@ func (f *Fase) Carregar(nivel int, atlas *sprites.Atlas) error {
 
 // limpar dados da fase
 func (f *Fase) DescarregarFase() {
+	f.mapa.Descarregar()
+
 	clear(f.inimigos)
 	clear(f.itens)
 	f.inimigos = nil
@@ -60,37 +67,36 @@ func (f *Fase) DescarregarFase() {
 
 }
 
+func (f *Fase) NumInimigos() int {
+	return len(f.inimigos)
+}
+
+func (f *Fase) NumItens() int {
+	return len(f.itens)
+}
 func (f *Fase) AdicionarInimigo(inimigo *entidades.Inimigo) {
 	f.inimigos = append(f.inimigos, inimigo)
-	f.NumInimigos = len(f.inimigos)
 
 }
 
 func (f *Fase) AdicionarItem(item *entidades.Item) {
 	f.itens = append(f.itens, item)
-	f.NumItens = len(f.itens)
 
 }
 
+func (f *Fase) checarColisoesEntidades[T entidades.IColidivel](lista []T, ator *entidades.Personagem) {
+	for i := range lista {
+
+		if lista[i].ChecarColisao(ator) {
+			lista[i].Reacao(ator)
+		}
+
+	}
+}
+
 func (f *Fase) ChecarColisoes(ator *entidades.Jogador) {
-	for i := range f.inimigos {
-		inimigo := f.inimigos[i]
-
-		if inimigo.ChecarColisao(ator) {
-			inimigo.Reacao(ator)
-		}
-
-	}
-
-	for i := range f.itens {
-		item := f.itens[i]
-
-		if item.ChecarColisao(ator) {
-			item.Reacao(ator)
-		}
-
-	}
-
+	f.checarColisoesEntidades(f.inimigos, &ator.Personagem)
+	f.checarColisoesEntidades(f.itens, &ator.Personagem)
 }
 
 func (f *Fase) Controle(alvo *entidades.Jogador) {
@@ -102,43 +108,62 @@ func (f *Fase) Controle(alvo *entidades.Jogador) {
 
 }
 
-func (f *Fase) Atualizar() {
+func (f *Fase) atualizarEntidades[T entidades.IAtualizavel](lista *[]T, dt float32) {
 
-	for i := len(f.inimigos) - 1; i >= 0; i-- {
+	//uma slice é só um cabeçalho de 24 bytes (3 registradores: ponteiro para o array, len e cap). O array com os elementos nunca é copiado
+	s := *lista
 
-		f.inimigos[i].Atualizar()
+	for i := len(s) - 1; i >= 0; i-- {
+		s[i].Atualizar(dt)
 
-		if f.inimigos[i].Morto {
-			ultimo := len(f.inimigos) - 1
-			f.inimigos[i] = f.inimigos[ultimo]
-			f.inimigos[ultimo] = nil
-			f.inimigos = f.inimigos[:ultimo]
-			f.NumInimigos = len(f.inimigos)
-			continue
+		if s[i].EstaMorto() {
+			ultimo := len(s) - 1
+			s[i] = s[ultimo]
+			var zero T
+			s[ultimo] = zero
+			s = s[:ultimo]
 		}
-
 	}
 
-	for i := len(f.itens) - 1; i >= 0; i-- {
+	// como itens foram removidos é preciso atualizar o  cabeçalho do slice
+	*lista = s
+}
+func (f *Fase) Atualizar(dt float32) {
 
-		item := f.itens[i]
+	f.atualizarEntidades(&f.inimigos, dt)
+	f.atualizarEntidades(&f.itens, dt)
 
-		item.Atualizar()
+}
 
-		if item.Morto {
-			ultimo := len(f.itens) - 1
-			f.itens[i] = f.itens[ultimo]
-			f.itens[ultimo] = nil
-			f.itens = f.itens[:ultimo]
-			f.NumItens = len(f.itens)
+func (f *Fase) desenharEntidades[T entidades.IDesenho](lista []T, camRect rl.Rectangle, centroVisao rl.Vector2, raioVisao float32) {
+
+	for i := range lista {
+
+		pos := lista[i].Posicao()
+
+		// verifica se esta fora do campo de visão da camera ; fora da camera; não desenha
+		if !rl.CheckCollisionPointRec(pos, camRect) {
+			// rl.DrawCircleLines(int32(pos.X), int32(pos.Y), 8, rl.Gray) // vulto para teste
 			continue
 		}
+
+		// verifica agora se esta dentro da visão do jogador; senao desenha o vulto apenas
+		if !rl.CheckCollisionCircles(centroVisao, raioVisao, pos, 16) {
+			lista[i].Sombra()
+			continue
+
+		}
+
+		// se dentro da camera  e do campo visão do jogador desenha normel e continua loop
+		lista[i].Desenhar()
 
 	}
 
 }
 
 func (f *Fase) Desenhar(camera rl.Camera2D, raioVisao float32) {
+
+	f.mapa.Desenhar()
 
 	camRect := rl.Rectangle{
 		X:      camera.Target.X - camera.Offset.X,
@@ -152,49 +177,8 @@ func (f *Fase) Desenhar(camera rl.Camera2D, raioVisao float32) {
 		Y: camera.Target.Y,
 	}
 
-	for i := range f.inimigos {
-
-		pos := f.inimigos[i].Posicao()
-
-		// verifica se esta fora do campo de visão da camera ; fora da camera; não desenha
-		if !rl.CheckCollisionPointRec(pos, camRect) {
-			// rl.DrawCircleLines(int32(pos.X), int32(pos.Y), 8, rl.Gray) // vulto para teste
-			continue
-		}
-
-		// verifica agora se esta dentro da visão do jogador; senao desenha o vulto apenas
-		if !rl.CheckCollisionCircles(centroVisao, raioVisao, pos, 16) {
-			f.inimigos[i].Sombra()
-			continue
-
-		}
-
-		// se dentro da camera  e do campo visão do jogador desenha normel e continua loop
-		f.inimigos[i].Desenhar(f.atlas)
-
-	}
-
-	for i := range f.itens {
-
-		pos := f.itens[i].Posicao()
-
-		// verifica se esta fora do campo de visão da camera ; fora da camera; não desenha
-		if !rl.CheckCollisionPointRec(pos, camRect) {
-			continue
-		}
-
-		// verifica agora se esta dentro da visão do jogador; senao desenha o vulto apenas
-		if !rl.CheckCollisionCircles(centroVisao, raioVisao, pos, 16) {
-
-			f.itens[i].Sombra()
-			continue
-
-		}
-		// se dentro da camera  e do campo visão do jogador desenha normel e continua loop
-		f.itens[i].Desenhar(f.atlas)
-	}
-
-	f.mapa.Desenhar()
+	f.desenharEntidades(f.itens, camRect, centroVisao, raioVisao)
+	f.desenharEntidades(f.inimigos, camRect, centroVisao, raioVisao)
 
 }
 

@@ -6,38 +6,24 @@ import (
 	"github.com/gleberphant/go-cat-and-mouse/internal/config"
 )
 
-type IConstrutorCena interface {
-	Executar(*config.GameConfig, *DadosTransicao, *config.ProgressoJogo) ICena
-}
+func FabricarCena(gc *config.GameConfig, dto *DadosTransicao, progresso *config.ProgressoJogo) (ICena, error) {
 
-type ConstrutorCenaFunc func(*config.GameConfig, *DadosTransicao, *config.ProgressoJogo) ICena
-
-func (f ConstrutorCenaFunc) Executar(gc *config.GameConfig, dt *DadosTransicao, save *config.ProgressoJogo) ICena {
-	return f(gc, dt, save)
-}
-
-func FabricarCena(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) (ICena, error) {
-
-	if gc == nil || dt == nil || progresso == nil {
+	if gc == nil || dto == nil || progresso == nil {
 		return nil, fmt.Errorf("Contexto do jogo não pode ser nulo")
 	}
 
-	var construtor ConstrutorCenaFunc
-
-	switch dt.ProximoTipo {
+	switch dto.ProximaCenaTipo {
 	case INTRO:
-		construtor = novaCenaIntro
+		return novaCenaIntro(gc, dto, progresso)
 	case MENU:
-		construtor = NovaCenaMenu
+		return novaCenaMenu(gc, dto, progresso)
 	case JOGO:
-		construtor = NovaCenaJogo
+		return novaCenaJogo(gc, dto, progresso)
 	case GAMEOVER:
-		construtor = novaCenaGameOver
+		return novaCenaGameOver(gc, dto, progresso)
 	default:
-		return nil, fmt.Errorf("tipo de cena desconhecido: %s", dt.ProximoTipo)
+		return nil, fmt.Errorf("tipo de cena desconhecido: %s", dto.ProximaCenaTipo)
 	}
-
-	return construtor(gc, dt, progresso), nil
 
 }
 

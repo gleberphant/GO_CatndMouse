@@ -3,32 +3,25 @@ package entidades
 import (
 	"fmt"
 	"math"
-	"strconv"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/gleberphant/go-cat-and-mouse/internal/sprites"
 )
 
 type Personagem struct {
-	base
-	MoverBool bool
-	AcaoTipo  uint8
-
+	Objeto
+	acao            AcaoTipo
 	RaioVisao       float32
 	Direcao         rl.Vector2
 	AnguloDirecao   float64
 	Velocidade      float32
 	posicaoAnterior rl.Vector2
-	posicaoProxima  rl.Vector2
 
-	Vidas   int
-	dano    int
-	Estados []Estado
+	Vidas int
+	dano  int
 
-	acaoString   string
-	spriteString string
-	indexFrame   int
-	tempoFrame   float32
+	Efeitos  []Efeitos
+	animacao sprites.Animacao
 }
 
 func NovoPersonagem(
@@ -37,43 +30,52 @@ func NovoPersonagem(
 	raiovisao float32,
 	cor rl.Color,
 	sprite string,
-) *Personagem {
+	atlas *sprites.Atlas,
+) Personagem {
 
-	return &Personagem{
-		base:            novaBase(box, cor, nil),
+	return Personagem{
+		Objeto:          NovoObjeto(box, cor, sprite, atlas),
 		posicaoAnterior: rl.Vector2{X: box.X, Y: box.Y},
 		Vidas:           3,
 		RaioVisao:       raiovisao,
 		Velocidade:      velocidade,
 		dano:            1,
-		Estados: []Estado{
+		Efeitos: []Efeitos{
 			INVENCIVEL: {Tempo: -1, Cor: rl.Yellow},
 			FOME:       {Tempo: 100, Cor: rl.Red},
 			FRACO:      {Tempo: -1, Cor: rl.White},
 			ARMADURA:   {Tempo: -1, Cor: rl.Blue},
 		},
-		spriteString: sprite,
+
+		animacao: sprites.NovaAnimacao(sprite),
 	}
 }
 
 // metodos da interface PERSONAGEM
 func (o *Personagem) SofrerDano(dano int) {
-	if o.Estados[INVENCIVEL].Tempo > 0 {
+	if o.Efeitos[INVENCIVEL].Tempo > 0 {
 		return
 	}
 	o.Vidas = max(0, o.Vidas-dano)
 
-	o.Estados[INVENCIVEL].Tempo = 2.0
+	o.Efeitos[INVENCIVEL].Tempo = 2.0
 
 }
 
-func (o *Personagem) AumentarVida() {
+func (o *Personagem) Comer(calorias float32) {
+
+	o.Efeitos[FOME].Tempo = max(0, min(o.Efeitos[FOME].Tempo+calorias, 100))
+
+}
+
+func (o *Personagem) GanharVida() {
 	o.Vidas = min(o.Vidas+1, 10)
 }
+func (o *Personagem) GanharPonto() {}
 
-func (o *Personagem) Controle(direcao uint8) {
+func (o *Personagem) Reacao(alvo *Personagem) {}
+func (o *Personagem) Controle(direcao Direcao) {
 
-	//	o.movimentos[direcao](o)
 	switch direcao {
 	case CIMA:
 		o.Direcao.Y -= 1
@@ -88,57 +90,54 @@ func (o *Personagem) Controle(direcao uint8) {
 		o.Direcao.X += 1
 
 	default:
-
+		o.acao = PARADO
 	}
 
 	if o.Direcao.X != 0 || o.Direcao.Y != 0 {
-		o.MoverBool = true
+		o.acao = ANDAR
 	}
 }
 
 // sobrescreve metodos da base
 func (o *Personagem) SetPosicao(posX float32, posY float32) {
-	o.base.SetPosicao(posX, posY)
+	o.Objeto.SetPosicao(posX, posY)
 	o.posicaoAnterior.X = o.Box.X
 	o.posicaoAnterior.Y = o.Box.Y
 }
-func (o *Personagem) Atualizar() {
+func (o *Personagem) Atualizar(frameTime float32) {
 
-	frameTime := rl.GetFrameTime()
 	if o.Vidas < 1 {
 		o.Morto = true
 		return
 	}
 
 	// diminuir o coold down de todos estados. e remover quando chegar a zero
-	for t := range o.Estados {
+	for t := range o.Efeitos {
 
-		switch t {
+		switch EstadoTipo(t) {
 		// FOME REDUZ POR GASTO CALÓRICO
 		case FOME:
 			var gastoCalorico float32 = 1
-			if o.MoverBool {
+			if o.acao == ANDAR || o.acao == CORRER {
 				gastoCalorico += 2.2
 			}
-			o.Estados[FOME].Tempo = max(
+			o.Efeitos[FOME].Tempo = max(
 				0,
-				o.Estados[FOME].Tempo-(gastoCalorico*frameTime),
+				o.Efeitos[FOME].Tempo-(gastoCalorico*frameTime),
 			)
 		// DEMAIS ESTADOS REDUZEM POR TEMPO
 		default:
-			if o.Estados[t].Tempo > 0 {
-				o.Estados[t].Tempo -= 1 * frameTime
+			if o.Efeitos[t].Tempo > 0 {
+				o.Efeitos[t].Tempo -= 1 * frameTime
 			}
 		}
 	}
 
-	// controlar o fram das animacoes
-
-	o.acaoString = "parado/"
 	// movimentar
-	if o.MoverBool {
-		o.acaoString = "correr/"
+	if (o.acao == ANDAR || o.acao == CORRER) && (o.Direcao.X != 0 || o.Direcao.Y != 0) {
+
 		o.AnguloDirecao = math.Atan2(float64(o.Direcao.X), float64(o.Direcao.Y))
+
 		// calcula angulo direção
 		o.posicaoAnterior.X = o.Box.X
 		o.posicaoAnterior.Y = o.Box.Y
@@ -146,8 +145,8 @@ func (o *Personagem) Atualizar() {
 		//cacula velocidade em cada eixo
 		velocidade := o.Velocidade
 
-		if o.Estados[FOME].Tempo < 80 {
-			velocidade += 100 - o.Estados[FOME].Tempo + 1
+		if o.Efeitos[FOME].Tempo < 80 {
+			velocidade += 100 - o.Efeitos[FOME].Tempo + 1
 		}
 
 		o.Box.X += velocidade * float32(math.Sin(o.AnguloDirecao)) * frameTime
@@ -155,13 +154,16 @@ func (o *Personagem) Atualizar() {
 
 		o.Direcao.X = 0
 		o.Direcao.Y = 0
-		o.MoverBool = false
 
 	}
 
+	o.animacao.DefinirAcao(o.acao.String())
+	o.animacao.AtualizarFrame(frameTime)
+	o.acao = PARADO
+
 }
 
-func (o *Personagem) Desenhar(atlas *sprites.Atlas) {
+func (o *Personagem) Desenhar() {
 
 	// sombra do personagem; serve para demarcar area de colisao tb
 	rl.DrawCircleLines(
@@ -171,27 +173,14 @@ func (o *Personagem) Desenhar(atlas *sprites.Atlas) {
 		rl.Gray,
 	)
 
-	o.desenhaEfeitosVisuaisEstados()
+	atlas := o.atlas
 
-	chave := o.spriteString + o.acaoString + strconv.Itoa(o.indexFrame)
-
-	frame, ok := atlas.AtlasDados.Frames[chave]
+	frame, ok := atlas.AtlasDados.Frames[o.animacao.ChaveAtlas()]
 
 	if !ok {
-		o.indexFrame = 0
-		chave = o.spriteString + o.acaoString + strconv.Itoa(o.indexFrame)
-		frame = atlas.AtlasDados.Frames[chave]
+		o.animacao.FrameNum = 0
+		frame = atlas.AtlasDados.Frames[o.animacao.ChaveAtlas()]
 	}
-
-	o.tempoFrame += rl.GetFrameTime()
-
-	if o.tempoFrame > 0.1 {
-		o.tempoFrame = 0
-		o.indexFrame++
-	}
-
-	o.Box.Width = frame.Frame.W / 2
-	o.Box.Height = frame.Frame.H / 2
 
 	var origin = rl.Vector2{
 		X: frame.Frame.W / 2,
@@ -205,7 +194,11 @@ func (o *Personagem) Desenhar(atlas *sprites.Atlas) {
 		Height: frame.Frame.H,
 	}
 
-	rl.DrawTexturePro(*atlas.AtlasTextura,
+	o.Box.Width = frame.Frame.W / 2
+	o.Box.Height = frame.Frame.H / 2
+
+	rl.DrawTexturePro(
+		*atlas.AtlasTextura,
 		rl.Rectangle{X: frame.Frame.X, Y: frame.Frame.Y, Width: frame.Frame.W, Height: frame.Frame.H}, //source,
 		dest,   //dest
 		origin, //origin
@@ -213,33 +206,30 @@ func (o *Personagem) Desenhar(atlas *sprites.Atlas) {
 		rl.White, //tint
 	)
 
+	o.desenhaEfeitos()
+
 }
 
 // / desenha efeitos de status
-func (o *Personagem) desenhaEfeitosVisuaisEstados() {
+func (o *Personagem) desenhaEfeitos() {
 
-	rl.DrawText(
-		fmt.Sprintf("%.4f   frame: %d", o.tempoFrame, o.indexFrame),
-		o.Box.ToInt32().X, o.Box.ToInt32().Y+o.Box.ToInt32().Height,
-		10,
-		rl.White)
+	var ordem int32 = 0
 
-	var ordem int32 = 1
-
-	for index, estado := range o.Estados {
+	for index, estado := range o.Efeitos {
 
 		if estado.Tempo < 0 {
 			continue
 		}
 
-		if index == FOME && estado.Tempo > 80 {
+		if EstadoTipo(index) == FOME && estado.Tempo > 80 {
 			continue
 		}
 
 		// texto com nome do estado
 		rl.DrawText(
 			fmt.Sprintf("%s %02.02f", EstadoTipo(index), estado.Tempo),
-			o.Box.ToInt32().X, o.Box.ToInt32().Y-(ordem*16),
+			o.Box.ToInt32().X,
+			o.Box.ToInt32().Y-64-(ordem*16),
 			10,
 			estado.Cor)
 
@@ -250,7 +240,7 @@ func (o *Personagem) desenhaEfeitosVisuaisEstados() {
 		rl.DrawCircleLines(
 			o.Box.ToInt32().X,
 			o.Box.ToInt32().Y,
-			o.Box.Width+float32(4*ordem),
+			o.Box.Width+float32(6*ordem),
 			estado.Cor)
 
 		ordem++

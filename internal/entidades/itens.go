@@ -6,22 +6,24 @@ import (
 )
 
 type Item struct {
-	base
+	Objeto
 }
 
-func NovoItem(box rl.Rectangle) *Item {
+func NovoItem(box rl.Rectangle, atlas *sprites.Atlas) *Item {
 	return &Item{
-		base: novaBase(box, rl.Green, nil),
+		Objeto: NovoObjeto(box, rl.Green, "itens/queijo/0", atlas),
 	}
 }
 
-func (i *Item) Reacao(alvo *Jogador) {
-	i.Morto = true
+func (i *Item) Reacao(alvo *Personagem) {
+	i.Matar()
 	alvo.GanharPonto()
 }
 
-func (i *Item) Desenhar(atlas *sprites.Atlas) {
+func (i *Item) Atualizar(dt float32) {}
+func (i *Item) Desenhar() {
 
+	atlas := i.atlas
 	rl.DrawCircleLines(
 		i.Box.ToInt32().X,
 		i.Box.ToInt32().Y,
@@ -29,12 +31,12 @@ func (i *Item) Desenhar(atlas *sprites.Atlas) {
 		rl.Gray,
 	)
 
-	chave := "itens/queijo/0"
+	chave := i.sprite
 
 	frame := atlas.AtlasDados.Frames[chave]
 
-	i.Box.Width = frame.Frame.W / 2
-	i.Box.Height = frame.Frame.H / 2
+	//i.Box.Width = frame.Frame.W / 2
+	//i.Box.Height = frame.Frame.H / 2
 
 	var origin = rl.Vector2{
 		X: frame.Frame.W / 4,
@@ -52,7 +54,7 @@ func (i *Item) Desenhar(atlas *sprites.Atlas) {
 		rl.Rectangle{X: frame.Frame.X, Y: frame.Frame.Y, Width: frame.Frame.W, Height: frame.Frame.H}, //source,
 		dest,     //dest
 		origin,   //origin
-		0,        //-float32(i.AnguloDirecao*rl.Rad2deg)-180, //rotatior float
+		0,        //rotacao
 		rl.White, //tint
 	)
 
