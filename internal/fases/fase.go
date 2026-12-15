@@ -3,20 +3,22 @@ package fases
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/gleberphant/go-cat-and-mouse/internal/entidades"
+	"github.com/gleberphant/go-cat-and-mouse/internal/mapas"
 	"github.com/gleberphant/go-cat-and-mouse/internal/sprites"
 )
 
 type Fase struct {
-	mapa     Mapa
+	mapa     mapas.Mapa
 	inimigos []*entidades.Inimigo
 	itens    []*entidades.Item
 	atlas    *sprites.Atlas
+	//mapset   *rl.Texture2D
 }
 
 func NovaFase() *Fase {
 
 	return &Fase{
-		mapa:     NovoMapa(),
+		mapa:     mapas.Mapa{},
 		inimigos: make([]*entidades.Inimigo, 0, 10),
 		itens:    make([]*entidades.Item, 0, 10),
 	}
@@ -26,7 +28,10 @@ func (f *Fase) Carregar(nivel int, atlas *sprites.Atlas) error {
 
 	f.atlas = atlas
 	// carregar maptile
-	f.mapa.Load("./recursos/mapas/map01.tmj")
+
+	f.mapa.Descarregar()
+	f.mapa.Carregar("./recursos/mapas/map02.tmj")
+
 	// carregar itens e inimigos
 	listaPosicoes := carregarDadosFase(nivel)
 
@@ -53,6 +58,8 @@ func (f *Fase) Carregar(nivel int, atlas *sprites.Atlas) error {
 
 // limpar dados da fase
 func (f *Fase) DescarregarFase() {
+	f.mapa.Descarregar()
+
 	clear(f.inimigos)
 	clear(f.itens)
 	f.inimigos = nil
@@ -172,6 +179,7 @@ func (f *Fase) Desenhar(camera rl.Camera2D, raioVisao float32) {
 
 	f.desenharEntidades(f.itens, camRect, centroVisao, raioVisao)
 	f.desenharEntidades(f.inimigos, camRect, centroVisao, raioVisao)
+
 }
 
 func (f *Fase) DebugMatarTodosItens() {

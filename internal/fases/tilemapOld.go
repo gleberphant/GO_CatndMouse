@@ -9,24 +9,69 @@ import (
 	"github.com/gleberphant/go-cat-and-mouse/internal/entidades"
 )
 
-type Mapa struct {
-	tilemap                    TilemapJSON
+type TilemapJSONold struct {
+	Layer []struct {
+		Cols int    `json:"width"`
+		Rows int    `json:"height"`
+		Name string `json:"name"`
+		Type string `json:"type"`
+		Data []int  `json:"data,omitempty"`
+
+		Objects []struct {
+			Gid    int    `json:"gid"`
+			Id     int    `json:"id"`
+			Name   string `json:"name"`
+			Type   string `json:"type"`
+			X      int    `json:"x"`
+			Y      int    `json:"y"`
+			Width  int    `json:"width"`
+			Height int    `json:"height"`
+		} `json:"objects,omitempty"`
+	} `json:"layers"`
+
+	Tilesets []struct {
+		Firstgid int    `json:"firstgid"`
+		Source   string `json:"source"`
+	} `json:"tilesets"`
+
+	Tileheight int `json:"tileheight"`
+	Tilewidth  int `json:"tilewidth"`
+	Cols       int `json:"width"`
+	Rows       int `json:"height"`
+}
+
+type TilesetJSON struct {
+	Columns     int    `json:"columns"`
+	Image       string `json:"image"`
+	Imageheight int    `json:"imageheight"`
+	Imagewidth  int    `json:"imagewidth"`
+	Margin      int    `json:"margin"`
+	Name        string `json:"name"`
+	Spacing     int    `json:"spacing"`
+	Tilecount   int    `json:"tilecount"`
+	Tileheight  int    `json:"tileheight"`
+	Tilewidth   int    `json:"tilewidth"`
+	Type        string `json:"type"`
+}
+
+type MapaOld struct {
+	tilemap                    TilemapJSONold
 	tilesets                   []TilesetJSON
 	tilesheet                  []*rl.Texture2D
 	numCols, numRows, tileSize int
 	Width, Height              int
 }
 
-func NovoMapa() Mapa {
+func NovoMapa() MapaOld {
 
-	return Mapa{
-		tilemap:   TilemapJSON{},
+	return MapaOld{
+		tilemap:   TilemapJSONold{},
 		tilesets:  make([]TilesetJSON, 2),
 		tilesheet: make([]*rl.Texture2D, 2),
 	}
 }
 
-func (m *Mapa) Load(arquivo string) {
+func (m *MapaOld) Load(arquivo string) {
 
 	m.LoadTilemapJSON(arquivo)
 
@@ -44,7 +89,7 @@ func (m *Mapa) Load(arquivo string) {
 
 }
 
-func (m *Mapa) LoadTilemapJSON(arquivo string) error {
+func (m *MapaOld) LoadTilemapJSON(arquivo string) error {
 
 	if file, err := os.ReadFile(arquivo); err != nil {
 		rl.TraceLog(rl.LogDebug, "Erro ao carregar tilemap: %v", err)
@@ -60,7 +105,7 @@ func (m *Mapa) LoadTilemapJSON(arquivo string) error {
 	return nil
 }
 
-func (m *Mapa) LoadTileSet(filepath string) error {
+func (m *MapaOld) LoadTileSet(filepath string) error {
 
 	var tileset TilesetJSON
 
@@ -84,7 +129,7 @@ func (m *Mapa) LoadTileSet(filepath string) error {
 	return nil
 }
 
-func (m *Mapa) LoadItems() []entidades.Objeto {
+func (m *MapaOld) LoadItems() []entidades.Objeto {
 
 	var lista []entidades.Objeto
 
@@ -116,7 +161,7 @@ func (m *Mapa) LoadItems() []entidades.Objeto {
 	return lista
 }
 
-func (m *Mapa) CheckCollision(box rl.Rectangle) int8 {
+func (m *MapaOld) CheckCollision(box rl.Rectangle) int8 {
 	col := int(box.X / float32(m.tileSize))
 	row := int(box.Y / float32(m.tileSize))
 
@@ -141,7 +186,7 @@ func (m *Mapa) CheckCollision(box rl.Rectangle) int8 {
 	return 0
 }
 
-func (m *Mapa) Desenhar() {
+func (m *MapaOld) Desenhar() {
 	var srcX, srcY, destX, destY float32
 
 	for _, layer := range m.tilemap.Layer {
@@ -193,11 +238,11 @@ func (m *Mapa) Desenhar() {
 
 }
 
-func (m *Mapa) Unload() {
+func (m *MapaOld) Unload() {
 	for i := range m.tilesheet {
 		rl.UnloadTexture(*m.tilesheet[i])
 	}
 	m.tilesheet = nil
 	m.tilesets = nil
-	m.tilemap = TilemapJSON{}
+	m.tilemap = TilemapJSONold{}
 }

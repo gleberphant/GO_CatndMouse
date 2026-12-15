@@ -257,12 +257,15 @@ func (c *cenaJogo) telaJogo() {
 	rl.ClearBackground(rl.Black)
 
 	rl.BeginMode2D(c.camera)
+
 	c.camera.Target = c.jogador.Posicao()
+
+	c.fase.Desenhar(c.camera, c.jogador.RaioVisao)
 
 	c.jogador.Desenhar()
 
 	// desenhar a fase e os inimigos
-	c.fase.Desenhar(c.camera, c.jogador.RaioVisao)
+
 	// debug
 	if c.gc.Debug {
 		c.debugCameraEVisao(&c.camera, c.jogador.RaioVisao)

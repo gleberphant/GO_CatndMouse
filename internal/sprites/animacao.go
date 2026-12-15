@@ -42,3 +42,6 @@ func (a *Animacao) DefinirAcao(acao string) {
 		a.TempoFrame = 0
 	}
 }
+func (a *Animacao) Desenhar(acao string) {
+
+}
