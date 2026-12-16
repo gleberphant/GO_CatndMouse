@@ -104,6 +104,11 @@ func (o *Personagem) SetPosicao(posX float32, posY float32) {
 	o.posicaoAnterior.X = o.Box.X
 	o.posicaoAnterior.Y = o.Box.Y
 }
+
+func (o *Personagem) DesfazerMovimento() {
+	o.Box.X = o.posicaoAnterior.X
+	o.Box.Y = o.posicaoAnterior.Y
+}
 func (o *Personagem) Atualizar(frameTime float32) {
 
 	if o.Vidas < 1 {
