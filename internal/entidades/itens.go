@@ -24,7 +24,7 @@ func (i *Item) Atualizar(dt float32) {}
 func (i *Item) Desenhar() {
 
 	atlas := i.atlas
-	rl.DrawCircleLines(
+	rl.DrawCircle(
 		i.Box.ToInt32().X,
 		i.Box.ToInt32().Y,
 		i.Box.Width/2,

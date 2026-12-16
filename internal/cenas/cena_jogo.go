@@ -41,8 +41,8 @@ func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 			dt:        dt,
 			progresso: progresso,
 		},
-		jogador: entidades.NovoJogador(rl.NewRectangle(0, 0, 24, 24), nil),
-		fase:    nil,
+		jogador: entidades.NovoJogador(rl.NewRectangle(32, 32, 24, 24), nil),
+		fase:    fases.NovaFase(),
 		camera: rl.Camera2D{
 			Offset:   rl.Vector2{X: float32(gc.LarguraTela / 2), Y: float32(gc.AlturaTela / 2)},
 			Rotation: 0.0,
@@ -56,22 +56,25 @@ func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 func (c *cenaJogo) Carregar() error {
 	_ = c.cenaBase.Carregar()
 	rl.TraceLog(rl.LogDebug, "Carregar Fase Nivel: %d ", c.progresso.NivelAtual)
-
 	c.atlas = sprites.NovoAtlas("./recursos/", "sprite-atlas.json")
 
+	//c.fase = fases.NovaFase()
+	_ = c.fase.Carregar(c.progresso.NivelAtual, c.atlas)
+
 	c.jogador.Carregar(c.atlas)
-	c.jogador.SetPosicao(
-		float32(rl.GetRandomValue(0, 800)),
-		float32(rl.GetRandomValue(0, 800)),
-	)
+
+	for c.fase.ChecarColisoes(c.jogador) {
+		c.jogador.SetPosicao(
+			float32(rl.GetRandomValue(10, 800)),
+			float32(rl.GetRandomValue(10, 800)),
+		)
+
+	}
 
 	c.jogador.Pontos = c.progresso.Pontuacao
 	c.camera.Target = c.jogador.Posicao()
 
 	c.dt.Vitoria = false
-
-	c.fase = fases.NovaFase()
-	_ = c.fase.Carregar(c.progresso.NivelAtual, c.atlas)
 
 	// todo: implementar mapeamento de teclas de arquivo de configuração
 	mapaTeclas := map[uint8][]int32{
@@ -205,9 +208,9 @@ func (c *cenaJogo) AtualizacaoCena() {
 	c.comandos = c.comandos[:0]
 
 	// atualizar jogador
-	c.jogador.Atualizar(dt)
 	c.fase.ChecarColisoes(c.jogador)
 
+	c.jogador.Atualizar(dt)
 	// atualizar
 	c.fase.Atualizar(dt)
 

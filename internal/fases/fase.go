@@ -1,6 +1,9 @@
 package fases
 
 import (
+	"fmt"
+	"log"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/gleberphant/go-cat-and-mouse/internal/entidades"
 	"github.com/gleberphant/go-cat-and-mouse/internal/mapas"
@@ -30,25 +33,36 @@ func (f *Fase) Carregar(nivel int, atlas *sprites.Atlas) error {
 	// carregar maptile
 
 	f.mapa.Descarregar()
-	f.mapa.Carregar("./recursos/mapas/map02.tmj")
+
+	if err := f.mapa.Carregar("./recursos/mapas/map02.tmj"); err != nil {
+		return fmt.Errorf("error %w", err)
+	}
 
 	// carregar itens e inimigos
 	listaPosicoes := carregarDadosFase(nivel)
-
+	var box rl.Rectangle
 	for _, posicao := range listaPosicoes.Inimigos {
+
+		//realocar caso a posição nao seja valida
+		box = f.mapa.PegarPosicaoValida(rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 64, Height: 64})
+		log.Printf("posicionando inimigo para %f %f", box.X, box.Y)
 
 		f.AdicionarInimigo(
 			entidades.NovoInimigo(
-				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 32, Height: 32},
+				box,
 				f.atlas,
 			),
 		)
 	}
 
 	for _, posicao := range listaPosicoes.Itens {
+		// verifica se olocal não esta fora do mapa
+		box = f.mapa.PegarPosicaoValida(rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 32, Height: 32})
+		log.Printf("posicionando item em %f %f", box.X, box.Y)
+
 		f.AdicionarItem(
 			entidades.NovoItem(
-				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 32, Height: 32},
+				box,
 				f.atlas,
 			),
 		)
@@ -84,19 +98,37 @@ func (f *Fase) AdicionarItem(item *entidades.Item) {
 
 }
 
-func (f *Fase) checarColisoesEntidades[T entidades.IColidivel](lista []T, ator *entidades.Personagem) {
+func (f *Fase) checarColisoesEntidades[T entidades.IColidivel](lista []T, ator *entidades.Personagem) bool {
+	var colisao bool = false
 	for i := range lista {
 
 		if lista[i].ChecarColisao(ator) {
 			lista[i].Reacao(ator)
+			colisao = true
 		}
 
 	}
+	return colisao
 }
 
-func (f *Fase) ChecarColisoes(ator *entidades.Jogador) {
+func (f *Fase) ChecarColisoes(ator *entidades.Jogador) bool {
+
 	f.checarColisoesEntidades(f.inimigos, &ator.Personagem)
 	f.checarColisoesEntidades(f.itens, &ator.Personagem)
+
+	// checar colisoes com o mapa
+	var colisao bool = false
+	if f.mapa.ChecarColisao(ator.Box) {
+		ator.DesfazerMovimento()
+		colisao = true
+	}
+	// checar colisoes dos inimigos com o mapa
+	for i := range f.inimigos {
+		if f.mapa.ChecarColisao(f.inimigos[i].Box) {
+			f.inimigos[i].DesfazerMovimento()
+		}
+	}
+	return colisao
 }
 
 func (f *Fase) Controle(alvo *entidades.Jogador) {
@@ -108,6 +140,7 @@ func (f *Fase) Controle(alvo *entidades.Jogador) {
 
 }
 
+// atualizar tanto item quanto inimigos
 func (f *Fase) atualizarEntidades[T entidades.IAtualizavel](lista *[]T, dt float32) {
 
 	//uma slice é só um cabeçalho de 24 bytes (3 registradores: ponteiro para o array, len e cap). O array com os elementos nunca é copiado
@@ -141,13 +174,13 @@ func (f *Fase) desenharEntidades[T entidades.IDesenho](lista []T, camRect rl.Rec
 
 		pos := lista[i].Posicao()
 
-		// verifica se esta fora do campo de visão da camera ; fora da camera; não desenha
-		if !rl.CheckCollisionPointRec(pos, camRect) {
-			// rl.DrawCircleLines(int32(pos.X), int32(pos.Y), 8, rl.Gray) // vulto para teste
-			continue
-		}
+		//	//verifica se esta fora do campo de visão da camera ; fora da camera; não desenha
+		//if !rl.CheckCollisionPointRec(pos, camRect) {
+		//		// rl.DrawCircleLines(int32(pos.X), int32(pos.Y), 8, rl.Gray) // vulto para teste
+		//		continue
+		//	}
 
-		// verifica agora se esta dentro da visão do jogador; senao desenha o vulto apenas
+		//verifica agora se esta dentro da visão do jogador; senao desenha o vulto apenas
 		if !rl.CheckCollisionCircles(centroVisao, raioVisao, pos, 16) {
 			lista[i].Sombra()
 			continue

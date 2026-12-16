@@ -27,8 +27,8 @@ func gerarListaPosicoesAleatorias(quantidade int) []rl.Vector2 {
 func carregarDadosFase(nivel int) DadosNivel {
 	if nivel == 0 {
 		return DadosNivel{
-			Inimigos: []rl.Vector2{{X: 100, Y: 200}, {X: 200, Y: 520}},
-			Itens:    []rl.Vector2{{X: 520, Y: 200}, {X: 200, Y: 100}},
+			Inimigos: []rl.Vector2{{X: 16, Y: 16}, {X: -16, Y: 32}},
+			Itens:    []rl.Vector2{{X: 0, Y: 32}, {X: 16, Y: 16}},
 		}
 	}
 	// Níveis >= 1: gera aleatoriamente a cada partida
