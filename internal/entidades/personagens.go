@@ -17,8 +17,9 @@ type Personagem struct {
 	Velocidade      float32
 	posicaoAnterior rl.Vector2
 
-	Vidas int
-	dano  int
+	Vidas    int
+	dano     int
+	Pontos   int
 
 	Efeitos  []Efeitos
 	animacao sprites.Animacao
@@ -70,8 +71,13 @@ func (o *Personagem) Comer(calorias float32) {
 
 func (o *Personagem) GanharVida() {
 	o.Vidas = min(o.Vidas+1, 10)
+
 }
-func (o *Personagem) GanharPonto() {}
+func (o *Personagem) GanharPonto() {
+	o.Pontos++
+	o.Velocidade += 10
+	o.Comer(10)
+}
 
 func (o *Personagem) Reacao(alvo *Personagem) {}
 func (o *Personagem) Controle(direcao Direcao) {

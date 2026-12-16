@@ -7,7 +7,6 @@ import (
 
 type Jogador struct {
 	Personagem
-	Pontos int
 }
 
 func NovoJogador(box rl.Rectangle, atlas *sprites.Atlas) *Jogador {
@@ -20,7 +19,6 @@ func NovoJogador(box rl.Rectangle, atlas *sprites.Atlas) *Jogador {
 			"rato",
 			atlas,
 		),
-		Pontos: 0,
 	}
 }
 
@@ -29,13 +27,6 @@ func (j *Jogador) Fome() int {
 
 	return int(j.Efeitos[FOME].Tempo)
 
-}
-
-// sobrescreve metodos da interface IPERSONAGEM
-func (j *Jogador) GanharPonto() {
-	j.Pontos++
-	j.Velocidade += 10
-	j.Comer(10)
 }
 
 func (j *Jogador) Atualizar(dt float32) {
